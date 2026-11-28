@@ -1,4 +1,10 @@
 series:
+    - name: "HIRSIZ POLİS"
+      group: "🟪◆ DİZİ - HIRSIZ POLİS⭕"
+      logo: "Hırsız-Polis"
+      url: "https://raw.githubusercontent.com/ramazansancar/UzunMuhalefet_Legal-IPTV/e1720991093a5952656096663500b58d1d8f9d4c/lists/video/sources/www-kanald-com-tr/arsiv-diziler.m3u"
+      
+    
     - name: "IHLAMUR ALDINDA"
       group: "🟪◆ DİZİ - IHLAMURLAR ALTINDA ⭕"
       logo: "https://www.cinematerial.com/p/500x/eirheask/ihlamurlar-altinda-turkish-movie-poster.jpg?v=1456262467"
