@@ -19,7 +19,7 @@ AKTARIMLAR = [
     },
     {
         "kaynak_url": "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/dizi.m3u",
-        "kaynak_gruplar": ["squid game", "hotel del luna", "vincenzo", "itaewon class", "queen of tears", "the glory", "all of us are dead", "lovely runner", "weak hero", "bloodhounds", "reply 1988", "crash landing on you", "my mister", "its okay to not be okay"],
+        "kaynak_gruplar": ["Squid Game", "Hotel Del Luna", "Vincenzo", "Itaewon Class", "Queen Of Tears", "The Glory", "All Of Us Sre Dead", "Lovely Runner", "Weak Hero", "Bloodhounds", "Reply 1988", "Crash Landing On You", "My Mister", "its okay to not be okay"],
         "aranacak": "",
         "hedef_grup": "",
         "hedef_logo": "",
