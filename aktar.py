@@ -220,6 +220,17 @@ AKTARIMLAR = [
         "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
         "ek_kod": "5️⃣⭕",
     },
+
+        {
+        "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
+        "kaynak_grup": "",
+        "aranacak": "beIN SPORTS",
+        "hedef_grup": "🟩◆  beIN SPORTS 🖥",
+        "hedef_logo": "",
+        "ek_kod": ""1️⃣⭕",
+    },
+
+    
         {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
         "kaynak_grup": "",
