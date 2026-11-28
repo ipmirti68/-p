@@ -152,7 +152,7 @@ AKTARIMLAR = [
         "aranacak": "BeIN Sports",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyOjSNmGvHsSqb0bZRlvwpCjP_27zhV32BvpzprXe8Pg&s=10",
-        "ek_kod": "⭕",
+        "ek_kod": "1️⃣⭕",
     },
   {
         "kaynak_url": "https://raw.githubusercontent.com/panorea744/stawerlo/refs/heads/main/DeaTHLesS-Botiptv.m3u",
@@ -160,7 +160,7 @@ AKTARIMLAR = [
         "aranacak": "beIN Sports",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "dea⭕",
+        "ek_kod": "2️⃣⭕",
     },
 
   {
@@ -169,7 +169,7 @@ AKTARIMLAR = [
         "aranacak": "beIN Sports",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "⭕",
+        "ek_kod": "3️⃣⭕",
     },
    
     {
@@ -227,7 +227,7 @@ AKTARIMLAR = [
         "aranacak": "beIN SPORTS",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "",
-        "ek_kod": ""1️⃣⭕",
+        "ek_kod": ""4️⃣⭕",
     },
 
     
