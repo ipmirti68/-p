@@ -236,6 +236,8 @@ AKTARIMLAR = [
         "hedef_grup": "🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
+        "kaynak_epg": "http://epg.one/epg2.xml.gz"
+
     },
     
         {
