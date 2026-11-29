@@ -36,22 +36,16 @@ jobs:
         run: |
           python mhsn.py
 
-      - name: Test Dosyalarini Kontrol Et
-        run: |
-          echo "BOSS TEST DOSYALARI"
-          ls -lh boss2.m3u boss68.m3u
-
       - name: Degisiklikleri Git ile Gonder
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add -f boss2.m3u boss68.m3u
+          git add -A
 
           if git diff --cached --quiet; then
             echo "Degisiklik yok."
           else
-            git commit -m "BOSS M3U Test Guncellemesi [skip ci]"
+            git commit -m "BOSS M3U Guncellemesi [skip ci]"
             git push origin HEAD
           fi
-          
