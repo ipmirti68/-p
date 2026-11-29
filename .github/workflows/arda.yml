@@ -34,7 +34,7 @@ jobs:
 
       - name: Arda Scriptini Calistir
         run: |
-          python mhsn.py
+          python mahsun.py
 
       - name: Degisiklikleri Git ile Gonder
         run: |
