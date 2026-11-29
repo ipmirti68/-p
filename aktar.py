@@ -590,22 +590,76 @@ def main():
             yeni = [r for r in secilen if _url(r) not in mevcut]
             print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
             hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
-        baslangic = grup_baslangici(hedef_grup)
-        print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
-        son = benzer_bitis(hedef_records, baslangic)
-        if son is not None:
-            hedef_records = hedef_records[:son+1] + secilen + hedef_records[son+1:]
-            print(f"  [YAZILDI] Benzer grubun altına eklendi: {baslangic}")
-        else:
-            sari = sari_bitis(hedef_records)
-            if sari is not None:
-                hedef_records = hedef_records[:sari+1] + secilen + hedef_records[sari+1:]
-                print("  [YAZILDI] Sari kutunun altina eklendi")
+        
+        # ==========================================
+        # MIRTI68 - AKILLI GRUP YERLEŞTİRME
+        # ==========================================
+
+        hedef_buyuk = hedef_grup.upper()
+
+        # 1. ULUSAL grupları ULUSAL bölümünün başına
+        if "ULUSAL" in hedef_buyuk:
+            ulusal_baslangic = next(
+                (
+                    i for i, r in enumerate(hedef_records)
+                    if "ULUSAL" in (grup_bul(r) or "").upper()
+                ),
+                None
+            )
+
+            if ulusal_baslangic is not None:
+                hedef_records = (
+                    hedef_records[:ulusal_baslangic]
+                    + secilen
+                    + hedef_records[ulusal_baslangic:]
+                )
+                print(
+                    f"  [YAZILDI] ULUSAL bölümünün başına eklendi: "
+                    f"{hedef_grup}"
+                )
             else:
                 hedef_records.extend(secilen)
-                print("  [YAZILDI] Yeni grup en sona eklendi.")
+                print(
+                    f"  [YAZILDI] İlk ULUSAL grubu oluşturuldu: "
+                    f"{hedef_grup}"
+                )
+
+        # 2. Diğer grupları benzer grubun altına ekle
+        else:
+            baslangic = grup_baslangici(hedef_grup)
+            print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
+
+            son = benzer_bitis(hedef_records, baslangic)
+
+            if son is not None:
+                hedef_records = (
+                    hedef_records[:son + 1]
+                    + secilen
+                    + hedef_records[son + 1:]
+                )
+                print(
+                    f"  [YAZILDI] Benzer grubun altına eklendi: "
+                    f"{baslangic}"
+                )
+
+            else:
+                sari = sari_bitis(hedef_records)
+
+                if sari is not None:
+                    hedef_records = (
+                        hedef_records[:sari + 1]
+                        + secilen
+                        + hedef_records[sari + 1:]
+                    )
+                    print("  [YAZILDI] Sari kutunun altina eklendi")
+
+                else:
+                    hedef_records.extend(secilen)
+                    print("  [YAZILDI] Yeni grup en sona eklendi.")
+
         eklenen_toplam += len(secilen)
         basarili += 1
+
     print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
     try: shutil.copy2(HEDEF_DOSYA, HEDEF_DOSYA + ".bak"); print("[YEDEK] mirti68.m3u.bak oluşturuldu.")
     except Exception as e: print(f"[UYARI] Yedek: {e}")
