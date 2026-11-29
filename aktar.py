@@ -231,8 +231,8 @@ AKTARIMLAR = [
     },
 {
         "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
-        "kaynak_grup": "",
-        "aranacak": "Ulusal",
+        "kaynak_grup": "Ulusal",
+        "aranacak": "",
         "hedef_grup": "🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
