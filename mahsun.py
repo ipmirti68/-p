@@ -66,7 +66,7 @@ channels = [
     ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, SPORTS_GROUP),
     ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
     ("androstreamlivetrt1", "TRT 1 Mahsun ⭕", "trt 1", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
-    ("androstreamliveatb, "ATV Mahsun ⭕", "atb", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
+    ("androstreamliveatv, "ATV Mahsun ⭕", "atb", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
 ]
 
 ]
