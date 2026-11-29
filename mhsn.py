@@ -211,10 +211,11 @@ def get_andro_content():
         if not final_url:
             print(f"[YOK] {channel_name}")
             continue
-        low = channel_name.lower()
-        if "atv" in low:
+        low = channel_name.lower().replace(" ", "")
+
+        if "atv" in low or "trt1" in low:
             group = ULUSAL_GROUP
-        elif "bein sport" in low:
+        elif "beinsport" in low:
             group = BEIN_GROUP
         else:
             group = SPORTS_GROUP
