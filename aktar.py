@@ -229,7 +229,14 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "4️⃣⭕",
     },
-
+{
+        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
+        "kaynak_grup": "",
+        "aranacak": "Ulusal",
+        "hedef_grup": "🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕",
+        "hedef_logo": "",
+        "ek_kod": "⭕",
+    },
     
         {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
