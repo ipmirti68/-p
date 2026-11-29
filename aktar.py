@@ -585,14 +585,14 @@ def main():
         baslangic=grup_baslangici(hedef_grup); print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
         son=benzer_bitis(hedef_records,baslangic)
         if son is not None: hedef_records=hedef_records[:son+1]+secilen+hedef_records[son+1:]; print(f"  [YAZILDI] Benzer grubun altına eklendi: {baslangic}")
-        else:
+         else:
             sari = sari_bitis(hedef_records)
             if sari is not None:
                 hedef_records = hedef_records[:sari+1] + secilen + hedef_records[sari+1:]
-                print("  [YAZILDI] Sari kutunun altina eklendi: 🟨◆ ULUSAL")
+                print("  [YAZILDI] Sari kutunun altina eklendi")
             else:
                 hedef_records.extend(secilen)
-                print("  [YAZILDI] Yeni grup en sona eklendi.")  else:
+                print("  [YAZILDI] Yeni grup en sona eklendi.")
         hedef_records.extend(secilen); print("  [YAZILDI] Yeni grup en sona eklendi.")
         eklenen_toplam+=len(secilen); basarili+=1
     print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
