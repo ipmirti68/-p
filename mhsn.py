@@ -93,7 +93,7 @@ def find_active_domain():
                 return result
     return None
 
-def get_servers(activesite):
+def get_servers(active_site):
     event_url = f"{active_site}/event.html?id=androstreamlivebs1"
     print(f"Event sayfasi aliniyor: {event_url}")
     try:
