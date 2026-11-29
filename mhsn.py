@@ -52,7 +52,7 @@ channels = [
     ("androstreamlivetb7", "Tabii 7 Mahsun ⭕"),
     ("androstreamlivetb8", "Tabii 8 Mahsun ⭕"),
     ("androstreamliveexn", " beIN SPORTS 1ˢᴰ Mahsun ⭕"),
-    ("androstreamliveexn1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕"),
+    ("androstreamliveexn1", "beIN SPORTS 1ᵁᴴᴰ Mahsun ⭕"),
     ("androstreamliveexn2", "DAZN 1 Mahsun ⭕"),
     ("androstreamliveexn3", "S SPORT+ Mahsun ⭕"),
     ("androstreamliveexn4", "S SPORT + Mahsun ⭕"),
