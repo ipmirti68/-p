@@ -227,7 +227,7 @@ AKTARIMLAR = [
         "aranacak": "beIN SPORTS",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "",
-        "ek_kod": ""4️⃣⭕",
+        "ek_kod": "4️⃣⭕",
     },
 
     
