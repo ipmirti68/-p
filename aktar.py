@@ -601,6 +601,11 @@ def main():
             if sari is not None:
                 hedef_records = hedef_records[:sari+1] + secilen + hedef_records[sari+1:]
                 print("  [YAZILDI] Sari kutunun altina eklendi")
+        else:
+            sari = sari_bitis(hedef_records)
+            if sari is not None:
+                hedef_records = hedef_records[:sari+1] + secilen + hedef_records[sari+1:]
+                print("  [YAZILDI] Sari kutunun altina eklendi")
             else:
                 hedef_records.extend(secilen)
                 print("  [YAZILDI] Yeni grup en sona eklendi.")
@@ -621,4 +626,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-        
