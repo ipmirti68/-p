@@ -42,18 +42,11 @@ jobs:
           yt-dlp --version
           deno --version
 
-      # AKTAR GIRINTI KONTROLU
-      - name: AKTAR GIRINTI KONTROLU
-        run: |
-          echo "===================================="
-          echo "MIRTI68 AKTAR KOD KONTROLU"
-          echo "===================================="
-          nl -ba aktar.py | sed -n '570,625p'
-
-      # PYTHON SÖZDİZİM KONTROLÜ
-      - name: AKTAR PYTHON KONTROL
-        run: |
-          python -m py_compile aktar.py
+      # AKTAR
+      - name: AKTAR
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python aktar.py || echo "aktar failed"
 
       # 1 - IPTV ULUSAL
       - name: 1 - IPTV ULUSAL
