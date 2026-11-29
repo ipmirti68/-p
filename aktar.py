@@ -540,6 +540,10 @@ def sari_bitis(hedef_records):
     idx = [i for i, r in enumerate(hedef_records) if grup_bul(r).startswith("🟨")]
     return max(idx) if idx else None
 
+def sari_bitis(hedef_records):
+    idx = [i for i, r in enumerate(hedef_records) if grup_bul(r).startswith("🟨")]
+    return max(idx) if idx else None
+
 def main():
     if not os.path.exists(HEDEF_DOSYA):
         print(f"[HATA] {HEDEF_DOSYA} bulunamadı!"); return
@@ -587,11 +591,11 @@ def main():
             print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
             hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
         baslangic = grup_baslangici(hedef_grup)
-                baslangic = grup_baslangici(hedef_grup)
+        print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
         son = benzer_bitis(hedef_records, baslangic)
         if son is not None:
             hedef_records = hedef_records[:son+1] + secilen + hedef_records[son+1:]
-            print("  [YAZILDI] Benzer grubun altina eklendi")
+            print(f"  [YAZILDI] Benzer grubun altına eklendi: {baslangic}")
         else:
             sari = sari_bitis(hedef_records)
             if sari is not None:
@@ -601,7 +605,8 @@ def main():
                 hedef_records.extend(secilen)
                 print("  [YAZILDI] Yeni grup en sona eklendi.")
         eklenen_toplam += len(secilen)
-        basarili += 1    print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
+        basarili += 1
+    print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
     try: shutil.copy2(HEDEF_DOSYA, HEDEF_DOSYA + ".bak"); print("[YEDEK] mirti68.m3u.bak oluşturuldu.")
     except Exception as e: print(f"[UYARI] Yedek: {e}")
     sonuc = list(baslik)
@@ -616,21 +621,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-        eklenen_toplam+=len(secilen); basarili+=1
-    print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
-    try: shutil.copy2(HEDEF_DOSYA, HEDEF_DOSYA+".bak"); print("[YEDEK] mirti68.m3u.bak oluşturuldu.")
-    except Exception as e: print(f"[UYARI] Yedek: {e}")
-    sonuc=list(baslik)
-    for r in hedef_records: sonuc.extend(r)
-    try:
-        with open(HEDEF_DOSYA,"w",encoding="utf-8",newline="") as f:
-            f.write("\n".join(sonuc))
-        print(f"[KAYDEDİLDİ] {HEDEF_DOSYA} - Toplam {len(hedef_records)} kayıt, {eklenen_toplam} yeni/revize")
-    except Exception as e: print(f"[HATA] Kaydetme: {e}")
-    print(f"\nÖZET: Başarılı {basarili} / Hatalı {hatali}")
-    for h in hatali_list: print(f"  - {h['hedef_grup']} | {h['url']} | {h['sebep']}")
-
-if __name__ == "__main__":
-    main()
-
-            
+        
