@@ -624,7 +624,7 @@ def main():
             basarili += 1
             continue
 
-        baslangic = grup_baslangici(hedef_grup)
+                baslangic = grup_baslangici(hedef_grup)
         print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
 
         if "ULUSAL" in hedef_grup.upper() or "🟨" in hedef_grup:
@@ -634,7 +634,6 @@ def main():
 
         if son is not None:
             hedef_records[son + 1:son + 1] = secilen
-
             eklenen_toplam += len(secilen)
 
             print(
@@ -650,7 +649,8 @@ def main():
         basarili += 1
         continue
 
-# # --- FINAL: kanal_kok ---
+
+# --- FINAL: kanal_kok ---
 
 def kanal_kok(ad_n):
     a = (ad_n or "").strip()
