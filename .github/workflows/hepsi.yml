@@ -1,3 +1,4 @@
+
 name: MIRTI68 HEPSI BIR ARADA
 
 on:
@@ -41,54 +42,67 @@ jobs:
           yt-dlp --version
           deno --version
 
+      # AKTAR GIRINTI KONTROLU
       - name: AKTAR GIRINTI KONTROLU
         run: |
+          echo "===================================="
+          echo "MIRTI68 AKTAR KOD KONTROLU"
+          echo "===================================="
           nl -ba aktar.py | sed -n '570,625p'
 
+      # PYTHON SÖZDİZİM KONTROLÜ
+      - name: AKTAR PYTHON KONTROL
+        run: |
+          python -m py_compile aktar.py
 
-      
+      # 1 - IPTV ULUSAL
       - name: 1 - IPTV ULUSAL
         continue-on-error: true
         timeout-minutes: 10
         run: python iptv.py || echo "iptv failed"
-      
+
+      # 2 - DİZİLER
       - name: 2 - DİZİLER YAML
         continue-on-error: true
         timeout-minutes: 10
         run: python sdiziler.py || echo "sdiziler failed"
 
+      # 3 - 7/24 YOUTUBE DİZİ
       - name: 3 - 7/24 YOUTUBE DİZİ 2026
         continue-on-error: true
         timeout-minutes: 10
         run: python 724y.py || echo "724y failed"
 
-          
+      # 4 - MAHSUN
       - name: 4 - MAHSUN
         continue-on-error: true
         timeout-minutes: 10
         run: python mhsn.py || echo "mahsun failed"
 
+      # 5 - GOLLER
       - name: 5 - GOLLER
         continue-on-error: true
         timeout-minutes: 10
         run: python lig.py || echo "lig failed"
 
+      # 6 - ATOM
       - name: 6 - ATOM
         continue-on-error: true
         timeout-minutes: 10
         run: python atom1.py || echo "atom1 failed"
 
+      # 7 - DİZİ ÇEVİR
       - name: 7 - DİZİ CEVİR
         continue-on-error: true
         timeout-minutes: 10
         run: python dizicevir.py || echo "dizicevir failed"
-    
+
+      # 8 - ARDA ÇEVİR
       - name: 8 - ARDA CEVİR
         continue-on-error: true
         timeout-minutes: 10
         run: python ard.py || echo "arda failed"
-     
-    
+
       # DOSYALARI KAYDET
       - name: Dosyaları kaydet
         if: always()
@@ -135,3 +149,4 @@ jobs:
             git push --force-with-lease origin HEAD:main && echo "Force push OK" && break
             sleep 3
           done
+          
