@@ -590,7 +590,7 @@ def main():
             yeni = [r for r in secilen if _url(r) not in mevcut]
             print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
             hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
-                baslangic = grup_baslangici(hedef_grup)
+         baslangic = grup_baslangici(hedef_grup)
         print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
         if "ULUSAL" in hedef_grup.upper() or "🟨" in hedef_grup:
             son = sari_bitis(hedef_records)
