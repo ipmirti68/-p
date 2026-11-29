@@ -622,7 +622,6 @@ def kanal_kok(ad_n):
     a = re.sub(r"\s+yedek$", "", a)
     return a.strip()
 
-
 # --- FINAL: kaynak_sec ---
 
 def kaynak_sec(records, cfg):
