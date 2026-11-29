@@ -41,11 +41,10 @@ jobs:
           yt-dlp --version
           deno --version
 
-      - name: 0 - AKTAR
-        continue-on-error: true
-        timeout-minutes: 10
-        run: python aktar.py || echo "aktar failed"
-
+       - name: AKTAR GIRINTI KONTROLU
+         run: |
+             nl -ba aktar.py | sed -n '570,625p'
+ 
       - name: 1 - IPTV ULUSAL
         continue-on-error: true
         timeout-minutes: 10
