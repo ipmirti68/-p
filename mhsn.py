@@ -23,14 +23,14 @@ LOGO = "https://i.imgur.com/OqdfQmw.png"
 BASE_PATTERN = "https://mahsunsports{}.xyz"
 
 channels = [
-    ("androstreamlivebiraz1", " 【entity-beIN SPORTS¦canonical_name=beIN】 1ᴴᴰ Mahsun ⭕"),
-    ("androstreamlivebs1", " 【entity-beIN SPORTS¦canonical_name=beIN】 1 Mahsun ⭕"),
-    ("androstreamlivebs2", " 【entity-beIN SPORTS¦canonical_name=beIN】 2 Mahsun ⭕"),
-    ("androstreamlivebs3", " 【entity-beIN SPORTS¦canonical_name=beIN】 3 Mahsun ⭕"),
-    ("androstreamlivebs4", " 【entity-beIN SPORTS¦canonical_name=beIN】 4 Mahsun ⭕"),
-    ("androstreamlivebs5", " 【entity-beIN SPORTS¦canonical_name=beIN】 5 Mahsun ⭕"),
-    ("androstreamlivebsm1", " 【entity-beIN SPORTS¦canonical_name=beIN】 Max 1 Mahsun ⭕"),
-    ("androstreamlivebsm2", " 【entity-beIN SPORTS¦canonical_name=beIN】 Max 2 Mahsun ⭕"),
+    ("androstreamlivebiraz1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕"),
+    ("androstreamlivebs1", "beIN SPORTS 1 Mahsun ⭕"),
+    ("androstreamlivebs2", "beIN SPORTS 2 Mahsun ⭕"),
+    ("androstreamlivebs3", "beIN SPORTS 3 Mahsun ⭕"),
+    ("androstreamlivebs4", "beIN SPORTS 4 Mahsun ⭕"),
+    ("androstreamlivebs5", "beIN SPORTS 5 Mahsun ⭕"),
+    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun ⭕"),
+    ("androstreamlivebsm2", "beIN SPORTS Max 2 Mahsun ⭕"),
     ("androstreamlivess1", "S SPORTS 1 Mahsun ⭕"),
     ("androstreamlivess2", "S SPORTS 2 Mahsun ⭕"),
     ("androstreamlivets", "Tivibu SPOR Mahsun ⭕"),
