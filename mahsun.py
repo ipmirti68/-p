@@ -4,6 +4,7 @@ import urllib3
 import warnings
 import concurrent.futures
 import os
+import shutil
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 warnings.filterwarnings("ignore")
@@ -15,65 +16,75 @@ HEADERS = {
 }
 
 OUTPUT_FILENAME = "mirti68.m3u"
-BEIN_GROUP = "\U0001F7E9\u25C6  beIN SPORTS \U0001F5A5"
-SPORTS_GROUP = "\U0001F7E9\u25C6 SPORTS \u2B55"
-LOGO = "https://i.imgur.com/OqdfQmw.png"
-BASE_PATTERN = "https://mahsunsports{}.xyz"
+BEIN_GROUP = "🟩◆ beIN SPORTS 🖥"
+SPORTS_GROUP = "🟩◆ SPORTS ⭕"
 
+# EPG kaynağı - eski header'da yoksa bunu ekler, varsa eskisini korur
+DEFAULT_EPG_URL = "http://epg.one/epg2.xml.gz"
+
+# Kanal başına EPG ID + Logo
+# tvg-id: EPG'deki karşılığı, tvg-logo: kanala özel logo
+DEFAULT_LOGO = "https://i.imgur.com/OqdfQmw.png"
+
+# id, isim, epg_id, logo, grup
 channels = [
-    ("androstreamlivebiraz1", "beIN SPORTS 1\u1D34\u1D30 Mahsun \u2B55"),
-    ("androstreamlivebs1", "beIN SPORTS 1 Mahsun \u2B55"),
-    ("androstreamlivebs2", "beIN SPORTS 2 Mahsun \u2B55"),
-    ("androstreamlivebs3", "beIN SPORTS 3 Mahsun \u2B55"),
-    ("androstreamlivebs4", "beIN SPORTS 4 Mahsun \u2B55"),
-    ("androstreamlivebs5", "beIN SPORTS 5 Mahsun \u2B55"),
-    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun \u2B55"),
-    ("androstreamlivebsm2", "beIN SPORTS Max 2 Mahsun \u2B55"),
-    ("androstreamlivess1", "S SPORTS 1 Mahsun \u2B55"),
-    ("androstreamlivess2", "S SPORTS 2 Mahsun \u2B55"),
-    ("androstreamlivets", "Tivibu SPOR Mahsun \u2B55"),
-    ("androstreamlivets1", "Tivibu SPOR 1 Mahsun \u2B55"),
-    ("androstreamlivets2", "Tivibu Sport 2 Mahsun \u2B55"),
-    ("androstreamlivets3", "Tivibu Sport 3 Mahsun \u2B55"),
-    ("androstreamlivets4", "Tivibu Sport 4 Mahsun \u2B55"),
-    ("androstreamlivesm1", "Smart Sport 1 Mahsun \u2B55"),
-    ("androstreamlivesm2", "Smart Sport 2 Mahsun \u2B55"),
-    ("androstreamlivees1", "Euro Sport 1 Mahsun \u2B55"),
-    ("androstreamlivees2", "Euro Sport 2 Mahsun \u2B55"),
-    ("androstreamlivetb", "Tabii Mahsun \u2B55"),
-    ("androstreamlivetb1", "Tabii 1 Mahsun \u2B55"),
-    ("androstreamlivetb2", "Tabii 2 Mahsun \u2B55"),
-    ("androstreamlivetb3", "Tabii 3 Mahsun \u2B55"),
-    ("androstreamlivetb4", "Tabii 4 Mahsun \u2B55"),
-    ("androstreamlivetb5", "Tabii 5 Mahsun \u2B55"),
-    ("androstreamlivetb6", "Tabii 6 Mahsun \u2B55"),
-    ("androstreamlivetb7", "Tabii 7 Mahsun \u2B55"),
-    ("androstreamlivetb8", "Tabii 8 Mahsun \u2B55"),
-    ("androstreamliveexn", "beIN SPORTS 1\u02E2\u1D30 Mahsun \u2B55"),
-    ("androstreamliveexn1", "beIN SPORTS 1\u1D33\u1D34\u1D30 Mahsun \u2B55"),
-    ("androstreamliveexn2", "DAZN 1 Mahsun \u2B55"),
-    ("androstreamliveexn3", "S SPORT+ Mahsun \u2B55"),
-    ("androstreamliveexn4", "S SPORT + Mahsun \u2B55"),
-    ("androstreamliveexn5", "S SPORT + Mahsun \u2B55"),
-    ("androstreamliveexn6", "S SPORT 2 Mahsun \u2B55"),
-    ("androstreamliveexn7", "AZ TV Mahsun \u2B55"),
-    ("androstreamliveexn8", "TRT TÜRK Mahsun \u2B55"),
+    ("androstreamlivebiraz1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 1 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebs1", "beIN SPORTS 1 Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 1 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebs2", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 2 Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 2 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebs3", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 3 Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 3 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebs4", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 4 Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 4 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebs5", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 5 Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 5 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebsm1", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 Max 1 Mahsun ⭕", "beIN Sports MAX 1 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebsm2", "beIN SPORTS Max 2 Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 MAX 2 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivess1", "S SPORTS 1 Mahsun ⭕", "【entity-S Sport¦canonical_name=S Sport】 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivess2", "S SPORTS 2 Mahsun ⭕", "【entity-S Sport¦canonical_name=S Sport】 2 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivets", "Tivibu SPOR Mahsun ⭕", "Tivibu Spor HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivets1", "Tivibu SPOR 1 Mahsun ⭕", "Tivibu Spor 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivets2", "Tivibu Sport 2 Mahsun ⭕", "Tivibu Spor 2 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivets3", "Tivibu Sport 3 Mahsun ⭕", "Tivibu Spor 3 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivets4", "Tivibu Sport 4 Mahsun ⭕", "Tivibu Spor 4 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivesm1", "Smart Sport 1 Mahsun ⭕", "Smart Spor 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivesm2", "Smart Sport 2 Mahsun ⭕", "Smart Spor 2 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivees1", "Euro Sport 1 Mahsun ⭕", "Eurosport 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivees2", "Euro Sport 2 Mahsun ⭕", "Eurosport 2 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb", "【entity-Tabii¦canonical_name=Tabii】 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb1", "【entity-Tabii¦canonical_name=Tabii】 1 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 1", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb2", "【entity-Tabii¦canonical_name=Tabii】 2 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 2", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb3", "【entity-Tabii¦canonical_name=Tabii】 3 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 3", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb4", "【entity-Tabii¦canonical_name=Tabii】 4 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 4", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb5", "【entity-Tabii¦canonical_name=Tabii】 5 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 5", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb6", "【entity-Tabii¦canonical_name=Tabii】 6 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 6", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb7", "【entity-Tabii¦canonical_name=Tabii】 7 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 7", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb8", "【entity-Tabii¦canonical_name=Tabii】 8 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii】 8", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ˢᴰ Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 1 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamliveexn1", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ᴴᴰ Mahsun ⭕", "【entity-beIN Sports¦canonical_name=beIN SPORTS】 1 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamliveexn2", "DAZN 1 Mahsun ⭕", "DAZN 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn3", "【entity-S SPORT¦canonical_name=S Sport】+ Mahsun ⭕", "【entity-S Sport¦canonical_name=S Sport】 Plus HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn4", "【entity-S SPORT¦canonical_name=S Sport】 + Mahsun ⭕", "【entity-S Sport¦canonical_name=S Sport】 Plus HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn5", "【entity-S SPORT¦canonical_name=S Sport】 + Mahsun ⭕", "【entity-S Sport¦canonical_name=S Sport】 Plus HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn6", "【entity-S SPORT¦canonical_name=S Sport】 2 Mahsun ⭕", "【entity-S Sport¦canonical_name=S Sport】 2 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, SPORTS_GROUP),
 ]
+
+BASE_PATTERN = "https://mahsunsports{}.xyz"
 
 def remove_duplicate_channels(channel_list):
     unique = []
     seen_names = set()
-    for cid, cname in channel_list:
+    for item in channel_list:
+        cname = item[1]
         name_key = cname.strip().lower()
         if name_key in seen_names:
             print(f"[DUPLICATE KANAL ATLANDI] {cname}")
             continue
         seen_names.add(name_key)
-        unique.append((cid, cname))
+        unique.append(item)
     return unique
 
 def find_active_domain():
     print("Aktif domain araniyor (10-99)...")
+
     def check_domain(index):
         url = BASE_PATTERN.format(index)
         try:
@@ -83,6 +94,7 @@ def find_active_domain():
         except Exception:
             pass
         return None
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
         futures = [executor.submit(check_domain, i) for i in range(10, 100)]
         for future in concurrent.futures.as_completed(futures):
@@ -184,20 +196,20 @@ def get_andro_content():
     active_site = find_active_domain()
     if not active_site:
         print("\nAktif site bulunamadi.")
-        return results
+        return results, None
     print(f"\nBulunan Domain: {active_site}")
     servers = get_servers(active_site)
     if not servers:
         print("Hicbir sunucu bulunamadi.")
-        return results
+        return results, active_site
     print(f"Bulunan sunucu sayisi: {len(servers)}")
     active_servers = find_active_servers(servers, active_site)
     if not active_servers:
         print("\nCalisan sunucu bulunamadi.")
-        return results
+        return results, active_site
     print(f"\nToplam calisan sunucu: {len(active_servers)}")
     added_names = set()
-    for channel_id, channel_name in clean_channels:
+    for channel_id, channel_name, epg_id, logo, group in clean_channels:
         name_key = channel_name.strip().lower()
         if name_key in added_names:
             print(f"[ATLANDI] Duplicate: {channel_name}")
@@ -207,83 +219,47 @@ def get_andro_content():
         if not final_url:
             print(f"[YOK] {channel_name}")
             continue
-        if "bein sport" in channel_name.lower():
-            group = BEIN_GROUP
-        else:
-            group = SPORTS_GROUP
+        # EPG ID + LOGO + GRUP yan yana
         entry = (
-            f'#EXTINF:-1 tvg-logo="{LOGO}" '
-            f'group-title="{group}",'
-            f'{channel_name}\n'
-            f'#EXTVLCOPT:http-referrer='
-            f'{active_site}/\n'
+            f'#EXTINF:-1 tvg-id="{epg_id}" tvg-name="{channel_name}" tvg-logo="{logo}" '
+            f'group-title="{group}",{channel_name}\n'
+            f'#EXTVLCOPT:http-referrer={active_site}/\n'
             f'{final_url}'
         )
-        results.append(entry)
+        results.append((channel_name, group, entry))
         added_names.add(name_key)
-        print(f"[OK] {channel_name}")
-        print(f"     {final_url}")
-    return results
+        print(f"[OK] {channel_name} | {group} | EPG: {epg_id}")
+    return results, active_site
 
 def main():
     print("========================================")
     print("        MAHSUN M3U GUNCELLEYICI")
     print("========================================")
     print("\nIslem Basladi...")
-    channels_result = get_andro_content()
+    channels_result, active_site = get_andro_content()
     if not channels_result:
         print("\nHic kanal bulunamadi, dosya degistirilmedi.")
         return
-    bein_results = []
-    sports_results = []
-    for entry in channels_result:
-        if BEIN_GROUP in entry:
-            bein_results.append(entry)
-        else:
-            sports_results.append(entry)
-    old_lines = []
-    if os.path.exists(OUTPUT_FILENAME):
-        with open(OUTPUT_FILENAME, "r", encoding="utf-8") as f:
-            old_lines = f.read().splitlines()
-    # --- YENI MANTIK: SILME, SADECE ILAVE ET ---
-    # Eski 2 grup aynen korunur, yeni kanallar sadece eksikse grubun sonuna eklenir.
-    old_text = "\n".join(old_lines)
-    old_urls = set(L.strip() for L in old_lines if L.strip().startswith("http"))
-    old_names = set()
-    for L in old_lines:
-        if L.startswith("#EXTINF:") and "," in L:
-            old_names.add(L.split(",", 1)[-1].strip().lower())
 
-    def _yeni_olanlar(results):
-        yeni = []
-        for entry in results:
-            parts = entry.strip().splitlines()
-            if not parts:
-                continue
-            url = parts[-1].strip()
-            name = parts[0].split(",", 1)[-1].strip().lower() if "," in parts[0] else ""
-            if url in old_urls:
-                continue
-            if name and name in old_names:
-                continue
-            # Bu seferlik eklenenler de tekrar eklenmesin diye sete ekle
-            old_urls.add(url)
-            if name:
-                old_names.add(name)
-            yeni.append(entry)
-        return yeni
+    if not os.path.exists(OUTPUT_FILENAME):
+        print("DURDURULDU: mirti68.m3u bulunamadi / bos. Yazilmadi.")
+        return
 
-    yeni_bein = _yeni_olanlar(bein_results)
-    yeni_sports = _yeni_olanlar(sports_results)
-    print(f"beIN: eski grupta olmayan {len(yeni_bein)} yeni kanal eklenecek (toplam yeni {len(bein_results)})")
-    print(f"SPORTS: eski grupta olmayan {len(yeni_sports)} yeni kanal eklenecek (toplam yeni {len(sports_results)})")
+    with open(OUTPUT_FILENAME, "r", encoding="utf-8") as f:
+        old_lines = f.read().splitlines()
 
-       # Eski liste aynen korunur, hicbir satir silinmez
-    # --- EPG KORUMA ---
+    if len(old_lines) < 100:
+        print(f"DURDURULDU: Eski liste cok kucuk ({len(old_lines)} satir). Yazilmadi.")
+        return
+
+    # --- EPG HEADER KORUMA ---
     old_header = [L.strip() for L in old_lines if L.strip().startswith("#EXTM3U")]
     if not old_header:
-        old_header = ["#EXTM3U"]
-    # --- EPG KORUMA BİTTİ ---
+        old_header = [f'#EXTM3U url-tvg="{DEFAULT_EPG_URL}"']
+    elif "url-tvg" not in old_header[0]:
+        # Eski header varsa ama EPG yoksa, EPG ekle, diğerini bozma
+        old_header[0] = old_header[0].rstrip() + f' url-tvg="{DEFAULT_EPG_URL}"'
+
     final_lines = []
     for line in old_lines:
         if line.startswith("#EXTM3U"):
@@ -292,42 +268,75 @@ def main():
             continue
         final_lines.append(line)
 
-    def _grubun_sonuna_ekle(grup, yeniler):
+    # Eski isim -> satir index haritasi
+    def isim_haritasi():
+        harita = {}
+        for idx, L in enumerate(final_lines):
+            if L.startswith("#EXTINF:") and "," in L:
+                isim = L.split(",", 1)[-1].strip().lower()
+                if isim not in harita:
+                    harita[isim] = idx
+        return harita
+
+    yeni_bein = []
+    yeni_sports = []
+    guncellenen = 0
+
+    for channel_name, group, entry in channels_result:
+        harita = isim_haritasi()
+        name_key = channel_name.strip().lower()
+        entry_lines = entry.splitlines()
+        new_url = entry_lines[-1].strip()
+
+        if name_key in harita:
+            # Kanal zaten var: yerinde güncelle, taşıma yok, silme yok
+            idx = harita[name_key]
+            # EXTINF satırını EPG ID + LOGO + GRUP ile yenile
+            final_lines[idx] = entry_lines[0]
+            # URL satırını bul (EXTINF'ten sonraki 2 satır içinde)
+            for j in range(idx + 1, min(idx + 4, len(final_lines))):
+                if final_lines[j].strip().startswith("http"):
+                    final_lines[j] = new_url
+                    break
+                if final_lines[j].startswith("#EXTVLCOPT:http-referrer=") and active_site:
+                    final_lines[j] = f"#EXTVLCOPT:http-referrer={active_site}/"
+            guncellenen += 1
+            print(f"[GUNCELLENDI] {channel_name} -> {group}")
+        else:
+            # Yeni kanal: kendi grubuna eklenecek
+            if group == BEIN_GROUP:
+                yeni_bein.append(entry)
+            else:
+                yeni_sports.append(entry)
+
+    def grubun_sonuna_ekle(grup, yeniler):
         if not yeniler:
             return False
-        # Grubun son EXTINF satirini bul
         last_extinf = -1
         for idx, L in enumerate(final_lines):
             if L.startswith("#EXTINF:") and grup in L:
                 last_extinf = idx
         if last_extinf == -1:
-            # Grup yoksa en sona ekle
             final_lines.extend(yeniler)
             print(f"Not: {grup} grubu bulunamadi, en sona eklendi.")
             return True
-        # O grubun son kanalinin URL satirinin sonrasini bul (sonraki EXTINF'e kadar)
         j = last_extinf + 1
         while j < len(final_lines) and not final_lines[j].startswith("#EXTINF:"):
             j += 1
-        # j = grubun bitis yeri, yenileri buraya sok
         for k, e in enumerate(yeniler):
             final_lines.insert(j + k, e)
         return True
 
-    _grubun_sonuna_ekle(BEIN_GROUP, yeni_bein)
-    _grubun_sonuna_ekle(SPORTS_GROUP, yeni_sports)
-      # --- GUVENLIK ---
-    if not old_lines:
-        print("DURDURULDU: mirti68.m3u bulunamadi / bos. Yazilmadi.")
-        return
-    if len(old_lines) < 100:
-        print(f"DURDURULDU: Eski liste cok kucuk ({len(old_lines)} satir). Yazilmadi.")
-        return
+    grubun_sonuna_ekle(BEIN_GROUP, yeni_bein)
+    grubun_sonuna_ekle(SPORTS_GROUP, yeni_sports)
+
+    print(f"Guncellenen: {guncellenen} | Yeni beIN: {len(yeni_bein)} | Yeni SPORTS: {len(yeni_sports)}")
+
+    # --- GUVENLIK ---
     if len(final_lines) < len(old_lines) * 0.5:
         print(f"DURDURULDU: Yeni liste eski listenin yarisindan kucuk. Yazilmadi.")
         return
     try:
-        import shutil
         shutil.copy(OUTPUT_FILENAME, OUTPUT_FILENAME + ".bak")
         print("Yedek alindi: mirti68.m3u.bak")
     except Exception as e:
@@ -342,11 +351,10 @@ def main():
         print("BASARILI")
         print(f"Kanal sayisi: {len(channels_result)}")
         print(f"Dosya: {OUTPUT_FILENAME}")
-        print("Gruplar silinmedi, sadece yeni kanallar ilave edildi.")
+        print("Gruplar silinmedi, EPG ID + Logo + Grup yazildi.")
         print("========================================")
     except IOError as e:
         print(f"\nDosya yazma hatasi: {e}")
 
 if __name__ == "__main__":
     main()
-    
