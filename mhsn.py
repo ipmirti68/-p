@@ -1,4 +1,4 @@
-import requests
+okimport requests
 import re
 import urllib3
 import warnings
@@ -18,7 +18,7 @@ HEADERS = {
 OUTPUT_FILENAME = "mirti68.m3u"
 BEIN_GROUP = "🟩◆ beIN SPORTS 🖥"
 SPORTS_GROUP = "🟩◆ SPORTS ⭕"
-ULUSAL_GROUP = "🟨◆ ULUSALᴴᴰ ⭕"
+ULUSAL_GROUP = "🟨◆  ULUSALᴴᴰ ⭕"
 LOGO = "https://i.imgur.com/OqdfQmw.png"
 BASE_PATTERN = "https://mahsunsports{}.xyz"
 
