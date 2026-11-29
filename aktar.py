@@ -544,6 +544,14 @@ def sari_bitis(hedef_records):
     idx = [i for i, r in enumerate(hedef_records) if grup_bul(r).startswith("🟨")]
     return max(idx) if idx else None
 
+def sari_bitis(hedef_records):
+    idx = []
+    for i, r in enumerate(hedef_records):
+        g = grup_bul(r).upper()
+        if "🟨" in g or "ULUSAL" in g:
+            idx.append(i)
+    return max(idx) if idx else None
+
 def main():
     if not os.path.exists(HEDEF_DOSYA):
         print(f"[HATA] {HEDEF_DOSYA} bulunamadı!"); return
@@ -590,7 +598,7 @@ def main():
             yeni = [r for r in secilen if _url(r) not in mevcut]
             print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
             hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
-         baslangic = grup_baslangici(hedef_grup)
+        baslangic = grup_baslangici(hedef_grup)
         print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
         if "ULUSAL" in hedef_grup.upper() or "🟨" in hedef_grup:
             son = sari_bitis(hedef_records)
