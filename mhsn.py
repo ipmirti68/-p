@@ -1,270 +1,315 @@
-
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
-import os
+import requests
 import re
-import sys
-import tempfile
+import urllib3
+import warnings
+import concurrent.futures
+import os
 
-# ==================================================
-# MIRTI68 - GUVENLI M3U GUNCELLEYICI
-# ==================================================
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+warnings.filterwarnings("ignore")
+
+HEADERS = {
+"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,/;q=0.8",
+"Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+}
 
 OUTPUT_FILENAME = "mirt.m3u"
-TARGET_GROUP = "🟨◆ ULUSALᴴᴰ"
-
-print("=" * 50)
-print("       MIRTI68 M3U GUNCELLEME SISTEMI")
-print("=" * 50)
-
-
-def read_playlist(filename):
-    with open(filename, "r", encoding="utf-8-sig") as f:
-        return f.read().splitlines()
-
-
-def get_channel_name(entry):
-    for line in entry.splitlines():
-        if line.startswith("#EXTINF:") and "," in line:
-            return line.split(",", 1)[1].strip().lower()
-    return ""
-
-
-def get_channel_url(entry):
-    for line in reversed(entry.splitlines()):
-        line = line.strip()
-        if line.startswith(("http://", "https://")):
-            return line
-    return ""
-
-
-def get_existing_data(lines):
-    urls = set()
-    names = set()
-
-    for line in lines:
-
-        line = line.strip()
-
-        if line.startswith(("http://", "https://")):
-            urls.add(line)
-
-        if line.startswith("#EXTINF:") and "," in line:
-            names.add(
-                line.split(",", 1)[1].strip().lower()
-            )
-
-    return urls, names
-
-
-def find_target_group(lines):
-
-    indexes = []
-
-    for index, line in enumerate(lines):
-
-        if not line.startswith("#EXTINF:"):
-            continue
-
-        match = re.search(
-            r'group-title="([^"]*)"',
-            line
-        )
-
-        if match and match.group(1) == TARGET_GROUP:
-            indexes.append(index)
-
-    return indexes
-
-
-def validate_entry(entry):
-
-    lines = entry.strip().splitlines()
-
-    if not lines:
-        return False
-
-    if not lines[0].startswith("#EXTINF:"):
-        return False
-
-    if not re.search(
-        r'group-title="[^"]+"',
-        lines[0]
-    ):
-        return False
-
-    if not get_channel_url(entry):
-        return False
-
-    return True
-
-
-def merge_playlist(new_entries):
-
-    if not os.path.isfile(OUTPUT_FILENAME):
-        print("HATA: mirt.m3u bulunamadi.")
-        return False
-
-    try:
-        old_lines = read_playlist(OUTPUT_FILENAME)
-    except Exception as error:
-        print("Dosya okuma hatasi:", error)
-        return False
-
-    if not old_lines:
-        print("HATA: Liste bos.")
-        return False
-
-    if not old_lines[0].startswith("#EXTM3U"):
-        print("HATA: M3U basligi gecersiz.")
-        return False
-
-    group_indexes = find_target_group(old_lines)
-
-    if not group_indexes:
-        print("HATA: Hedef grup bulunamadi.")
-        print("Grup:", TARGET_GROUP)
-        print("Mevcut liste korunuyor.")
-        return False
-
-    old_urls, old_names = get_existing_data(old_lines)
-
-    additions = []
-
-    print("\nYeni kanallar kontrol ediliyor...")
-
-    for entry in new_entries:
-
-        if not validate_entry(entry):
-            print("[GECERSIZ KAYIT] Atlandi.")
-            continue
-
-        url = get_channel_url(entry)
-        name = get_channel_name(entry)
-
-        if url in old_urls:
-            print("[URL TEKRARI]", name)
-            continue
-
-        if name and name in old_names:
-            print("[KANAL TEKRARI]", name)
-            continue
-
-        # Grup bilgisini hedef gruba sabitle
-        entry_lines = entry.strip().splitlines()
-
-        entry_lines[0] = re.sub(
-            r'group-title="[^"]*"',
-            f'group-title="{TARGET_GROUP}"',
-            entry_lines[0],
-            count=1
-        )
-
-        additions.extend(entry_lines)
-
-        old_urls.add(url)
-
-        if name:
-            old_names.add(name)
-
-        print("[YENI KANAL]", name)
-
-    if not additions:
-        print("\nEklenecek yeni kanal bulunamadi.")
-        return True
-
-    # Son hedef grup kanalinin bitisini bul
-    last_index = group_indexes[-1]
-
-    insert_at = last_index + 1
-
-    while insert_at < len(old_lines):
-
-        if old_lines[insert_at].startswith("#EXTINF:"):
-            break
-
-        insert_at += 1
-
-    # Yalnizca hedef gruba ekleme
-    final_lines = (
-        old_lines[:insert_at]
-        + additions
-        + old_lines[insert_at:]
-    )
-
-    # Eski listeyi koruma kontrolu
-    if final_lines[:insert_at] != old_lines[:insert_at]:
-        print("GUVENLIK: Eski satir kontrolu basarisiz.")
-        return False
-
-    if len(final_lines) <= len(old_lines):
-        print("GUVENLIK: Liste boyutu hatali.")
-        return False
-
-    # Ayni dizinde gecici dosya olustur
-    temp_path = None
-
-    try:
-
-        fd, temp_path = tempfile.mkstemp(
-            prefix="mirt_",
-            suffix=".tmp",
-            dir="."
-        )
-
-        with os.fdopen(
-            fd,
-            "w",
-            encoding="utf-8"
-        ) as f:
-
-            f.write("\n".join(final_lines))
-            f.write("\n")
-
-        os.replace(temp_path, OUTPUT_FILENAME)
-        temp_path = None
-
-        print("\n" + "=" * 50)
-        print("MIRTI68 GUNCELLEME BASARILI")
-        print("=" * 50)
-        print("Dosya:", OUTPUT_FILENAME)
-        print("Grup:", TARGET_GROUP)
-        print("Eklenen kanal:", len(additions))
-        print("Eski liste korundu.")
-        print("EPG bilgileri korundu.")
-        print("Diger gruplara dokunulmadi.")
-        print("=" * 50)
-
-        return True
-
-    except Exception as error:
-
-        print("DOSYA YAZMA HATASI:", error)
-        return False
-
-    finally:
-
-        if temp_path and os.path.exists(temp_path):
-            os.remove(temp_path)
-
+LOGO = "https://i.imgur.com/OqdfQmw.png"
+BASE_PATTERN = "https://mahsunsports{}.xyz"
+
+channels = [
+("androstreamlivebiraz1", "beIN SPORTS 1\u1D34\u1D30 Mahsun \u2B55"),
+("androstreamliveatv", "ATV Mahsun \u2B55"),
+
+]
+
+def remove_duplicate_channels(channel_list):
+unique = []
+seen_names = set()
+for cid, cname in channel_list:
+name_key = cname.strip().lower()
+if name_key in seen_names:
+print(f"[DUPLICATE KANAL ATLANDI] {cname}")
+continue
+seen_names.add(name_key)
+unique.append((cid, cname))
+return unique
+
+def find_active_domain():
+print("Aktif domain araniyor (10-99)...")
+def check_domain(index):
+url = BASE_PATTERN.format(index)
+try:
+response = requests.get(url, headers=HEADERS, timeout=5, verify=False, allow_redirects=True)
+if response.status_code == 200:
+return url
+except Exception:
+pass
+return None
+with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
+futures = [executor.submit(check_domain, i) for i in range(10, 100)]
+for future in concurrent.futures.as_completed(futures):
+result = future.result()
+if result:
+return result
+return None
+
+def get_servers(active_site):
+event_url = f"{active_site}/event.html?id=androstreamlivebs1"
+print(f"Event sayfasi aliniyor: {event_url}")
+try:
+response = requests.get(event_url, headers=HEADERS, verify=False, timeout=10)
+response.raise_for_status()
+html = response.text
+except Exception as e:
+print(f"Event sayfasi hatasi: {e}")
+return []
+match = re.search(r"baseurls\s*=\s*\((.*?)\)", html, re.DOTALL | re.IGNORECASE)
+if not match:
+print("Sunucu adresleri bulunamadi.")
+return []
+urls_text = match.group(1)
+urls_text = urls_text.replace('"', "").replace("'", "").replace("\n", "").replace("\r", "").replace(" ", "")
+raw_servers = urls_text.split(",")
+servers = []
+for server in raw_servers:
+server = server.strip()
+if not server:
+continue
+if not server.startswith("http"):
+continue
+server = server.rstrip("/")
+if server not in servers:
+servers.append(server)
+return servers
+
+def build_stream_url(server, channel_id):
+server = server.rstrip("/")
+if "checklist" in server.lower():
+url = f"{server}/{channel_id}.m3u8"
+else:
+url = f"{server}/checklist/{channel_id}.m3u8"
+url = url.replace("checklist//", "checklist/")
+return url
+
+def test_server(server, active_site):
+test_id = "androstreamlivebs1"
+test_url = build_stream_url(server, test_id)
+test_headers = {"User-Agent": HEADERS["User-Agent"], "Referer": active_site + "/", "Accept": "/"}
+try:
+response = requests.get(test_url, headers=test_headers, verify=False, timeout=7, allow_redirects=True)
+if response.status_code == 200:
+return server
+except Exception:
+pass
+return None
+
+def find_active_servers(servers, active_site):
+active_servers = []
+print(f"Sunucu sayisi: {len(servers)}")
+with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+future_map = {executor.submit(test_server, server, active_site): server for server in servers}
+for future in concurrent.futures.as_completed(future_map):
+server = future_map[future]
+try:
+result = future.result()
+except Exception:
+result = None
+if result:
+print(f"[AKTIF] {result}")
+active_servers.append(result)
+else:
+print(f"[PASIF] {server}")
+unique_active_servers = []
+for server in active_servers:
+if server not in unique_active_servers:
+unique_active_servers.append(server)
+return unique_active_servers
+
+def find_working_channel_url(channel_id, active_servers, active_site):
+for server in active_servers:
+stream_url = build_stream_url(server, channel_id)
+headers = {"User-Agent": HEADERS["User-Agent"], "Referer": active_site + "/", "Accept": "/"}
+try:
+response = requests.get(stream_url, headers=headers, verify=False, timeout=6, allow_redirects=True)
+if response.status_code == 200:
+return stream_url
+except Exception:
+continue
+return None
+
+def get_andro_content():
+print("\n--- Andro Panel Taramasi Baslatildi ---")
+results = []
+clean_channels = remove_duplicate_channels(channels)
+print(f"Tanimli kanal sayisi: {len(channels)}")
+print(f"Benzersiz kanal sayisi: {len(clean_channels)}")
+active_site = find_active_domain()
+if not active_site:
+print("\nAktif site bulunamadi.")
+return results
+print(f"\nBulunan Domain: {active_site}")
+servers = get_servers(active_site)
+if not servers:
+print("Hicbir sunucu bulunamadi.")
+return results
+print(f"Bulunan sunucu sayisi: {len(servers)}")
+active_servers = find_active_servers(servers, active_site)
+if not active_servers:
+print("\nCalisan sunucu bulunamadi.")
+return results
+print(f"\nToplam calisan sunucu: {len(active_servers)}")
+added_names = set()
+for channel_id, channel_name in clean_channels:
+name_key = channel_name.strip().lower()
+if name_key in added_names:
+print(f"[ATLANDI] Duplicate: {channel_name}")
+continue
+print(f"\nKontrol ediliyor: {channel_name}")
+final_url = find_working_channel_url(channel_id, active_servers, active_site)
+if not final_url:
+print(f"[YOK] {channel_name}")
+continue
+if "bein sport" in channel_name.lower():
+group = BEIN_GROUP
+else:
+group = SPORTS_GROUP
+entry = (
+f'#EXTINF:-1 tvg-logo="{LOGO}" '
+f'group-title="{group}",'
+f'{channel_name}\n'
+f'#EXTVLCOPT:http-referrer='
+f'{active_site}/\n'
+f'{final_url}'
+)
+results.append(entry)
+added_names.add(name_key)
+print(f"[OK] {channel_name}")
+print(f"     {final_url}")
+return results
 
 def main():
+print("========================================")
+print("        MAHSUN M3U GUNCELLEYICI")
+print("========================================")
+print("\nIslem Basladi...")
+channels_result = get_andro_content()
+if not channels_result:
+print("\nHic kanal bulunamadi, dosya degistirilmedi.")
+return
+bein_results = []
+sports_results = []
+for entry in channels_result:
+if BEIN_GROUP in entry:
+bein_results.append(entry)
+else:
+sports_results.append(entry)
+old_lines = []
+if os.path.exists(OUTPUT_FILENAME):
+with open(OUTPUT_FILENAME, "r", encoding="utf-8") as f:
+old_lines = f.read().splitlines()
+# --- YENI MANTIK: SILME, SADECE ILAVE ET ---
+# Eski 2 grup aynen korunur, yeni kanallar sadece eksikse grubun sonuna eklenir.
+old_text = "\n".join(old_lines)
+old_urls = set(L.strip() for L in old_lines if L.strip().startswith("http"))
+old_names = set()
+for L in old_lines:
+if L.startswith("#EXTINF:") and "," in L:
+old_names.add(L.split(",", 1)[-1].strip().lower())
 
-    print("\nIslem baslatildi.")
+def _yeni_olanlar(results):  
+    yeni = []  
+    for entry in results:  
+        parts = entry.strip().splitlines()  
+        if not parts:  
+            continue  
+        url = parts[-1].strip()  
+        name = parts[0].split(",", 1)[-1].strip().lower() if "," in parts[0] else ""  
+        if url in old_urls:  
+            continue  
+        if name and name in old_names:  
+            continue  
+        # Bu seferlik eklenenler de tekrar eklenmesin diye sete ekle  
+        old_urls.add(url)  
+        if name:  
+            old_names.add(name)  
+        yeni.append(entry)  
+    return yeni  
 
-    # Yetkili kaynaklardan elde edilen yeni M3U
-    # kayitlari bu listeye aktarilmalidir.
-    channels_result = []
+yeni_bein = _yeni_olanlar(bein_results)  
+yeni_sports = _yeni_olanlar(sports_results)  
+print(f"beIN: eski grupta olmayan {len(yeni_bein)} yeni kanal eklenecek (toplam yeni {len(bein_results)})")  
+print(f"SPORTS: eski grupta olmayan {len(yeni_sports)} yeni kanal eklenecek (toplam yeni {len(sports_results)})")  
 
-    if not channels_result:
-        print("\nYeni kanal kaydi saglanmadi.")
-        print("Mevcut mirt.m3u dosyasi degistirilmedi.")
-        return
+   # Eski liste aynen korunur, hicbir satir silinmez  
+# --- EPG KORUMA ---  
+old_header = [L.strip() for L in old_lines if L.strip().startswith("#EXTM3U")]  
+if not old_header:  
+    old_header = ["#EXTM3U"]  
+# --- EPG KORUMA BİTTİ ---  
+final_lines = []  
+for line in old_lines:  
+    if line.startswith("#EXTM3U"):  
+        continue  
+    if line.strip() == "":  
+        continue  
+    final_lines.append(line)  
 
-    merge_playlist(channels_result)
+def _grubun_sonuna_ekle(grup, yeniler):  
+    if not yeniler:  
+        return False  
+    # Grubun son EXTINF satirini bul  
+    last_extinf = -1  
+    for idx, L in enumerate(final_lines):  
+        if L.startswith("#EXTINF:") and grup in L:  
+            last_extinf = idx  
+    if last_extinf == -1:  
+        # Grup yoksa en sona ekle  
+        final_lines.extend(yeniler)  
+        print(f"Not: {grup} grubu bulunamadi, en sona eklendi.")  
+        return True  
+    # O grubun son kanalinin URL satirinin sonrasini bul (sonraki EXTINF'e kadar)  
+    j = last_extinf + 1  
+    while j < len(final_lines) and not final_lines[j].startswith("#EXTINF:"):  
+        j += 1  
+    # j = grubun bitis yeri, yenileri buraya sok  
+    for k, e in enumerate(yeniler):  
+        final_lines.insert(j + k, e)  
+    return True  
 
+_grubun_sonuna_ekle(BEIN_GROUP, yeni_bein)  
+_grubun_sonuna_ekle(SPORTS_GROUP, yeni_sports)  
+  # --- GUVENLIK ---  
+if not old_lines:  
+    print("DURDURULDU: mirti68.m3u bulunamadi / bos. Yazilmadi.")  
+    return  
+if len(old_lines) < 100:  
+    print(f"DURDURULDU: Eski liste cok kucuk ({len(old_lines)} satir). Yazilmadi.")  
+    return  
+if len(final_lines) < len(old_lines) * 0.5:  
+    print(f"DURDURULDU: Yeni liste eski listenin yarisindan kucuk. Yazilmadi.")  
+    return  
+try:  
+    import shutil  
+    shutil.copy(OUTPUT_FILENAME, OUTPUT_FILENAME + ".bak")  
+    print("Yedek alindi: mirti68.m3u.bak")  
+except Exception as e:  
+    print(f"Yedek alinamadi: {e}")  
+try:  
+    with open(OUTPUT_FILENAME, "w", encoding="utf-8") as f:  
+        for h in old_header:  
+            f.write(h + "\n")  
+        f.write("\n".join(final_lines))  
+        f.write("\n")  
+    print("\n========================================")  
+    print("BASARILI")  
+    print(f"Kanal sayisi: {len(channels_result)}")  
+    print(f"Dosya: {OUTPUT_FILENAME}")  
+    print("Gruplar silinmedi, sadece yeni kanallar ilave edildi.")  
+    print("========================================")  
+except IOError as e:  
+    print(f"\nDosya yazma hatasi: {e}")
 
-if __name__ == "__main__":
-    main()
-        
+if name == "main":
+main()
