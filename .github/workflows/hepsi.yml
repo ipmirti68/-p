@@ -41,10 +41,12 @@ jobs:
           yt-dlp --version
           deno --version
 
-       - name: AKTAR GIRINTI KONTROLU
-         run: |
-             nl -ba aktar.py | sed -n '570,625p'
- 
+      - name: AKTAR GIRINTI KONTROLU
+        run: |
+          nl -ba aktar.py | sed -n '570,625p'
+
+
+      
       - name: 1 - IPTV ULUSAL
         continue-on-error: true
         timeout-minutes: 10
