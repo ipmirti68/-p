@@ -60,7 +60,7 @@ channels = [
     ("androstreamliveexn6", "S SPORT 2 Mahsun ⭕"),
     ("androstreamliveexn7", "AZ TV Mahsun ⭕"),
     ("androstreamliveatv", "ATV Mahsun ⭕"),
-    ("androstreamliveatrt1", "TRT1 Mahsun ⭕"),
+    ("androstreamlivetrt1", "TRT1 Mahsun ⭕"),
 ]
 
 
