@@ -587,11 +587,11 @@ def main():
             print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
             hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
         baslangic = grup_baslangici(hedef_grup)
-        print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
+                baslangic = grup_baslangici(hedef_grup)
         son = benzer_bitis(hedef_records, baslangic)
         if son is not None:
             hedef_records = hedef_records[:son+1] + secilen + hedef_records[son+1:]
-            print(f"  [YAZILDI] Benzer grubun altına eklendi: {baslangic}")
+            print("  [YAZILDI] Benzer grubun altina eklendi")
         else:
             sari = sari_bitis(hedef_records)
             if sari is not None:
@@ -600,8 +600,8 @@ def main():
             else:
                 hedef_records.extend(secilen)
                 print("  [YAZILDI] Yeni grup en sona eklendi.")
-        eklenen_toplam += len(secilen); basarili += 1
-    print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
+        eklenen_toplam += len(secilen)
+        basarili += 1    print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
     try: shutil.copy2(HEDEF_DOSYA, HEDEF_DOSYA + ".bak"); print("[YEDEK] mirti68.m3u.bak oluşturuldu.")
     except Exception as e: print(f"[UYARI] Yedek: {e}")
     sonuc = list(baslik)
