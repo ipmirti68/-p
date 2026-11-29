@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ardaspor-m3u
+  group: mhsn-m3u
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
 
       - name: Arda Scriptini Calistir
         run: |
-          python boss.py
+          python mhsn.py
 
       - name: Test Dosyalarini Kontrol Et
         run: |
