@@ -605,6 +605,17 @@ def main():
         else:
             son = benzer_bitis(hedef_records, baslangic)
         if son is not None:
+                        hedef_records[son + 1:son + 1] = secilen
+
+            eklenen_toplam += len(secilen)
+
+            print(
+                f"  [YAZILDI] {len(secilen)} kanal "
+                f"mevcut grubun altına eklendi."
+            )
+
+            basarili += 1
+            continue
 
 # # --- FINAL: kanal_kok ---
 
