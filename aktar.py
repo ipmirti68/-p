@@ -587,25 +587,53 @@ def main():
             basarili += 1; continue
         print(f"  [OKUNDU] {len(secilen)} kanal bulundu.")
         hedef_grup = cfg["hedef_grup"]
-        if any(grup_bul(r) == hedef_grup for r in hedef_records) and hedef_grup:
-            once = len(hedef_records); hedef_records = grubu_birlestir(hedef_records, secilen, hedef_grup); eklenen_toplam += max(0, len(hedef_records) - once); print(f"  [YAZILDI] Grup birleştirildi: {hedef_grup}"); basarili += 1; continue
+            if any(grup_bul(r) == hedef_grup for r in hedef_records) and hedef_grup:
+            once = len(hedef_records)
+            hedef_records = grubu_birlestir(
+                hedef_records, secilen, hedef_grup
+            )
+            eklenen_toplam += max(0, len(hedef_records) - once)
+            print(f"  [YAZILDI] Grup birleştirildi: {hedef_grup}")
+            basarili += 1
+            continue
+
         if not hedef_grup:
             def _url(r):
                 for l in r:
-                    if l.strip().startswith(("http://", "https://")): return l.strip()
+                    if l.strip().startswith(("http://", "https://")):
+                        return l.strip()
                 return ""
+
             mevcut = {_url(r) for r in hedef_records if _url(r)}
             yeni = [r for r in secilen if _url(r) not in mevcut]
-            print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
-            hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
+
+            print(
+                f"  [BİLGİ] Sinema: {len(secilen)} bulundu, "
+                f"{len(yeni)} yeni, "
+                f"{len(secilen) - len(yeni)} zaten var"
+            )
+
+            hedef_records.extend(yeni)
+            eklenen_toplam += len(yeni)
+
+            print(
+                f"  [YAZILDI] Kaynak grupları aynen eklendi: "
+                f"{len(yeni)} kanal"
+            )
+
+            basarili += 1
+            continue
+
         baslangic = grup_baslangici(hedef_grup)
         print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
+
         if "ULUSAL" in hedef_grup.upper() or "🟨" in hedef_grup:
             son = sari_bitis(hedef_records)
         else:
             son = benzer_bitis(hedef_records, baslangic)
+
         if son is not None:
-                        hedef_records[son + 1:son + 1] = secilen
+            hedef_records[son + 1:son + 1] = secilen
 
             eklenen_toplam += len(secilen)
 
@@ -616,6 +644,11 @@ def main():
 
             basarili += 1
             continue
+
+        print("  [ATLANDI] Benzer grup bulunamadı.")
+        print("  [KORUMA] Listenin sonuna ekleme yapılmadı.")
+        basarili += 1
+        continue
 
 # # --- FINAL: kanal_kok ---
 
