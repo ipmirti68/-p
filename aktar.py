@@ -606,7 +606,7 @@ def main():
             son = benzer_bitis(hedef_records, baslangic)
         if son is not None:
 
-# --- FINAL: kanal_kok ---
+# # --- FINAL: kanal_kok ---
 
 def kanal_kok(ad_n):
     a = (ad_n or "").strip()
@@ -622,6 +622,7 @@ def kanal_kok(ad_n):
     a = re.sub(r"\s+yedek$", "", a)
     return a.strip()
 
+
 # --- FINAL: kaynak_sec ---
 
 def kaynak_sec(records, cfg):
@@ -629,10 +630,11 @@ def kaynak_sec(records, cfg):
     kg = (cfg.get("kaynak_grup", "") or "").strip()
     kgs = cfg.get("kaynak_gruplar", []) or []
 
-    if cfg.get("sinema_modu"):
-        kgs_n = [norm_sinema(g) for g in kgs if g.strip()]
-    else:
-        kgs_n = [normalize(g) for g in kgs if g.strip()]
+    kgs_n = [
+        norm_sinema(g) if cfg.get("sinema_modu") else normalize(g)
+        for g in kgs
+        if isinstance(g, str) and g.strip()
+    ]
 
     out = []
 
@@ -978,6 +980,8 @@ def main():
         basarili += 1
 
     # Dosyayı kaydet
+    print(
+            # Dosyayı kaydet
     print(
         "\n====================================\n"
         " MIRTI68 - DOSYA KAYDEDİLİYOR\n"
