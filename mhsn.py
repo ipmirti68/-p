@@ -23,14 +23,14 @@ LOGO = "https://i.imgur.com/OqdfQmw.png"
 BASE_PATTERN = "https://mahsunsports{}.xyz"
 
 channels = [
-    ("androstreamlivebiraz1", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ᴴᴰ Mahsun ⭕"),
-    ("androstreamlivebs1", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1 Mahsun ⭕"),
-    ("androstreamlivebs2", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 2 Mahsun ⭕"),
-    ("androstreamlivebs3", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 3 Mahsun ⭕"),
-    ("androstreamlivebs4", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 4 Mahsun ⭕"),
-    ("androstreamlivebs5", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 5 Mahsun ⭕"),
-    ("androstreamlivebsm1", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 Max 1 Mahsun ⭕"),
-    ("androstreamlivebsm2", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 Max 2 Mahsun ⭕"),
+    ("androstreamlivebiraz1", " 【entity-beIN SPORTS¦canonical_name=beIN】 1ᴴᴰ Mahsun ⭕"),
+    ("androstreamlivebs1", " 【entity-beIN SPORTS¦canonical_name=beIN】 1 Mahsun ⭕"),
+    ("androstreamlivebs2", " 【entity-beIN SPORTS¦canonical_name=beIN】 2 Mahsun ⭕"),
+    ("androstreamlivebs3", " 【entity-beIN SPORTS¦canonical_name=beIN】 3 Mahsun ⭕"),
+    ("androstreamlivebs4", " 【entity-beIN SPORTS¦canonical_name=beIN】 4 Mahsun ⭕"),
+    ("androstreamlivebs5", " 【entity-beIN SPORTS¦canonical_name=beIN】 5 Mahsun ⭕"),
+    ("androstreamlivebsm1", " 【entity-beIN SPORTS¦canonical_name=beIN】 Max 1 Mahsun ⭕"),
+    ("androstreamlivebsm2", " 【entity-beIN SPORTS¦canonical_name=beIN】 Max 2 Mahsun ⭕"),
     ("androstreamlivess1", "S SPORTS 1 Mahsun ⭕"),
     ("androstreamlivess2", "S SPORTS 2 Mahsun ⭕"),
     ("androstreamlivets", "Tivibu SPOR Mahsun ⭕"),
@@ -42,24 +42,24 @@ channels = [
     ("androstreamlivesm2", "Smart Sport 2 Mahsun ⭕"),
     ("androstreamlivees1", "Euro Sport 1 Mahsun ⭕"),
     ("androstreamlivees2", "Euro Sport 2 Mahsun ⭕"),
-    ("androstreamlivetb", "【entity-Tabii¦canonical_name=Tabii】 Mahsun ⭕"),
-    ("androstreamlivetb1", "【entity-Tabii¦canonical_name=Tabii】 1 Mahsun ⭕"),
-    ("androstreamlivetb2", "【entity-Tabii¦canonical_name=Tabii】 2 Mahsun ⭕"),
-    ("androstreamlivetb3", "【entity-Tabii¦canonical_name=Tabii】 3 Mahsun ⭕"),
-    ("androstreamlivetb4", "【entity-Tabii¦canonical_name=Tabii】 4 Mahsun ⭕"),
-    ("androstreamlivetb5", "【entity-Tabii¦canonical_name=Tabii】 5 Mahsun ⭕"),
-    ("androstreamlivetb6", "【entity-Tabii¦canonical_name=Tabii】 6 Mahsun ⭕"),
-    ("androstreamlivetb7", "【entity-Tabii¦canonical_name=Tabii】 7 Mahsun ⭕"),
-    ("androstreamlivetb8", "【entity-Tabii¦canonical_name=Tabii】 8 Mahsun ⭕"),
-    ("androstreamliveexn", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ˢᴰ Mahsun ⭕"),
-    ("androstreamliveexn1", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ᴴᴰ Mahsun ⭕"),
+    ("androstreamlivetb", " Tabii Mahsun ⭕"),
+    ("androstreamlivetb1", "Tabii 1 Mahsun ⭕"),
+    ("androstreamlivetb2", "Tabii 2 Mahsun ⭕"),
+    ("androstreamlivetb3", "Tabii 3 Mahsun ⭕"),
+    ("androstreamlivetb4", "Tabii 4 Mahsun ⭕"),
+    ("androstreamlivetb5", "Tabii 5 Mahsun ⭕"),
+    ("androstreamlivetb6", "Tabii 6 Mahsun ⭕"),
+    ("androstreamlivetb7", "Tabii 7 Mahsun ⭕"),
+    ("androstreamlivetb8", "Tabii 8 Mahsun ⭕"),
+    ("androstreamliveexn", " beIN 1ˢᴰ Mahsun ⭕"),
+    ("androstreamliveexn1", "beIN 1ᴴᴰ Mahsun ⭕"),
     ("androstreamliveexn2", "DAZN 1 Mahsun ⭕"),
     ("androstreamliveexn3", "S SPORT+ Mahsun ⭕"),
     ("androstreamliveexn4", "S SPORT + Mahsun ⭕"),
     ("androstreamliveexn5", "S SPORT + Mahsun ⭕"),
     ("androstreamliveexn6", "S SPORT 2 Mahsun ⭕"),
     ("androstreamliveexn7", "AZ TV Mahsun ⭕"),
-    ("androstreamliveatv", "【entity-atv¦canonical_name=atv】 Mahsun ⭕"),
+    ("androstreamliveatv", "ATV Mahsun ⭕"),
 ]
 
 def remove_duplicate_channels(channel_list):
@@ -93,7 +93,7 @@ def find_active_domain():
                 return result
     return None
 
-def get_servers(active_site):
+def get_servers(activesite):
     event_url = f"{active_site}/event.html?id=androstreamlivebs1"
     print(f"Event sayfasi aliniyor: {event_url}")
     try:
@@ -209,7 +209,6 @@ def get_andro_content():
         if not final_url:
             print(f"[YOK] {channel_name}")
             continue
-        # --- GRUP MANTIGI: ATV once kontrol edilir ---
         low = channel_name.lower()
         if "atv" in low:
             group = ULUSAL_GROUP
@@ -230,6 +229,14 @@ def get_andro_content():
         print(f"[OK] {channel_name} -> {group}")
         print(f"     {final_url}")
     return results
+
+# --- YARDIMCI: Grup karsilastirmada bosluk / emoji / sembol farkini yok say ---
+def _norm(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+def _grup_of(line):
+    m = re.search(r'group-title="([^"]*)"', line)
+    return m.group(1) if m else ""
 
 def main():
     print("========================================")
@@ -257,32 +264,58 @@ def main():
         with open(OUTPUT_FILENAME, "r", encoding="utf-8") as f:
             old_lines = f.read().splitlines()
 
-    # --- EPG KORUMA: Header aynen ---
     if old_lines and old_lines[0].startswith("#EXTM3U"):
         old_header = old_lines[0]
+        final_lines = list(old_lines[1:])
     else:
         old_header = "#EXTM3U"
+        final_lines = list(old_lines)
 
     old_urls = set(L.strip() for L in old_lines if L.strip().startswith("http"))
-
-    final_lines = []
-    for line in old_lines:
-        if line.startswith("#EXTM3U"):
-            continue
-        if line.strip() == "":
-            continue
-        final_lines.append(line)
 
     def _rebuild_index():
         m = {}
         for idx, L in enumerate(final_lines):
             if L.startswith("#EXTINF:") and "," in L:
                 nm = L.split(",", 1)[-1].strip().lower()
-                if nm not in m:
+                if "mahsun" in nm and nm not in m:
                     m[nm] = idx
         return m
 
-    def _ayni_yerde_guncelle_veya_ekle(results):
+    def _url_sahibi_extinf(url):
+        # URL satirini bul, ustundeki EXTINF'i dondur
+        for idx, L in enumerate(final_lines):
+            if L.strip() == url:
+                j = idx - 1
+                while j >= 0 and not final_lines[j].startswith("#EXTINF:"):
+                    j -= 1
+                if j >= 0:
+                    return j
+        return -1
+
+    def _blok_tasi(extinf_idx, hedef_grup):
+        # Blok: EXTINF + altindaki satirlar (sonraki EXTINF'e kadar)
+        j = extinf_idx + 1
+        end = j
+        while end < len(final_lines) and not final_lines[end].startswith("#EXTINF:"):
+            end += 1
+        blok = final_lines[extinf_idx:end]
+        del final_lines[extinf_idx:end]
+        # Hedef grubun sonunu bul (normalize ederek)
+        last = -1
+        for idx, L in enumerate(final_lines):
+            if L.startswith("#EXTINF:") and _norm(_grup_of(L)) == _norm(hedef_grup):
+                last = idx
+        if last == -1:
+            final_lines.extend(blok)
+            return
+        j2 = last + 1
+        while j2 < len(final_lines) and not final_lines[j2].startswith("#EXTINF:"):
+            j2 += 1
+        for k, ln in enumerate(blok):
+            final_lines.insert(j2 + k, ln)
+
+    def _ayni_yerde_guncelle_veya_ekle(results, hedef_grup):
         yeniler = []
         for entry in results:
             parts = entry.strip().splitlines()
@@ -290,34 +323,72 @@ def main():
                 continue
             url = parts[-1].strip()
             name = parts[0].split(",", 1)[-1].strip().lower() if "," in parts[0] else ""
-            if not name:
+            if not name or "mahsun" not in name:
                 continue
             idx_map = _rebuild_index()
             if name in idx_map:
                 idx = idx_map[name]
+                if "mahsun" not in final_lines[idx].lower():
+                    continue
                 j = idx + 1
                 end = j
                 while end < len(final_lines) and not final_lines[end].startswith("#EXTINF:"):
                     end += 1
-                # EXTINF aynen kalsin, sadece referrer + URL guncellensin
                 yeni_blok = [final_lines[idx]]
                 for p in parts:
                     if p.startswith("#EXTVLCOPT"):
                         yeni_blok.append(p)
                 yeni_blok.append(url)
                 final_lines[idx:end] = yeni_blok
-                print(f"[GUNCELLENDI - AYNI YERDE] {name} -> {url}")
+                # Grubu dogru mu? Yanlissa duzelt, tasima sonraki adimda
+                # EXTINF'deki group-title'i hedef grupla degistir (sadece bu kanal)
+                if _norm(_grup_of(final_lines[idx])) != _norm(hedef_grup):
+                    final_lines[idx] = re.sub(
+                        r'group-title="[^"]*"',
+                        f'group-title="{hedef_grup}"',
+                        final_lines[idx]
+                    )
+                    print(f"[GRUP DUZELTILDI] {name} -> {hedef_grup}")
+                    # Yanlis gruptaysa dogru grubun sonuna tasi
+                    _blok_tasi(idx, hedef_grup)
+                print(f"[GUNCELLENDI - AYNI YERDE] {name}")
                 continue
+            # Isim bulunamadi ama URL baska isimle / baska grupta var
             if url in old_urls:
-                print(f"[ATLANDI - URL VAR] {name}")
+                u_idx = _url_sahibi_extinf(url)
+                if u_idx != -1 and "mahsun" in final_lines[u_idx].lower():
+                    # Ismi ve grubunu duzelt, URL ayni kalir
+                    eski_isim = final_lines[u_idx].split(",", 1)[-1].strip()
+                    # EXTINF ismini yeni isimle degistir
+                    final_lines[u_idx] = final_lines[u_idx].rsplit(",", 1)[0] + "," + parts[0].split(",", 1)[-1].strip()
+                    # Referrer guncelle
+                    k = u_idx + 1
+                    while k < len(final_lines) and not final_lines[k].startswith("#EXTINF:"):
+                        if final_lines[k].startswith("#EXTVLCOPT"):
+                            for p in parts:
+                                if p.startswith("#EXTVLCOPT"):
+                                    final_lines[k] = p
+                        k += 1
+                    if _norm(_grup_of(final_lines[u_idx])) != _norm(hedef_grup):
+                        final_lines[u_idx] = re.sub(
+                            r'group-title="[^"]*"',
+                            f'group-title="{hedef_grup}"',
+                            final_lines[u_idx]
+                        )
+                        _blok_tasi(u_idx, hedef_grup)
+                        print(f"[TASINDI - URL'DEN BULUNDU] {eski_isim} -> {name} / {hedef_grup}")
+                    else:
+                        print(f"[GUNCELLENDI - URL'DEN BULUNDU] {name}")
+                    continue
+                print(f"[ATLANDI - URL VAR, BASKASININ] {name}")
                 continue
             old_urls.add(url)
             yeniler.append(entry)
         return yeniler
 
-    yeni_bein = _ayni_yerde_guncelle_veya_ekle(bein_results)
-    yeni_sports = _ayni_yerde_guncelle_veya_ekle(sports_results)
-    yeni_ulusal = _ayni_yerde_guncelle_veya_ekle(ulusal_results)
+    yeni_bein = _ayni_yerde_guncelle_veya_ekle(bein_results, BEIN_GROUP)
+    yeni_sports = _ayni_yerde_guncelle_veya_ekle(sports_results, SPORTS_GROUP)
+    yeni_ulusal = _ayni_yerde_guncelle_veya_ekle(ulusal_results, ULUSAL_GROUP)
 
     print(f"beIN: {len(yeni_bein)} yeni eklenecek")
     print(f"SPORTS: {len(yeni_sports)} yeni eklenecek")
@@ -326,9 +397,10 @@ def main():
     def _grubun_sonuna_ekle(grup, yeniler):
         if not yeniler:
             return False
+        # Normalize ederek bul: bosluk / emoji farki onemli degil
         last_extinf = -1
         for idx, L in enumerate(final_lines):
-            if L.startswith("#EXTINF:") and grup in L:
+            if L.startswith("#EXTINF:") and _norm(_grup_of(L)) == _norm(grup):
                 last_extinf = idx
         if last_extinf == -1:
             for e in yeniler:
@@ -351,7 +423,6 @@ def main():
     _grubun_sonuna_ekle(SPORTS_GROUP, yeni_sports)
     _grubun_sonuna_ekle(ULUSAL_GROUP, yeni_ulusal)
 
-    # --- GUVENLIK ---
     if not old_lines:
         print("DURDURULDU: mirti68.m3u bulunamadi / bos. Yazilmadi.")
         return
@@ -377,7 +448,7 @@ def main():
         print("BASARILI")
         print(f"Kanal sayisi: {len(channels_result)}")
         print(f"Dosya: {OUTPUT_FILENAME}")
-        print("Gruplar silinmedi, sadece yeni kanallar ilave / ayni yerde guncellendi.")
+        print("Diger kanallara dokunulmadi, sadece Mahsun kanallari guncellendi / tasindi / eklendi.")
         print("========================================")
     except IOError as e:
         print(f"\nDosya yazma hatasi: {e}")
