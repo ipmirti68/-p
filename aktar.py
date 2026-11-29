@@ -536,56 +536,63 @@ def benzer_bitis(hedef_records, bas):
     idx=[i for i,r in enumerate(hedef_records) if grup_baslangici(grup_bul(r))==bas and grup_bul(r)]
     return max(idx) if idx else None
 
+def sari_bitis(hedef_records):
+    idx = [i for i, r in enumerate(hedef_records) if grup_bul(r).startswith("🟨")]
+    return max(idx) if idx else None
+
 def main():
     if not os.path.exists(HEDEF_DOSYA):
         print(f"[HATA] {HEDEF_DOSYA} bulunamadı!"); return
     print("\n====================================\n MIRTI68 - TEK AKTARICI BAŞLADI\n HATALI URL ATLANACAK\n====================================")
     try: baslik, hedef_records, newline, enc = oku_m3u(HEDEF_DOSYA)
     except Exception as e: print(f"[HATA] Hedef dosya okunamadı: {e}"); return
-    basarili=hatali=eklenen_toplam=0
-    hatali_list=[]
-    def hata_ekle(cfg,sebep):
-        hatali_list.append({"hedef_grup":cfg.get("hedef_grup","?"),"kaynak_grup":cfg.get("kaynak_grup",""),"url":cfg.get("kaynak_url","").split("?")[0],"sebep":str(sebep)})
-    for sira,cfg in enumerate(AKTARIMLAR,1):
-        url=cfg["kaynak_url"]
+    basarili = hatali = eklenen_toplam = 0
+    hatali_list = []
+    def hata_ekle(cfg, sebep):
+        hatali_list.append({"hedef_grup": cfg.get("hedef_grup", "?"), "kaynak_grup": cfg.get("kaynak_grup", ""), "url": cfg.get("kaynak_url", "").split("?")[0], "sebep": str(sebep)})
+    for sira, cfg in enumerate(AKTARIMLAR, 1):
+        url = cfg["kaynak_url"]
         print(f"\n[{sira}/{len(AKTARIMLAR)}] KAYNAK:\n{url.split('?')[0]}\nHEDEF GRUP: {cfg['hedef_grup']}")
         if cfg.get("kaynak_grup"): print(f"ARANAN KAYNAK GRUP: {cfg['kaynak_grup']}")
-        try: _,kaynak_records,_,_ = oku_m3u(url)
-        except urllib.error.HTTPError as e: hatali+=1; hata_ekle(cfg,f"HTTP {e.code} - {e.reason}"); print(f"  [ATLANDI] HTTP {e.code}"); continue
-        except urllib.error.URLError as e: hatali+=1; hata_ekle(cfg,f"Bağlantı hatası: {e.reason}"); print(f"  [ATLANDI] Bağlantı {e.reason}"); continue
-        except (TimeoutError,socket.timeout) as e: hatali+=1; hata_ekle(cfg,f"Zaman aşımı: {e}"); print(f"  [ATLANDI] Zaman aşımı"); continue
-        except Exception as e: hatali+=1; hata_ekle(cfg,f"{type(e).__name__}: {e}"); print(f"  [ATLANDI] {e}"); continue
-        if not kaynak_records: hatali+=1; hata_ekle(cfg,"Kaynakta M3U kaydı bulunamadı"); print("  [ATLANDI] Boş kaynak"); continue
+        try: _, kaynak_records, _, _ = oku_m3u(url)
+        except urllib.error.HTTPError as e: hatali += 1; hata_ekle(cfg, f"HTTP {e.code} - {e.reason}"); print(f"  [ATLANDI] HTTP {e.code}"); continue
+        except urllib.error.URLError as e: hatali += 1; hata_ekle(cfg, f"Bağlantı hatası: {e.reason}"); print(f"  [ATLANDI] Bağlantı {e.reason}"); continue
+        except (TimeoutError, socket.timeout) as e: hatali += 1; hata_ekle(cfg, f"Zaman aşımı: {e}"); print(f"  [ATLANDI] Zaman aşımı"); continue
+        except Exception as e: hatali += 1; hata_ekle(cfg, f"{type(e).__name__}: {e}"); print(f"  [ATLANDI] {e}"); continue
+        if not kaynak_records: hatali += 1; hata_ekle(cfg, "Kaynakta M3U kaydı bulunamadı"); print("  [ATLANDI] Boş kaynak"); continue
         if cfg.get("kaynak_grup"):
-            gruplar=sorted(set(grup_bul(r) for r in kaynak_records if grup_bul(r)))
+            gruplar = sorted(set(grup_bul(r) for r in kaynak_records if grup_bul(r)))
             print(f"  [DEBUG] Kaynakta {len(gruplar)} grup var")
-            es=[g for g in gruplar if grup_eslesiyor_mu(g,cfg["kaynak_grup"])]
+            es = [g for g in gruplar if grup_eslesiyor_mu(g, cfg["kaynak_grup"])]
             print(f"  [DEBUG] Eşleşen: {es}" if es else f"  [UYARI] '{cfg['kaynak_grup']}' eşleşmedi!")
-        try: secilen=kaynak_sec(kaynak_records,cfg)
-        except Exception as e: hatali+=1; hata_ekle(cfg,f"Filtreleme: {e}"); print(f"  [ATLANDI] Filtreleme {e}"); continue
+        try: secilen = kaynak_sec(kaynak_records, cfg)
+        except Exception as e: hatali += 1; hata_ekle(cfg, f"Filtreleme: {e}"); print(f"  [ATLANDI] Filtreleme {e}"); continue
         if not secilen:
             print("  [BOŞ] Uygun kanal bulunamadı.")
-            _g=sorted(set(grup_bul(r) for r in kaynak_records if grup_bul(r)))
+            _g = sorted(set(grup_bul(r) for r in kaynak_records if grup_bul(r)))
             print(f"  [DEBUG] Kaynakta {len(_g)} grup var, ilk 30:")
             for gg in _g[:30]: print(f"    - '{gg}'")
-            basarili+=1; continue
+            basarili += 1; continue
         print(f"  [OKUNDU] {len(secilen)} kanal bulundu.")
-        hedef_grup=cfg["hedef_grup"]
-        if any(grup_bul(r)==hedef_grup for r in hedef_records) and hedef_grup:
-            once=len(hedef_records); hedef_records=grubu_birlestir(hedef_records,secilen,hedef_grup); eklenen_toplam+=max(0,len(hedef_records)-once); print(f"  [YAZILDI] Grup birleştirildi: {hedef_grup}"); basarili+=1; continue
+        hedef_grup = cfg["hedef_grup"]
+        if any(grup_bul(r) == hedef_grup for r in hedef_records) and hedef_grup:
+            once = len(hedef_records); hedef_records = grubu_birlestir(hedef_records, secilen, hedef_grup); eklenen_toplam += max(0, len(hedef_records) - once); print(f"  [YAZILDI] Grup birleştirildi: {hedef_grup}"); basarili += 1; continue
         if not hedef_grup:
             def _url(r):
                 for l in r:
-                    if l.strip().startswith(("http://","https://")): return l.strip()
+                    if l.strip().startswith(("http://", "https://")): return l.strip()
                 return ""
-            mevcut={_url(r) for r in hedef_records if _url(r)}
-            yeni=[r for r in secilen if _url(r) not in mevcut]
+            mevcut = {_url(r) for r in hedef_records if _url(r)}
+            yeni = [r for r in secilen if _url(r) not in mevcut]
             print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
-            hedef_records.extend(yeni); eklenen_toplam+=len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili+=1; continue
-        baslangic=grup_baslangici(hedef_grup); print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
-        son=benzer_bitis(hedef_records,baslangic)
-        if son is not None: hedef_records=hedef_records[:son+1]+secilen+hedef_records[son+1:]; print(f"  [YAZILDI] Benzer grubun altına eklendi: {baslangic}")
-         else:
+            hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
+        baslangic = grup_baslangici(hedef_grup)
+        print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
+        son = benzer_bitis(hedef_records, baslangic)
+        if son is not None:
+            hedef_records = hedef_records[:son+1] + secilen + hedef_records[son+1:]
+            print(f"  [YAZILDI] Benzer grubun altına eklendi: {baslangic}")
+        else:
             sari = sari_bitis(hedef_records)
             if sari is not None:
                 hedef_records = hedef_records[:sari+1] + secilen + hedef_records[sari+1:]
@@ -593,7 +600,22 @@ def main():
             else:
                 hedef_records.extend(secilen)
                 print("  [YAZILDI] Yeni grup en sona eklendi.")
-        hedef_records.extend(secilen); print("  [YAZILDI] Yeni grup en sona eklendi.")
+        eklenen_toplam += len(secilen); basarili += 1
+    print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
+    try: shutil.copy2(HEDEF_DOSYA, HEDEF_DOSYA + ".bak"); print("[YEDEK] mirti68.m3u.bak oluşturuldu.")
+    except Exception as e: print(f"[UYARI] Yedek: {e}")
+    sonuc = list(baslik)
+    for r in hedef_records: sonuc.extend(r)
+    try:
+        with open(HEDEF_DOSYA, "w", encoding="utf-8", newline="") as f:
+            f.write("\n".join(sonuc))
+        print(f"[KAYDEDİLDİ] {HEDEF_DOSYA} - Toplam {len(hedef_records)} kayıt, {eklenen_toplam} yeni/revize")
+    except Exception as e: print(f"[HATA] Kaydetme: {e}")
+    print(f"\nÖZET: Başarılı {basarili} / Hatalı {hatali}")
+    for h in hatali_list: print(f"  - {h['hedef_grup']} | {h['url']} | {h['sebep']}")
+
+if __name__ == "__main__":
+    main()
         eklenen_toplam+=len(secilen); basarili+=1
     print("\n====================================\n MIRTI68 - DOSYA KAYDEDİLİYOR\n====================================")
     try: shutil.copy2(HEDEF_DOSYA, HEDEF_DOSYA+".bak"); print("[YEDEK] mirti68.m3u.bak oluşturuldu.")
