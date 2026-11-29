@@ -587,7 +587,7 @@ def main():
             basarili += 1; continue
         print(f"  [OKUNDU] {len(secilen)} kanal bulundu.")
         hedef_grup = cfg["hedef_grup"]
-            if any(grup_bul(r) == hedef_grup for r in hedef_records) and hedef_grup:
+        if any(grup_bul(r) == hedef_grup for r in hedef_records) and hedef_grup:
             once = len(hedef_records)
             hedef_records = grubu_birlestir(
                 hedef_records, secilen, hedef_grup
