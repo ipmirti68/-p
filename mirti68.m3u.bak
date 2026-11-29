@@ -1,7 +1,4 @@
 #EXTM3U
-#EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"
-#EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_TR1.xml"
-#EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_TR3.xml"
 #EXTVLCOPT:http-referrer=https://www.atv.com.tr/
 #EXTVLCOPT:http-referrer=https://www.atv.com.tr/
 #EXTVLCOPT:http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML like Gecko) Chrome/155.0.0.0 Safari/537.36"
@@ -924,27 +921,38 @@ https://andro.evrenesoglu245.click/checklist/androstreamliveexn1.m3u8
 #EXTINF:-1 tvg-id="bein sports 1.tr" tvg-name="bein sports 1.tr" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mirtispor1_final.png" group-title="🟩◆ SPORTS ⭕",bilgi
 https://raw.githubusercontent.com/ipmirti68/-p/main/bilgi.mp4
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",S SPORTS 1 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivess1.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivess1.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",S SPORTS 2 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivess2.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivess2.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tivibu SPOR Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivets.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivets.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tivibu SPOR 1 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivets1.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivets1.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tivibu Sport 2 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivets2.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivets2.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tivibu Sport 3 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivets3.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivets3.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tivibu Sport 4 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivets4.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivets4.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Smart Sport 1 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivesm1.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivesm1.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Smart Sport 2 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivesm2.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivesm2.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Euro Sport 1 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivees1.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivees1.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Euro Sport 2 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamlivees2.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivees2.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tabii Mahsun ⭕
 https://andro.evrenesoglu245.click/checklist/androstreamlivetb.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tabii 1 Mahsun ⭕
@@ -964,20 +972,52 @@ https://andro.evrenesoglu245.click/checklist/androstreamlivetb7.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",Tabii 8 Mahsun ⭕
 https://andro.evrenesoglu245.click/checklist/androstreamlivetb8.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",DAZN 1 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamliveexn2.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamliveexn2.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",S SPORT+ Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamliveexn3.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamliveexn3.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",S SPORT + Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamliveexn4.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamliveexn4.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",S SPORT 2 Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamliveexn6.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamliveexn6.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",AZ TV Mahsun ⭕
-https://andro.evrenesoglu245.click/checklist/androstreamliveexn7.m3u8
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamliveexn7.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",TRT TÜRK Mahsun ⭕
 https://andro.evrenesoglu245.click/checklist/androstreamliveexn8.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",atv Mahsun ⭕
 #EXTVLCOPT:http-referrer=https://mahsunsports15.xyz/
 https://andro.evrenesoglu249.click/checklist/androstreamliveatv.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 1 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb1.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 2 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb2.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 3 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb3.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 4 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb4.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 5 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb5.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 6 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb6.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 7 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb7.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPORTS ⭕",【entity-Tabii¦canonical_name=Tabii】 8 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivetb8.m3u8
 #EXTINF:-1 tvg-id="bein sports 1.tr" tvg-name="bein sports 1.tr" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mirtispor1_final.png" group-title="🟩◆  beIN SPORTS 📡⭕",bilgi
 https://raw.githubusercontent.com/ipmirti68/-p/main/bilgi.mp4
 #EXTINF:-1 tvg-id="" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyOjSNmGvHsSqb0bZRlvwpCjP_27zhV32BvpzprXe8Pg&s=10" tvg-language="" group-title="🟩◆  beIN SPORTS 📡⭕",beIN SPORTS 1 HD t⭕
@@ -30535,3 +30575,30 @@ https://css.d6e3ess6e065r5.help///b5/tracks-v1a1/mono.m3u8
 https://css.d6e3ess6e065r5.help///bm1/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-name=" Bein Sports Max 2 ⭕" tvg-logo="https://resmim.net/cdn/2026/07/22/ETtrXH.png" group-title="🟩◆  beIN SPORTS 🖥", Bein Sports Max 2 ⭕
 https://css.d6e3ess6e065r5.help///bm2/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ᴴᴰ Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebiraz1.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebs1.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 2 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebs2.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 3 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebs3.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 4 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebs4.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 5 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebs5.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 Max 1 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebsm1.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 Max 2 Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamlivebsm2.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ beIN SPORTS 🖥",【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ˢᴰ Mahsun ⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports19.xyz/
+https://andro.evrenesoglu249.click/checklist/androstreamliveexn.m3u8
