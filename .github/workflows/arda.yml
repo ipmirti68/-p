@@ -1,5 +1,5 @@
 
-name: mahsun yeni M3U Guncelleme
+name: dizi M3U Guncelleme
 
 on:
   schedule:
@@ -34,7 +34,7 @@ jobs:
 
       - name: Arda Scriptini Calistir
         run: |
-          python mahsun.py
+          python dizi.py
 
       - name: Degisiklikleri Git ile Gonder
         run: |
