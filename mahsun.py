@@ -27,7 +27,7 @@ channels = [
     ("androstreamlivebs3", "beIN SPORTS 3 Mahsun ⭕", "beinsports 3 tr", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥"),
     ("androstreamlivebs4", "beIN SPORTS 4 Mahsun ⭕", "beinsports 4.tr", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥"),
     ("androstreamlivebs5", "beIN SPORTS 5 Mahsun ⭕", "beinsports 5.tr", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥"),
-    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun ⭕", "beIN Sports MAX 1 HD", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥),
+    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun ⭕", "beIN Sports MAX 1 HD", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥"),
     ("androstreamlivebsm2", "beIN SPORTS Max 2 Mahsun ⭕", "beIN SPORTS", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥"),
     ("androstreamlivess1", "S SPORTS 1 Mahsun ⭕", "S Sport 1 HD", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
     ("androstreamlivess2", "S SPORTS 2 Mahsun ⭕", "S Sport 2 HD", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
