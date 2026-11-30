@@ -45,7 +45,7 @@ AKTARIMLAR = [
         "grup_onek": True,
     },
     {
-        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u"",
+        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
         "kaynak_grup": "Belgesel",
         "aranacak": "",
         "hedef_grup": "🟫◆  BELGESEL 🏔️",
