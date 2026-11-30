@@ -16,8 +16,7 @@ HEADERS = {
 }
 
 OUTPUT_FILENAME = "mirti68.m3u"
-BEIN_GROUP = "🟩◆ beIN SPORTS 🖥"
-SPORTS_GROUP = "🟩◆ SPORTS ⭕"
+
 
 # EPG kaynağı - eski header'da yoksa bunu ekler, varsa eskisini korur
 DEFAULT_EPG_URL = "http://epg.one/epg2.xml.gz"
@@ -28,14 +27,14 @@ DEFAULT_LOGO = "https://i.imgur.com/OqdfQmw.png"
 
 # id, isim, epg_id, logo, grup
 channels = [
-    ("androstreamlivebiraz1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamlivebs1", "beIN SPORTS 1 Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamlivebs2", "beIN SPORTS 2 Mahsun ⭕", "beinsports 2.tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamlivebs3", "beIN SPORTS 3 Mahsun ⭕", "beinsports 3 tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamlivebs4", "beIN SPORTS 4 Mahsun ⭕", "beinsports 4.tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamlivebs5", "beIN SPORTS 5 Mahsun ⭕", "beinsports 5.tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun ⭕", "beIN Sports MAX 1 HD", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamlivebsm2", "beIN SPORTS Max 2 Mahsun ⭕", "beIN SPORTS MAX 2 HD", DEFAULT_LOGO, BEIN_GROUP),
+    ("androstreamlivebiraz1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamlivebs1", "beIN SPORTS 1 Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamlivebs2", "beIN SPORTS 2 Mahsun ⭕", "beinsports 2.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamlivebs3", "beIN SPORTS 3 Mahsun ⭕", "beinsports 3 tr", DEFAULT_LOGO,🟩◆ beIN SPORTS 🖥),
+    ("androstreamlivebs4", "beIN SPORTS 4 Mahsun ⭕", "beinsports 4.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamlivebs5", "beIN SPORTS 5 Mahsun ⭕", "beinsports 5.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun ⭕", "beIN Sports MAX 1 HD", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamlivebsm2", "beIN SPORTS Max 2 Mahsun ⭕", "beIN SPORTS MAX 2 HD", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
     ("androstreamlivess1", "S SPORTS 1 Mahsun ⭕", "S Sport 1 HD", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
     ("androstreamlivess2", "S SPORTS 2 Mahsun ⭕", "S Sport 2 HD", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
     ("androstreamlivets", "Tivibu SPOR Mahsun ⭕", "Tivibu Spor HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
@@ -43,11 +42,11 @@ channels = [
     ("androstreamlivets2", "Tivibu Sport 2 Mahsun ⭕", "Tivibu Spor 2 HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
     ("androstreamlivets3", "Tivibu Sport 3 Mahsun ⭕", "Tivibu Spor 3 HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
     ("androstreamlivets4", "Tivibu Sport 4 Mahsun ⭕", "Tivibu Spor 4 HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
-    ("androstreamlivesm1", "Smart Sport 1 Mahsun ⭕", "Smart Spor 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
-    ("androstreamlivesm2", "Smart Sport 2 Mahsun ⭕", "Smart Spor 2 HD", DEFAULT_LOGO, SPORTS_GROUP),
-    ("androstreamlivees1", "Euro Sport 1 Mahsun ⭕", "Eurosport 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
-    ("androstreamlivees2", "Euro Sport 2 Mahsun ⭕", "Eurosport 2 HD", DEFAULT_LOGO, SPORTS_GROUP),
-    ("androstreamlivetb", "Tabii Mahsun ⭕", "Tabii", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivesm1", "Smart Sport 1 Mahsun ⭕", "Smart Spor 1 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
+    ("androstreamlivesm2", "Smart Sport 2 Mahsun ⭕", "Smart Spor 2 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
+    ("androstreamlivees1", "Euro Sport 1 Mahsun ⭕", "Eurosport 1 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
+    ("androstreamlivees2", "Euro Sport 2 Mahsun ⭕", "Eurosport 2 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
+    ("androstreamlivetb", "Tabii Mahsun ⭕", "Tabii", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
     ("androstreamlivetb1", "Tabii 1 Mahsun ⭕", "Tabii 1", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
     ("androstreamlivetb2", "Tabii 2 Mahsun ⭕", "Tabii 2", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
     ("androstreamlivetb3", "Tabii 3 Mahsun ⭕", "Tabii 3", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
@@ -55,15 +54,15 @@ channels = [
     ("androstreamlivetb5", "Tabii 5 Mahsun ⭕", "Tabii 5", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
     ("androstreamlivetb6", "Tabii 6 Mahsun ⭕", "Tabii 6", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
     ("androstreamlivetb7", "Tabii 7 Mahsun ⭕", "Tabii 7", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb8", "Tabii 8 Mahsun ⭕", "【entity-tabii¦canonical_name=Tabii 8", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamliveexn", "beIN SPORTS 1ˢᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamliveexn1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, BEIN_GROUP),
-    ("androstreamliveexn2", "DAZN 1 Mahsun ⭕", "DAZN 1 HD", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamlivetb8", "Tabii 8 Mahsun ⭕", "Tabii 8", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
+    ("androstreamliveexn", "beIN SPORTS 1ˢᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamliveexn1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
+    ("androstreamliveexn2", "DAZN 1 Mahsun ⭕", "DAZN 1 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
     ("androstreamliveexn3", "S SPORT+ Mahsun ⭕", " ", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
     ("androstreamliveexn4", "S SPORT + Mahsun ⭕", "", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
     ("androstreamliveexn5", "S SPORT + Mahsun ⭕", "S Sport】 Plus HD", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
     ("androstreamliveexn6", "S SPORT 2 Mahsun ⭕", "S Sport", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
-    ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, SPORTS_GROUP),
+    ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
     ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
     ("androstreamlivetrt1", "TRT 1 Mahsun ⭕", "trt 1", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
     ("androstreamliveatv, "ATV Mahsun ⭕", "atb", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
