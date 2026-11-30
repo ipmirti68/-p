@@ -8,7 +8,7 @@ https://kanaldvod.duhnet.tv/S1/HLS_VOD/4cc1_3213/1500/prog_index.m3u8?key=5465ef
 #EXTINF:-1 group-title="",4. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/c5df_3214/1500/prog_index.m3u8?key=5465efb0cf45af1064b71d23&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",5. BOLUM
-https://kanaldvod.duhnet.tv/S1/HLS_VOD/4ac6_3215/1500/prog_index.m3u8?key=5465efb0cf45af1064b71d26&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S1/HLS_VOD/4ac6_3215/128/prog_index.m3u8?key=5465efb0cf45af1064b71d26&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",6. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/41ee_3217/1500/prog_index.m3u8?key=5465efb0cf45af1064b71d29&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",7. BOLUM
@@ -22,11 +22,11 @@ https://kanaldvod.duhnet.tv/S1/HLS_VOD/5e45_3220/1500/prog_index.m3u8?key=5465ef
 #EXTINF:-1 group-title="",11. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/6a8c_3221/1500/prog_index.m3u8?key=5465efb1cf45af1064b71d38&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",12. BOLUM
-https://kanaldvod.duhnet.tv/S1/HLS_VOD/97e8_3222/1500/prog_index.m3u8?key=5465efb1cf45af1064b71d3b&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S1/HLS_VOD/97e8_3222/128/prog_index.m3u8?key=5465efb1cf45af1064b71d3b&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",13. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/69bb_3223/1500/prog_index.m3u8?key=5465efb2cf45af1064b71d3e&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",14. BOLUM
-https://kanaldvod.duhnet.tv/S1/HLS_VOD/6530_3224/1500/prog_index.m3u8?key=5465efb2cf45af1064b71d41&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S1/HLS_VOD/6530_3224/128/prog_index.m3u8?key=5465efb2cf45af1064b71d41&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",15. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/426d_3226/1500/prog_index.m3u8?key=5465efb2cf45af1064b71d44&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",16. BOLUM
@@ -50,7 +50,7 @@ https://kanaldvod.duhnet.tv/S1/HLS_VOD/3bbc_3463/1500/prog_index.m3u8?key=5465ef
 #EXTINF:-1 group-title="",25. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/b8f6_3353/1500/prog_index.m3u8?key=5465efb4cf45af1064b71d62&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",26. BOLUM
-https://kanaldvod.duhnet.tv/S1/HLS_VOD/a255_3351/1500/prog_index.m3u8?key=5465efb4cf45af1064b71d65&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S1/HLS_VOD/a255_3351/1000/prog_index.m3u8?key=5465efb4cf45af1064b71d65&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",27. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/da61_3447/1500/prog_index.m3u8?key=5465efb5cf45af1064b71d68&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",28. BOLUM
@@ -72,7 +72,7 @@ https://kanaldvod.duhnet.tv/S1/HLS_VOD/ebc2_3518/1500/prog_index.m3u8?key=5465ef
 #EXTINF:-1 group-title="",36. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/7ddf_3481/1500/prog_index.m3u8?key=5465efb7cf45af1064b71d83&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",37. BOLUM
-https://kanaldvod.duhnet.tv/S1/HLS_VOD/1e87_3483/128/prog_index.m3u8?key=5465efb7cf45af1064b71d86&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S1/HLS_VOD/1e87_3483/1500/prog_index.m3u8?key=5465efb7cf45af1064b71d86&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",38. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/8dd8_3421/1500/prog_index.m3u8?key=5465efb8cf45af1064b71d89&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",39. BOLUM
@@ -116,13 +116,13 @@ https://kanaldvod.duhnet.tv/S1/HLS_VOD/eabf_3625/1500/prog_index.m3u8?key=5465ef
 #EXTINF:-1 group-title="",58. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/c14b_3627/1500/prog_index.m3u8?key=5465efbccf45af1064b71dc5&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",59. BOLUM
-https://kanaldvod.duhnet.tv/S1/HLS_VOD/b14e_3629/1000/prog_index.m3u8?key=5465efbccf45af1064b71dc8&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S1/HLS_VOD/b14e_3629/128/prog_index.m3u8?key=5465efbccf45af1064b71dc8&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",60. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/97e0_3631/1500/prog_index.m3u8?key=5465efbccf45af1064b71dcb&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",61. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/ed01_3651/1500/prog_index.m3u8?key=5465efbccf45af1064b71dce&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",62. BOLUM
-https://kanaldvod.duhnet.tv/S2/HLS_VOD/2f0f_3709/1500/prog_index.m3u8?key=5465efbdcf45af1064b71dd4&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S2/HLS_VOD/2f0f_3709/128/prog_index.m3u8?key=5465efbdcf45af1064b71dd4&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",63. BOLUM
 https://kanaldvod.duhnet.tv/S1/HLS_VOD/99bf_3653/1500/prog_index.m3u8?key=5465efbccf45af1064b71dd1&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",64. BOLUM
@@ -148,7 +148,7 @@ https://kanaldvod.duhnet.tv/S2/HLS_VOD/a300_3725/1500/prog_index.m3u8?key=5465ef
 #EXTINF:-1 group-title="",74. BOLUM
 https://kanaldvod.duhnet.tv/S2/HLS_VOD/e536_3727/1500/prog_index.m3u8?key=5465efbecf45af1064b71df5&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",75. BOLUM
-https://kanaldvod.duhnet.tv/S2/HLS_VOD/c684_3729/1500/prog_index.m3u8?key=5465efbfcf45af1064b71e07&app=com.kanald&part=1-1&min=350&max=1250
+https://kanaldvod.duhnet.tv/S2/HLS_VOD/c684_3729/128/prog_index.m3u8?key=5465efbfcf45af1064b71e07&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",76. BOLUM
 https://kanaldvod.duhnet.tv/S2/HLS_VOD/b828_3731/1500/prog_index.m3u8?key=5465efbecf45af1064b71df8&app=com.kanald&part=1-1&min=350&max=1250
 #EXTINF:-1 group-title="",77. BOLUM
