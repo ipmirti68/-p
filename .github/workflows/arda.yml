@@ -26,7 +26,7 @@ jobs:
         run: pip install requests yt-dlp
 
       - name: Son bölüm çek
-        run: python dizi.py "Uzak Sehir" "Gonul Dagi" "Kizilcik Serbeti"
+        run: python dizi.py
 
       - name: Değişiklikleri gönder
         run: |
