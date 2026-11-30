@@ -1,30 +1,20 @@
 import re
 import os
 import sys
-import subprocess
-import json
 import html
 import unicodedata
 import requests
-from urllib.parse import quote, urljoin
 
-BASE_URL = "https://tvdiziler.tv"
+# Buraya kendi bildiğin başka dizi kaynaklarını ekleyebilirsin
+KAYNAKLAR = [
+    "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/dizi.m3u",
+    # Örnek: "https://raw.githubusercontent.com/...../dizi.m3u",
+]
+
 OUT_DIR = "dizi"
-MAX_EP = int(os.environ.get("MAX_EP", "0"))
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-    "Referer": BASE_URL + "/",
-}
-
-session = requests.Session()
-session.headers.update(HEADERS)
 
 def tr_to_en(s):
-    if not s:
-        return ""
+    if not s: return ""
     s = str(s)
     mp = str.maketrans("çÇğĞıİöÖşŞüÜ", "cCgGiIoOsSuU")
     s = s.translate(mp)
@@ -32,168 +22,136 @@ def tr_to_en(s):
     s = "".join(c for c in s if not unicodedata.combining(c))
     return s
 
+def norm(s):
+    return re.sub(r"[^a-z0-9]", "", tr_to_en(s).lower())
+
 def safe_filename(title):
-    t = tr_to_en(title)
-    t = re.sub(r"[^A-Za-z0-9 ]+", " ", t)
+    t = re.sub(r"[^A-Za-z0-9 ]+", " ", tr_to_en(title))
     t = re.sub(r"\s+", " ", t).strip()
     return t or "Dizi"
-
-def clean_text(s):
-    if not s:
-        return ""
-    s = re.sub(r"<[^>]+>", "", s)
-    return html.unescape(s).strip()
-
-def get(url, timeout=20):
-    r = session.get(url, headers=HEADERS, timeout=timeout)
-    r.raise_for_status()
-    return r.text
-
-def extract_with_ytdlp(page_url):
-    try:
-        page = get(page_url)
-        candidates = []
-        for m in re.finditer(r"""<iframe[^>]+src=["']([^"']+)["']""", page, re.I):
-            src = html.unescape(m.group(1))
-            if src.startswith("//"):
-                src = "https:" + src
-            elif src.startswith("/"):
-                src = urljoin(BASE_URL, src)
-            if src.startswith("http") and "google" not in src.lower():
-                candidates.append(src)
-        if not candidates:
-            candidates = [page_url]
-        else:
-            candidates.append(page_url)
-        for url in candidates:
-            try:
-                out = subprocess.run(
-                    ["yt-dlp", "--no-warnings", "-j", "--no-playlist", url],
-                    capture_output=True, text=True, timeout=30
-                )
-                if out.stdout.strip():
-                    d = json.loads(out.stdout.strip().splitlines()[0])
-                    if d.get("url"):
-                        return d["url"]
-                    for f in d.get("formats") or []:
-                        if f.get("url") and (".m3u8" in f["url"] or ".mp4" in f["url"]):
-                            return f["url"]
-            except Exception:
-                continue
-    except Exception as e:
-        print(f"  yt-dlp hata: {e}")
-    return None
-
-def search_series(query):
-    try:
-        r = session.post(
-            BASE_URL + "/search?qr=" + quote(query),
-            headers={**HEADERS, "X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/javascript, */*; q=0.01"},
-            timeout=15
-        )
-        j = r.json()
-        data = j.get("data", "") if isinstance(j, dict) else ""
-    except Exception:
-        data = ""
-    items = []
-    for m in re.finditer(r"""<a[^>]+href=["'](?:https://tvdiziler\.tv/)?(dizi/[^"']+)["'][^>]*>([\s\S]*?)</a>""", data, re.I):
-        slug, inner = m.group(1), m.group(2)
-        tm = re.search(r"<h[23][^>]*>([\s\S]*?)</h[23]>", inner, re.I)
-        title = clean_text(tm.group(1)) if tm else ""
-        im = re.search(r"""(?:data-src|src)=["']([^"']+)["']""", inner, re.I)
-        poster = im.group(1) if im else ""
-        if slug and title:
-            items.append({"slug": slug, "title": title, "poster": poster})
-    return items
-
-def get_episodes(show_slug):
-    page = get(BASE_URL + "/" + show_slug.lstrip("/"))
-    title_m = re.search(r"<h1[^>]*>([\s\S]*?)</h1>", page, re.I) or re.search(r"<title>([^<]+)</title>", page, re.I)
-    show_title = clean_text(title_m.group(1)) if title_m else show_slug
-    show_title = re.sub(r"\s*\(?\d{4}\)?\s*$", "", show_title).strip()
-    og = re.search(r"""property=["']og:image["'][^>]+content=["']([^"']+)["']""", page, re.I)
-    poster = og.group(1) if og else ""
-    episodes = []
-    seen = set()
-    pat = re.compile(r"""<a data-navigo class="truncate" href="([^"]+)">Bölüm <data[^>]*>([^<]+)</data></a>\s*<h6[^>]*>\s*<a[^>]*itemprop="name">([^<]+)</a>""", re.I)
-    for m in pat.finditer(page):
-        href, ep_no, ep_title = m.group(1), m.group(2), clean_text(m.group(3))
-        if href in seen:
-            continue
-        seen.add(href)
-        ep_num = int(ep_no) if ep_no.isdigit() else 0
-        sm = re.search(r"(\d+)\s*\.?\s*sezon\s*(\d+)\s*\.?\s*bölüm", ep_title, re.I)
-        if sm:
-            season, episode = int(sm.group(1)), int(sm.group(2))
-        else:
-            season, episode = 1, ep_num
-        episodes.append({"href": href, "season": season, "episode": episode, "title": ep_title})
-    episodes.sort(key=lambda x: (x["season"], x["episode"]))
-    return show_title, poster, episodes
-
-def write_m3u(show_title, poster, eps):
-    folder = safe_filename(show_title)
-    first = folder[0].upper() if folder else "D"
-    if not first.isalpha():
-        first = "#"
-    d = os.path.join(OUT_DIR, first)
-    os.makedirs(d, exist_ok=True)
-    path = os.path.join(d, folder + ".m3u")
-    group = f"🟪◆ DIZI - {show_title.upper()}"
-    lines = ["#EXTM3U"]
-    for ep in eps:
-        name = f"S{ep['season']:02d}E{ep['episode']:02d}"
-        lines.append(f'#EXTINF:-1 tvg-id="" tvg-logo="{poster}" group-title="{group}",{name}')
-        lines.append(ep["url"])
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    return path
-
-def run_one(query):
-    results = search_series(query)
-    if not results:
-        print(f"[YOK] {query}")
-        return
-    item = results[0]
-    print(f"[BULUNDU] {item['title']} -> {item['slug']}")
-    show_title, poster, episodes = get_episodes(item["slug"])
-    print(f"[BOLUM] {len(episodes)} bölüm bulundu")
-    if MAX_EP > 0:
-        episodes = episodes[:MAX_EP]
-        print(f"[TEST] Sadece ilk {MAX_EP} bölüm deneniyor")
-    done = []
-    for ep in episodes:
-        ep_url = urljoin(BASE_URL + "/", ep["href"].lstrip("/"))
-        url = extract_with_ytdlp(ep_url)
-        if url:
-            done.append({"season": ep["season"], "episode": ep["episode"], "url": url})
-            print(f"  + S{ep['season']:02d}E{ep['episode']:02d} -> {url[:90]}")
-        else:
-            print(f"  - S{ep['season']:02d}E{ep['episode']:02d} link yok")
-    if done:
-        path = write_m3u(show_title, poster, done)
-        print(f"[YAZILDI] {path} ({len(done)} bölüm)")
-    else:
-        print("[BOS] Hiç link bulunamadı")
 
 def load_queries():
     if len(sys.argv) > 1:
         return [a.strip() for a in sys.argv[1:] if a.strip()]
-    env = os.environ.get("DIZILER", "").strip()
-    if env:
-        return [a.strip() for a in env.replace("\n", ",").split(",") if a.strip()]
-    for fname in ["diziler.txt", "dizi_listesi.txt", "DIZILER.txt"]:
+    for fname in ["diziler.txt", "DIZILER.txt"]:
         if os.path.exists(fname):
             with open(fname, encoding="utf-8") as f:
                 qs = [l.strip() for l in f if l.strip() and not l.strip().startswith("#")]
-            if qs:
-                return qs
+            if qs: return qs
     return []
 
-if __name__ == "__main__":
+def load_extra_sources():
+    # kaynaklar.txt varsa oradakileri de ekle, her satıra 1 M3U linki
+    if os.path.exists("kaynaklar.txt"):
+        with open("kaynaklar.txt", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and line.startswith("http"):
+                    if line not in KAYNAKLAR:
+                        KAYNAKLAR.append(line)
+    return KAYNAKLAR
+
+def parse_m3u(text):
+    lines = text.splitlines()
+    items = []
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith("#EXTINF"):
+            group = re.search(r'group-title="([^"]*)"', line)
+            logo = re.search(r'tvg-logo="([^"]*)"', line)
+            tvg_id = re.search(r'tvg-id="([^"]*)"', line)
+            group = group.group(1) if group else ""
+            logo = logo.group(1) if logo else ""
+            tvg_id = tvg_id.group(1) if tvg_id else ""
+            name = line.split(",", 1)[1].strip() if "," in line else ""
+            url = ""
+            j = i + 1
+            while j < len(lines):
+                nxt = lines[j].strip()
+                if nxt and not nxt.startswith("#"):
+                    url = nxt
+                    break
+                j += 1
+            if url:
+                items.append({"group": group, "logo": logo, "tvg_id": tvg_id, "name": html.unescape(name), "url": url})
+            i = j
+        i += 1
+    return items
+
+def season_episode(name, group):
+    text = f"{group} {name}"
+    m = re.search(r"[Ss](\d{1,2})\s*[Ee](\d{1,3})", text)
+    if m: return int(m.group(1)), int(m.group(2))
+    m = re.search(r"(\d{1,2})\s*\.?\s*sezon\s*(\d{1,3})\s*\.?\s*bölüm", text, re.I)
+    if m: return int(m.group(1)), int(m.group(2))
+    m = re.search(r"(\d{1,3})\s*\.?\s*bölüm", text, re.I)
+    if m: return 1, int(m.group(1))
+    return 1, 0
+
+def series_name(group, name):
+    base = group.strip() or name
+    base = re.split(r"[Ss]\d{1,2}\s*[Ee]\d{1,3}", base)[0]
+    base = re.split(r"\d{1,2}\s*\.?\s*sezon", base, flags=re.I)[0]
+    base = re.split(r"\d{1,3}\s*\.?\s*bölüm", base, flags=re.I)[0]
+    base = re.sub(r"^[^\wÇçĞğİıÖöŞşÜü]+", "", base)
+    base = re.sub(r"\s+", " ", base).strip(" -_—|•◆⭕")
+    return base.strip() or name
+
+def main():
     queries = load_queries()
     if not queries:
-        print('Kullanım: python dizi.py "Uzak Sehir"')
+        print('Kullanım: python dizi_son.py "Uzak Sehir"')
         sys.exit(0)
+
+    sources = load_extra_sources()
+    all_items = []
+    for src in sources:
+        try:
+            print(f"[KAYNAK] {src}")
+            r = requests.get(src, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+            r.raise_for_status()
+            items = parse_m3u(r.text)
+            print(f"  -> {len(items)} bölüm okundu")
+            all_items.extend(items)
+        except Exception as e:
+            print(f"  -> HATA: {e}")
+
+    eksikler = []
     for q in queries:
-        run_one(q)
+        qn = norm(q)
+        matched = []
+        seen = set()
+        for it in all_items:
+            sname = series_name(it["group"], it["name"])
+            if norm(sname) == qn or qn in norm(sname):
+                if it["url"] in seen: continue
+                seen.add(it["url"])
+                s, e = season_episode(it["name"], it["group"])
+                matched.append({"series": sname, "season": s, "episode": e, "logo": it["logo"], "tvg_id": it["tvg_id"], "url": it["url"]})
+        if not matched:
+            print(f"[EKSİK] {q} - hiçbir kaynakta yok")
+            eksikler.append(q)
+            continue
+        last = max(matched, key=lambda x: (x["season"], x["episode"]))
+        show_title = last["series"]
+        folder = safe_filename(show_title)
+        first = folder[0].upper() if folder else "D"
+        if not first.isalpha(): first = "#"
+        d = os.path.join(OUT_DIR, first)
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, folder + " Son Bolum.m3u")
+        group_out = f"🟪◆ DIZI - {show_title.upper()}"
+        name = f"S{last['season']:02d}E{last['episode']:02d} - SON BOLUM"
+        lines = ["#EXTM3U", f'#EXTINF:-1 tvg-id="{last["tvg_id"]}" tvg-logo="{last["logo"]}" group-title="{group_out}",{name}', last["url"]]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        print(f"[SON BOLUM] {show_title} -> S{last['season']:02d}E{last['episode']:02d} : {path}")
+
+    if eksikler:
+        with open("eksik_diziler.txt", "w", encoding="utf-8") as f:
+            f.write("\n".join(eksikler) + "\n")
+        print(f"\n[EKSİK LİSTE] {len(eksikler)} dizi bulunamadı -> eksik_diziler.txt")
+
+if __name__ == "__main__":
+    main()
