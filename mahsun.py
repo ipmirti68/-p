@@ -16,60 +16,51 @@ HEADERS = {
 }
 
 OUTPUT_FILENAME = "mirti68.m3u"
-
-
-# EPG kaynağı - eski header'da yoksa bunu ekler, varsa eskisini korur
 DEFAULT_EPG_URL = "http://epg.one/epg2.xml.gz"
-
-# Kanal başına EPG ID + Logo
-# tvg-id: EPG'deki karşılığı, tvg-logo: kanala özel logo
 DEFAULT_LOGO = "https://i.imgur.com/OqdfQmw.png"
 
 # id, isim, epg_id, logo, grup
 channels = [
-    ("androstreamlivebiraz1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivebs1", "beIN SPORTS 1 Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivebs2", "beIN SPORTS 2 Mahsun ⭕", "beinsports 2.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivebs3", "beIN SPORTS 3 Mahsun ⭕", "beinsports 3 tr", DEFAULT_LOGO,🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivebs4", "beIN SPORTS 4 Mahsun ⭕", "beinsports 4.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivebs5", "beIN SPORTS 5 Mahsun ⭕", "beinsports 5.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun ⭕", "beIN Sports MAX 1 HD", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivebsm2", "beIN SPORTS Max 2 Mahsun ⭕", "beIN SPORTS MAX 2 HD", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamlivess1", "S SPORTS 1 Mahsun ⭕", "S Sport 1 HD", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
-    ("androstreamlivess2", "S SPORTS 2 Mahsun ⭕", "S Sport 2 HD", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
-    ("androstreamlivets", "Tivibu SPOR Mahsun ⭕", "Tivibu Spor HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
-    ("androstreamlivets1", "Tivibu SPOR 1 Mahsun ⭕", "Tivibu Spor 1 HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
-    ("androstreamlivets2", "Tivibu Sport 2 Mahsun ⭕", "Tivibu Spor 2 HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
-    ("androstreamlivets3", "Tivibu Sport 3 Mahsun ⭕", "Tivibu Spor 3 HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
-    ("androstreamlivets4", "Tivibu Sport 4 Mahsun ⭕", "Tivibu Spor 4 HD", DEFAULT_LOGO, 🟩◆  TiViBU SPOR ⚽),
-    ("androstreamlivesm1", "Smart Sport 1 Mahsun ⭕", "Smart Spor 1 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
-    ("androstreamlivesm2", "Smart Sport 2 Mahsun ⭕", "Smart Spor 2 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
-    ("androstreamlivees1", "Euro Sport 1 Mahsun ⭕", "Eurosport 1 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
-    ("androstreamlivees2", "Euro Sport 2 Mahsun ⭕", "Eurosport 2 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
-    ("androstreamlivetb", "Tabii Mahsun ⭕", "Tabii", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb1", "Tabii 1 Mahsun ⭕", "Tabii 1", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb2", "Tabii 2 Mahsun ⭕", "Tabii 2", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb3", "Tabii 3 Mahsun ⭕", "Tabii 3", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb4", "Tabii 4 Mahsun ⭕", "Tabii 4", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb5", "Tabii 5 Mahsun ⭕", "Tabii 5", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb6", "Tabii 6 Mahsun ⭕", "Tabii 6", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb7", "Tabii 7 Mahsun ⭕", "Tabii 7", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamlivetb8", "Tabii 8 Mahsun ⭕", "Tabii 8", DEFAULT_LOGO, 🟩◆  TABii SPOR ⚽),
-    ("androstreamliveexn", "beIN SPORTS 1ˢᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamliveexn1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, 🟩◆ beIN SPORTS 🖥),
-    ("androstreamliveexn2", "DAZN 1 Mahsun ⭕", "DAZN 1 HD", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
-    ("androstreamliveexn3", "S SPORT+ Mahsun ⭕", " ", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
-    ("androstreamliveexn4", "S SPORT + Mahsun ⭕", "", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
-    ("androstreamliveexn5", "S SPORT + Mahsun ⭕", "S Sport】 Plus HD", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
-    ("androstreamliveexn6", "S SPORT 2 Mahsun ⭕", "S Sport", DEFAULT_LOGO, 🟩◆  S SPORTS ⚽),
-    ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, 🟩◆ SPORTS ⭕),
-    ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
-    ("androstreamlivetrt1", "TRT 1 Mahsun ⭕", "trt 1", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
-    ("androstreamliveatv, "ATV Mahsun ⭕", "atb", DEFAULT_LOGO, 🟨◆  ULUSAL⭕),
+    ("androstreamlivebiraz1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
+    ("androstreamlivebs1", "beIN SPORTS 1 Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
+    ("androstreamlivebs2", "beIN SPORTS 2 Mahsun ⭕", "beinsports 2.tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
+    ("androstreamlivebs3", "beIN SPORTS 3 Mahsun ⭕", "beinsports 3 tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
+    ("androstreamlivebs4", "beIN SPORTS 4 Mahsun ⭕", "beinsports 4.tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
+    ("androstreamlivebs5", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 5 Mahsun ⭕", "beinsports 5.tr", DEFAULT_LOGO, "🟩◆ 【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🖥"),
+    ("androstreamlivebsm1", "beIN SPORTS Max 1 Mahsun ⭕", "beIN Sports MAX 1 HD", DEFAULT_LOGO, "🟩◆ 【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🖥"),
+    ("androstreamlivebsm2", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 Max 2 Mahsun ⭕", "【entity-beIN SPORTS MAX 2 HD¦canonical_name=beIN SPORTS】", DEFAULT_LOGO, "🟩◆ 【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🖥"),
+    ("androstreamlivess1", "S SPORTS 1 Mahsun ⭕", "S Sport 1 HD", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
+    ("androstreamlivess2", "S SPORTS 2 Mahsun ⭕", "S Sport 2 HD", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
+    ("androstreamlivets", "Tivibu SPOR Mahsun ⭕", "Tivibu Spor HD", DEFAULT_LOGO, "🟩◆  TiViBU SPOR ⚽"),
+    ("androstreamlivets1", "Tivibu SPOR 1 Mahsun ⭕", "Tivibu Spor 1 HD", DEFAULT_LOGO, "🟩◆  TiViBU SPOR ⚽"),
+    ("androstreamlivets2", "Tivibu Sport 2 Mahsun ⭕", "Tivibu Spor 2 HD", DEFAULT_LOGO, "🟩◆  TiViBU SPOR ⚽"),
+    ("androstreamlivets3", "Tivibu Sport 3 Mahsun ⭕", "Tivibu Spor 3 HD", DEFAULT_LOGO, "🟩◆  TiViBU SPOR ⚽"),
+    ("androstreamlivets4", "Tivibu Sport 4 Mahsun ⭕", "Tivibu Spor 4 HD", DEFAULT_LOGO, "🟩◆  TiViBU SPOR ⚽"),
+    ("androstreamlivesm1", "Smart Sport 1 Mahsun ⭕", "Smart Spor 1 HD", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
+    ("androstreamlivesm2", "Smart Sport 2 Mahsun ⭕", "Smart Spor 2 HD", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
+    ("androstreamlivees1", "Euro Sport 1 Mahsun ⭕", "Eurosport 1 HD", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
+    ("androstreamlivees2", "Euro Sport 2 Mahsun ⭕", "Eurosport 2 HD", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
+    ("androstreamlivetb", "Tabii Mahsun ⭕", "Tabii", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamlivetb1", "Tabii 1 Mahsun ⭕", "Tabii 1", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamlivetb2", "Tabii 2 Mahsun ⭕", "Tabii 2", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamlivetb3", "Tabii 3 Mahsun ⭕", "Tabii 3", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamlivetb4", "Tabii 4 Mahsun ⭕", "Tabii 4", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamlivetb5", "Tabii 5 Mahsun ⭕", "Tabii 5", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamlivetb6", "Tabii 6 Mahsun ⭕", "Tabii 6", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamlivetb7", "Tabii 7 Mahsun ⭕", "【entity-Tabii¦canonical_name=TABii】 7", DEFAULT_LOGO, "🟩◆  【entity-TABii¦canonical_name=TABii】 SPOR ⚽"),
+    ("androstreamlivetb8", "【entity-Tabii¦canonical_name=TABii】 8 Mahsun ⭕", "【entity-Tabii¦canonical_name=TABii】 8", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
+    ("androstreamliveexn", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ˢᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆ 【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🖥"),
+    ("androstreamliveexn1", "【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆ 【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🖥"),
+    ("androstreamliveexn2", "DAZN 1 Mahsun ⭕", "DAZN 1 HD", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
+    ("androstreamliveexn3", "S SPORT+ Mahsun ⭕", " ", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
+    ("androstreamliveexn4", "S SPORT + Mahsun ⭕", "", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
+    ("androstreamliveexn5", "S SPORT + Mahsun ⭕", "S Sport Plus HD", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
+    ("androstreamliveexn6", "S SPORT 2 Mahsun ⭕", "S Sport", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
+    ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
+    ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
+    ("androstreamlivetrt1", "【entity-TRT 1¦canonical_name=TRT 1】 Mahsun ⭕", "【entity-trt 1¦canonical_name=TRT 1】", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
+    ("androstreamliveatv", "【entity-ATV¦canonical_name=ATV】 Mahsun ⭕", "atb", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
 ]
-
-]
-
 
 BASE_PATTERN = "https://mahsunsports{}.xyz"
 
@@ -88,7 +79,6 @@ def remove_duplicate_channels(channel_list):
 
 def find_active_domain():
     print("Aktif domain araniyor (10-99)...")
-
     def check_domain(index):
         url = BASE_PATTERN.format(index)
         try:
@@ -98,7 +88,6 @@ def find_active_domain():
         except Exception:
             pass
         return None
-
     with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
         futures = [executor.submit(check_domain, i) for i in range(10, 100)]
         for future in concurrent.futures.as_completed(futures):
@@ -223,7 +212,6 @@ def get_andro_content():
         if not final_url:
             print(f"[YOK] {channel_name}")
             continue
-        # EPG ID + LOGO + GRUP yan yana
         entry = (
             f'#EXTINF:-1 tvg-id="{epg_id}" tvg-name="{channel_name}" tvg-logo="{logo}" '
             f'group-title="{group}",{channel_name}\n'
@@ -256,12 +244,10 @@ def main():
         print(f"DURDURULDU: Eski liste cok kucuk ({len(old_lines)} satir). Yazilmadi.")
         return
 
-    # --- EPG HEADER KORUMA ---
     old_header = [L.strip() for L in old_lines if L.strip().startswith("#EXTM3U")]
     if not old_header:
         old_header = [f'#EXTM3U url-tvg="{DEFAULT_EPG_URL}"']
     elif "url-tvg" not in old_header[0]:
-        # Eski header varsa ama EPG yoksa, EPG ekle, diğerini bozma
         old_header[0] = old_header[0].rstrip() + f' url-tvg="{DEFAULT_EPG_URL}"'
 
     final_lines = []
@@ -272,7 +258,6 @@ def main():
             continue
         final_lines.append(line)
 
-    # Eski isim -> satir index haritasi
     def isim_haritasi():
         harita = {}
         for idx, L in enumerate(final_lines):
@@ -282,8 +267,8 @@ def main():
                     harita[isim] = idx
         return harita
 
-    yeni_bein = []
-    yeni_sports = []
+    # Yeni kanalları kendi grubuna göre ayır: {grup: [entry, entry]}
+    yeni_gruplar = {}
     guncellenen = 0
 
     for channel_name, group, entry in channels_result:
@@ -293,11 +278,8 @@ def main():
         new_url = entry_lines[-1].strip()
 
         if name_key in harita:
-            # Kanal zaten var: yerinde güncelle, taşıma yok, silme yok
             idx = harita[name_key]
-            # EXTINF satırını EPG ID + LOGO + GRUP ile yenile
             final_lines[idx] = entry_lines[0]
-            # URL satırını bul (EXTINF'ten sonraki 2 satır içinde)
             for j in range(idx + 1, min(idx + 4, len(final_lines))):
                 if final_lines[j].strip().startswith("http"):
                     final_lines[j] = new_url
@@ -307,36 +289,39 @@ def main():
             guncellenen += 1
             print(f"[GUNCELLENDI] {channel_name} -> {group}")
         else:
-            # Yeni kanal: kendi grubuna eklenecek
-            if group == BEIN_GROUP:
-                yeni_bein.append(entry)
-            else:
-                yeni_sports.append(entry)
+            # Kendi grubuna eklenmek üzere sakla, başka gruba karıştırma
+            yeni_gruplar.setdefault(group, []).append(entry)
 
     def grubun_sonuna_ekle(grup, yeniler):
         if not yeniler:
             return False
+        # Tam eşleşme: group-title="GRUP" olarak ara, SPORTS ararken beIN SPORTS'e denk gelmesin
+        aranan = f'group-title="{grup}"'
         last_extinf = -1
         for idx, L in enumerate(final_lines):
-            if L.startswith("#EXTINF:") and grup in L:
+            if L.startswith("#EXTINF:") and aranan in L:
                 last_extinf = idx
         if last_extinf == -1:
+            # Grup yoksa en sona ekle
             final_lines.extend(yeniler)
             print(f"Not: {grup} grubu bulunamadi, en sona eklendi.")
             return True
+        # Grubun son kanalının bittiği yere ekle
         j = last_extinf + 1
         while j < len(final_lines) and not final_lines[j].startswith("#EXTINF:"):
             j += 1
         for k, e in enumerate(yeniler):
             final_lines.insert(j + k, e)
+        print(f"[YENI] {grup} grubuna {len(yeniler)} kanal eklendi.")
         return True
 
-    grubun_sonuna_ekle(BEIN_GROUP, yeni_bein)
-    grubun_sonuna_ekle(SPORTS_GROUP, yeni_sports)
+    # Her grubu kendi yerine ekle
+    for grup, yeniler in yeni_gruplar.items():
+        grubun_sonuna_ekle(grup, yeniler)
 
-    print(f"Guncellenen: {guncellenen} | Yeni beIN: {len(yeni_bein)} | Yeni SPORTS: {len(yeni_sports)}")
+    toplam_yeni = sum(len(v) for v in yeni_gruplar.values())
+    print(f"Guncellenen: {guncellenen} | Yeni: {toplam_yeni}")
 
-    # --- GUVENLIK ---
     if len(final_lines) < len(old_lines) * 0.5:
         print(f"DURDURULDU: Yeni liste eski listenin yarisindan kucuk. Yazilmadi.")
         return
