@@ -30,7 +30,8 @@ def tr_to_en(s):
 
 def norm(s):
     return re.sub(
-        r"[^a-z0-9]", "",
+        r"[^a-z0-9]",
+        "",
         tr_to_en(s).lower()
     )
 
@@ -43,12 +44,6 @@ def safe_filename(title):
     return re.sub(r"\s+", " ", t).strip() or "Dizi"
 
 def load_queries():
-    if len(sys.argv) > 1:
-        return [
-            a.strip()
-            for a in sys.argv[1:]
-            if a.strip()
-        ]
     for fname in ["diziler.txt", "DIZILER.txt"]:
         if os.path.exists(fname):
             with open(fname, encoding="utf-8") as f:
@@ -59,7 +54,17 @@ def load_queries():
                     and not l.strip().startswith("#")
                 ]
             if qs:
+                print(
+                    f"[LISTE] {fname} bulundu: "
+                    f"{len(qs)} dizi"
+                )
                 return qs
+    if len(sys.argv) > 1:
+        return [
+            a.strip()
+            for a in sys.argv[1:]
+            if a.strip()
+        ]
     return []
 
 def parse_m3u(text):
@@ -173,7 +178,10 @@ def ddizi_son_bolum_url(dizi_adi):
         if "ace" in r.url.lower():
             print("  [DDIZI] ACE sayfasina yonleniyor")
             return None
-        print(f"  [DDIZI] site acik, {dizi_adi} araniyor")
+        print(
+            f"  [DDIZI] site acik, "
+            f"{dizi_adi} araniyor"
+        )
         q = dizi_adi.lower().replace(" ", "-")
         target = norm(dizi_adi)
         for search_url in [
@@ -209,7 +217,10 @@ def ddizi_son_bolum_url(dizi_adi):
                     headers=HEADERS,
                     timeout=15
                 )
-                pat2 = r'<iframe[^>]+src=["\']([^"\']+)["\']'
+                pat2 = (
+                    r'<iframe[^>]+src=["\']'
+                    r'([^"\']+)["\']'
+                )
                 iframes = re.findall(
                     pat2,
                     pr.text,
@@ -231,7 +242,12 @@ def ddizi_son_bolum_url(dizi_adi):
                 cands2.append(ep_page)
                 for cand in cands2:
                     out = subprocess.run(
-                        ["yt-dlp", "-j", "--no-playlist", cand],
+                        [
+                            "yt-dlp",
+                            "-j",
+                            "--no-playlist",
+                            cand
+                        ],
                         capture_output=True,
                         text=True,
                         timeout=40
@@ -251,7 +267,9 @@ def ddizi_son_bolum_url(dizi_adi):
                             "  [DDIZI] yt-dlp bos: "
                             + cand[:80]
                         )
-                pat3 = r'https?://[^\s"\'<>]+\.m3u8'
+                pat3 = (
+                    r'https?://[^\s"\'<>]+\.m3u8'
+                )
                 for mm in re.finditer(pat3, pr.text):
                     return mm.group(0)
             except Exception as e:
@@ -264,7 +282,7 @@ def ddizi_son_bolum_url(dizi_adi):
 def main():
     queries = load_queries()
     if not queries:
-        print('Kullanim: python dizi.py "Uzak Sehir"')
+        print('Kullanim: python dizi.py')
         sys.exit(0)
     print(f"[KAYNAK] {KAYNAK}")
     r = requests.get(
@@ -308,7 +326,10 @@ def main():
         logo, tvg_id = "", ""
         name_out = ""
         if matched:
-            print(f"[BULUNDU] {q} -> {len(matched)} aday")
+            print(
+                f"[BULUNDU] {q} -> "
+                f"{len(matched)} aday"
+            )
             last = max(
                 matched,
                 key=lambda x: (
@@ -331,7 +352,10 @@ def main():
                 name_out = f"{show_title} - SON BOLUM"
             print(f"[CAPCANLI] {q} -> {name_out}")
         else:
-            print(f"[CAPCANLI] {q} yok, ddizi deneniyor")
+            print(
+                f"[CAPCANLI] {q} yok, "
+                "ddizi deneniyor"
+            )
             dd_url = ddizi_son_bolum_url(q)
             if dd_url:
                 url = dd_url
