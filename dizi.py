@@ -10,33 +10,54 @@ import requests
 KAYNAK = "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/dizi.m3u"
 DDIZI = "https://www.ddizi.im"
 OUT_DIR = "dizi"
-
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 def tr_to_en(s):
     if not s:
         return ""
     s = str(s)
-    mp = str.maketrans("çÇğĞıİöÖşŞüÜ", "cCgGiIoOsSuU")
+    mp = str.maketrans(
+        "çÇğĞıİöÖşŞüÜ",
+        "cCgGiIoOsSuU"
+    )
     s = s.translate(mp)
     s = unicodedata.normalize("NFKD", s)
-    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = "".join(
+        c for c in s
+        if not unicodedata.combining(c)
+    )
     return s
 
 def norm(s):
-    return re.sub(r"[^a-z0-9]", "", tr_to_en(s).lower())
+    return re.sub(
+        r"[^a-z0-9]", "",
+        tr_to_en(s).lower()
+    )
 
 def safe_filename(title):
-    t = re.sub(r"[^A-Za-z0-9 ]+", " ", tr_to_en(title))
+    t = re.sub(
+        r"[^A-Za-z0-9 ]+",
+        " ",
+        tr_to_en(title)
+    )
     return re.sub(r"\s+", " ", t).strip() or "Dizi"
 
 def load_queries():
     if len(sys.argv) > 1:
-        return [a.strip() for a in sys.argv[1:] if a.strip()]
+        return [
+            a.strip()
+            for a in sys.argv[1:]
+            if a.strip()
+        ]
     for fname in ["diziler.txt", "DIZILER.txt"]:
         if os.path.exists(fname):
             with open(fname, encoding="utf-8") as f:
-                qs = [l.strip() for l in f if l.strip() and not l.strip().startswith("#")]
+                qs = [
+                    l.strip()
+                    for l in f
+                    if l.strip()
+                    and not l.strip().startswith("#")
+                ]
             if qs:
                 return qs
     return []
@@ -48,13 +69,24 @@ def parse_m3u(text):
     while i < len(lines):
         line = lines[i].strip()
         if line.startswith("#EXTINF"):
-            group = re.search(r'group-title="([^"]*)"', line)
-            logo = re.search(r'tvg-logo="([^"]*)"', line)
-            tvg_id = re.search(r'tvg-id="([^"]*)"', line)
-            group = group.group(1) if group else ""
-            logo = logo.group(1) if logo else ""
-            tvg_id = tvg_id.group(1) if tvg_id else ""
-            name = line.split(",", 1)[1].strip() if "," in line else ""
+            g = re.search(
+                r'group-title="([^"]*)"',
+                line
+            )
+            l = re.search(
+                r'tvg-logo="([^"]*)"',
+                line
+            )
+            t = re.search(
+                r'tvg-id="([^"]*)"',
+                line
+            )
+            group = g.group(1) if g else ""
+            logo = l.group(1) if l else ""
+            tvg_id = t.group(1) if t else ""
+            name = ""
+            if "," in line:
+                name = line.split(",", 1)[1].strip()
             url = ""
             j = i + 1
             while j < len(lines):
@@ -64,7 +96,14 @@ def parse_m3u(text):
                     break
                 j += 1
             if url:
-                items.append({"idx": idx, "group": group, "logo": logo, "tvg_id": tvg_id, "name": html.unescape(name), "url": url})
+                items.append({
+                    "idx": idx,
+                    "group": group,
+                    "logo": logo,
+                    "tvg_id": tvg_id,
+                    "name": html.unescape(name),
+                    "url": url
+                })
                 idx += 1
             i = j
         i += 1
@@ -72,7 +111,267 @@ def parse_m3u(text):
 
 def season_episode(name, group, url):
     text = f"{group} {name} {url}"
-    m = re.search(r"[Ss](\d{1,2})\s*[Ee](\d{1,3})", text)
+    m = re.search(
+        r"[Ss](\d{1,2})\s*[Ee](\d{1,3})",
+        text
+    )
     if m:
         return int(m.group(1)), int(m.group(2))
-    m = re.search(r"(\d{1,2})\s*\.?\s*sezon\s*(\d{1,
+    m = re.search(
+        r"bolum\s*(\d{1,3})",
+        tr_to_en(text).lower()
+    )
+    if m:
+        return 1, int(m.group(1))
+    return 0, 0
+
+def series_name(group, name):
+    base = group.strip() or name
+    base = re.split(
+        r"[Ss]\d{1,2}\s*[Ee]\d{1,3}",
+        base
+    )[0]
+    base = re.sub(
+        r"^[^\w]+",
+        "",
+        base
+    )
+    base = re.sub(r"\s+", " ", base)
+    return base.strip(" -_") or name
+
+def find_matched(items, q):
+    qn = norm(q)
+    exact = []
+    for it in items:
+        sname = series_name(
+            it["group"],
+            it["name"]
+        )
+        if norm(sname) == qn:
+            exact.append(it)
+    if exact:
+        return exact
+    partial = []
+    for it in items:
+        sname = series_name(
+            it["group"],
+            it["name"]
+        )
+        sn = norm(sname)
+        if qn and sn.startswith(qn):
+            if len(sn) - len(qn) < 3:
+                partial.append(it)
+    return partial
+
+def ddizi_son_bolum_url(dizi_adi):
+    try:
+        r = requests.get(
+            DDIZI,
+            headers=HEADERS,
+            timeout=15
+        )
+        if "ace" in r.url.lower():
+            print("  [DDIZI] ACE sayfasina yonleniyor")
+            return None
+        print(f"  [DDIZI] site acik, {dizi_adi} araniyor")
+        q = dizi_adi.lower().replace(" ", "-")
+        target = norm(dizi_adi)
+        for search_url in [
+            f"{DDIZI}/?s={q}",
+            f"{DDIZI}/diziler",
+            f"{DDIZI}/arama/{q}"
+        ]:
+            try:
+                sr = requests.get(
+                    search_url,
+                    headers=HEADERS,
+                    timeout=15
+                )
+                if sr.status_code != 200:
+                    continue
+                cands = []
+                pat = r'href="([^"]+)"[^>]*>([^<]+)</a>'
+                for m in re.finditer(pat, sr.text):
+                    href = m.group(1)
+                    title = m.group(2).strip()
+                    if "son-bolum" in href.lower():
+                        if target in norm(title):
+                            full = href
+                            if not href.startswith("http"):
+                                full = DDIZI + href
+                            cands.append(full)
+                if not cands:
+                    continue
+                ep_page = cands[-1]
+                print(f"  [DDIZI] sayfa: {ep_page}")
+                pr = requests.get(
+                    ep_page,
+                    headers=HEADERS,
+                    timeout=15
+                )
+                pat2 = r'<iframe[^>]+src=["\']([^"\']+)["\']'
+                iframes = re.findall(
+                    pat2,
+                    pr.text,
+                    re.I
+                )
+                print(f"  [DDIZI] iframe: {len(iframes)}")
+                cands2 = []
+                for src in iframes:
+                    src = html.unescape(src)
+                    if src.startswith("//"):
+                        src = "https:" + src
+                    if src.startswith("/"):
+                        base = "/".join(
+                            ep_page.split("/")[:3]
+                        )
+                        src = base + src
+                    if src.startswith("http"):
+                        cands2.append(src)
+                cands2.append(ep_page)
+                for cand in cands2:
+                    out = subprocess.run(
+                        ["yt-dlp", "-j", "--no-playlist", cand],
+                        capture_output=True,
+                        text=True,
+                        timeout=40
+                    )
+                    if out.stdout.strip():
+                        try:
+                            d = json.loads(
+                                out.stdout.strip().splitlines()[0]
+                            )
+                            url = d.get("url") or ""
+                            if url:
+                                return url
+                        except Exception:
+                            pass
+                    else:
+                        print(
+                            "  [DDIZI] yt-dlp bos: "
+                            + cand[:80]
+                        )
+                pat3 = r'https?://[^\s"\'<>]+\.m3u8'
+                for mm in re.finditer(pat3, pr.text):
+                    return mm.group(0)
+            except Exception as e:
+                print(f"  [DDIZI] arama hata: {e}")
+                continue
+    except Exception as e:
+        print(f"  [DDIZI] hata: {e}")
+    return None
+
+def main():
+    queries = load_queries()
+    if not queries:
+        print('Kullanim: python dizi.py "Uzak Sehir"')
+        sys.exit(0)
+    print(f"[KAYNAK] {KAYNAK}")
+    r = requests.get(
+        KAYNAK,
+        timeout=60,
+        headers=HEADERS
+    )
+    r.raise_for_status()
+    items = parse_m3u(r.text)
+    print(f"[KAYNAK] {len(items)} bolum okundu")
+    eksikler = []
+    yazilan = 0
+    for q in queries:
+        raw = find_matched(items, q)
+        matched = []
+        seen = set()
+        for it in raw:
+            if it["url"] in seen:
+                continue
+            seen.add(it["url"])
+            s, e = season_episode(
+                it["name"],
+                it["group"],
+                it["url"]
+            )
+            matched.append({
+                "idx": it["idx"],
+                "series": series_name(
+                    it["group"],
+                    it["name"]
+                ),
+                "season": s,
+                "episode": e,
+                "logo": it["logo"],
+                "tvg_id": it["tvg_id"],
+                "url": it["url"],
+                "raw_name": it["name"]
+            })
+        url = None
+        show_title = q
+        logo, tvg_id = "", ""
+        name_out = ""
+        if matched:
+            print(f"[BULUNDU] {q} -> {len(matched)} aday")
+            last = max(
+                matched,
+                key=lambda x: (
+                    x["season"],
+                    x["episode"],
+                    x["idx"]
+                )
+            )
+            url = last["url"]
+            show_title = last["series"] or q
+            logo = last["logo"]
+            tvg_id = last["tvg_id"]
+            sn = last["season"]
+            en = last["episode"]
+            if sn or en:
+                name_out = (
+                    f"S{sn:02d}E{en:02d} - SON BOLUM"
+                )
+            else:
+                name_out = f"{show_title} - SON BOLUM"
+            print(f"[CAPCANLI] {q} -> {name_out}")
+        else:
+            print(f"[CAPCANLI] {q} yok, ddizi deneniyor")
+            dd_url = ddizi_son_bolum_url(q)
+            if dd_url:
+                url = dd_url
+                name_out = f"{q} - SON BOLUM (ddizi)"
+                print(f"[DDIZI] {q} bulundu")
+            else:
+                print(f"[EKSIK] {q}")
+                eksikler.append(q)
+                continue
+        folder = safe_filename(show_title)
+        first = folder[0].upper() if folder else "D"
+        if not first.isalpha():
+            first = "#"
+        d = os.path.join(OUT_DIR, first)
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(
+            d,
+            folder + " Son Bolum.m3u"
+        )
+        group_out = f"DIZI - {show_title.upper()}"
+        lines = [
+            "#EXTM3U",
+            f'#EXTINF:-1 tvg-id="{tvg_id}" '
+            f'tvg-logo="{logo}" '
+            f'group-title="{group_out}",{name_out}',
+            url
+        ]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        print(f"[YAZILDI] {path}")
+        yazilan += 1
+    if eksikler:
+        with open(
+            "eksik_diziler.txt",
+            "w",
+            encoding="utf-8"
+        ) as f:
+            f.write("\n".join(eksikler) + "\n")
+        print(f"[EKSIK LISTE] {eksikler}")
+    print(f"[BITTI] {yazilan} / {len(queries)}")
+
+if __name__ == "__main__":
+    main()
