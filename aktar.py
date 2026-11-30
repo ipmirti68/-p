@@ -88,6 +88,15 @@ AKTARIMLAR = [
         "grup_onek": False,
     },
     {
+        "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
+        "kaynak_grup": "┃TR┃ BEIN SPORTS RAW",
+        "aranacak": "BEIN SPORTS ",
+        "hedef_grup": "🟩◆  beIN SPORTS 📡⭕",
+        "hedef_logo": "",
+        "ek_kod": "3️⃣⭕",
+        "grup_onek": True,
+    },
+    {
         "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
         "kaynak_grup": "",
         "aranacak": "BeIN Sports",
