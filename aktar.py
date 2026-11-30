@@ -26,7 +26,6 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": False, "sinema_modu": True,
     },
-
     {
         "kaynak_url": "https://raw.githubusercontent.com/k33n26/iptv/refs/heads/master/Bizimkiler.m3u",
         "kaynak_grup": "",
@@ -37,15 +36,23 @@ AKTARIMLAR = [
         "grup_onek": False,
     },
     {
-        "kaynak_url": "http://mekantv56.win/get.php?username=akifalioglu33&password=33akifalioglu&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR | DISNEY+",
+        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
+        "kaynak_grup": "Sinema / Dizi",
         "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - DİSNEY ⭕",
+        "hedef_grup": "⬛◆  SİNEMA  🎬",
         "hedef_logo": "",
         "ek_kod": "⭕",
-        "grup_onek": False,
+        "grup_onek": True,
     },
-
+    {
+        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u"",
+        "kaynak_grup": "Belgesel",
+        "aranacak": "",
+        "hedef_grup": "🟫◆  BELGESEL 🏔️",
+        "hedef_logo": "",
+        "ek_kod": "⭕",
+        "grup_onek": True,
+    },
     {
         "kaynak_url": "",
         "kaynak_grup": "",
@@ -55,34 +62,7 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": True,
     },
-
-   {
-        "kaynak_url": "http://190502.tomtv.eu/get.php?username=GokmenS947&password=5rr53m3b8c&type=m3u_plus&output=ts",
-        "kaynak_grup": "GUNCEL DiZiLER SON BOLUM",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - GÜNCEL  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-
-
- {
-        "kaynak_url": "http://mekantv56.win/get.php?username=akifalioglu33&password=33akifalioglu&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR | TOD",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - TOD ⭕",
-        "hedef_logo": "",
-        "ek_kod": "",
-    }, 
-     {
-        "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
-        "kaynak_grup": "TOOD",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - TOD  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-{
+    {
         "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
         "kaynak_grup": "YERLİ DİJİTAL",
         "aranacak": "",
@@ -90,24 +70,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
-    
     {
-        "kaynak_url": "http://190502.tomtv.eu:80/get.php?username=MustafaozdemR7808&password=z189b8mv2r&type=m3u_plus&output=ts",
-        "kaynak_grup": "SONVIZYON FILMLER",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ FİLİM - GÜNCEL ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-    {
-        "kaynak_url": "http://mekantv56.win/get.php?username=akifalioglu33&password=33akifalioglu&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR | 7/24 DIZI",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - 7/24  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕ᴴᴰ",
-    },
- {
         "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
         "kaynak_grup": "TABII",
         "aranacak": "",
@@ -115,19 +78,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
-
-   {
-        "kaynak_url": "http://mekantv56.win/get.php?username=akifalioglu33&password=33akifalioglu&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR | TABii",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - TABİİ  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-
-
-
-     {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/cbb795920a991c5d694b5ba9740336e30d29604b/tv247tr.m3u",
         "kaynak_grup": "Belgesel",
         "aranacak": "",
@@ -136,8 +87,7 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": False,
     },
-
-       {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
         "kaynak_grup": "",
         "aranacak": "BeIN Sports",
@@ -145,8 +95,7 @@ AKTARIMLAR = [
         "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyOjSNmGvHsSqb0bZRlvwpCjP_27zhV32BvpzprXe8Pg&s=10",
         "ek_kod": "t⭕",
     },
-    
-      {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/smtv62/kralbozguncu/refs/heads/main/kral.m3u",
         "kaynak_grup": "",
         "aranacak": "BeIN Sports",
@@ -154,7 +103,7 @@ AKTARIMLAR = [
         "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyOjSNmGvHsSqb0bZRlvwpCjP_27zhV32BvpzprXe8Pg&s=10",
         "ek_kod": "1️⃣⭕",
     },
-  {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/panorea744/stawerlo/refs/heads/main/DeaTHLesS-Botiptv.m3u",
         "kaynak_grup": "renconnect",
         "aranacak": "beIN Sports",
@@ -162,48 +111,14 @@ AKTARIMLAR = [
         "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
         "ek_kod": "2️⃣⭕",
     },
-
-  {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/mehmetey03/METV/refs/heads/main/mahsun.m3u",
         "kaynak_grup": "",
         "aranacak": "beIN Sports",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
         "ek_kod": "3️⃣⭕",
-    },
-   
-    {
-        "kaynak_url": "http://1066.7382164.xyz/get.php?username=MusabeY.Sunx&password=Bx8Pq@Sd.y4z&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR ☀️ BEIN SPORTS",
-        "aranacak": "beIN Sports",
-        "hedef_grup": "🟩◆  beIN SPORTS 📡⭕",
-        "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "0️⃣⭕",
-    },
-    {
-        "kaynak_url": "http://31.43.191.142:8880/get.php?username=191703089055131&password=01703089055686&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR | SPORT",
-        "aranacak": "beIN Sports",
-        "hedef_grup": "🟩◆  beIN SPORTS 📡⭕",
-        "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "1️⃣⭕",
-    },
-    {
-        "kaynak_url": "http://ruzgarplayer.site:8080/get.php?username=KH6Rn39q4WpL&password=bnzSVts6Lner&type=m3u_plus&output=ts",
-        "kaynak_grup": "⫸TR SUPER LİG 1⫷",
-        "aranacak": "beIN Sports",
-        "hedef_grup": "🟩◆  beIN SPORTS 📡⭕",
-        "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "2️⃣⭕",
-    },
-    {
-        "kaynak_url": "http://190502.tomtv.eu/get.php?username=GokmenS947&password=5rr53m3b8c&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR-SPOR",
-        "aranacak": "beIN SPORTS",
-        "hedef_grup": "🟩◆  beIN SPORTS 📡⭕",
-        "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "3️⃣⭕",
-    },
+    },  
     {
         "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/dc73a3a52d0d5be4ba926d7b40a759fb9d5777a3/tv247tr.m3u",
         "kaynak_grup": "Spor Vavoo",
@@ -213,15 +128,6 @@ AKTARIMLAR = [
         "ek_kod": "4️⃣⭕",
     },
     {
-        "kaynak_url": "https://ekmek82.shop/get.php?username=adnan678&password=uBjabktvQP&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR • BeIN SPORTS",
-        "aranacak": "beIN SPORTS",
-        "hedef_grup": "🟩◆  beIN SPORTS 📡⭕",
-        "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "5️⃣⭕",
-    },
-
-        {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
         "kaynak_grup": "",
         "aranacak": "beIN SPORTS",
@@ -229,7 +135,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "4️⃣⭕",
     },
-{
+    {
         "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
         "kaynak_grup": "Ulusal",
         "aranacak": "",
@@ -239,8 +145,7 @@ AKTARIMLAR = [
         "kaynak_epg": "http://epg.one/epg2.xml.gz"
 
     },
-    
-        {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
         "kaynak_grup": "",
         "aranacak": "trt1, star tv, kanal d, show tv, atv, now, kanal 7, tv 8",
@@ -248,25 +153,6 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
-
-     {
-        "kaynak_url": "http://1066.7382164.xyz/get.php?username=MusabeY.Sunx&password=Bx8Pq@Sd.y4z&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR ☀️ ULUSAL",
-        "aranacak": "trt1, star tv, kanal d, show tv, atv, now, kanal 7, tv 8",
-        "hedef_grup": "🟨◆ ULUSAL⁺ᴴᴰ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-  
-    {
-        "kaynak_url": "http://mekantv56.win/get.php?username=akifalioglu33&password=33akifalioglu&type=m3u_plus&output=ts",
-        "kaynak_grup": "TR | UHD",
-        "aranacak": "trt1, star tv, kanal d, show tv, atv, now, beyaz tv, fx, kanal 7, tv 8",
-        "hedef_grup": "🟨◆ ULUSALᴴᴰ⁺⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-  
     {
         "kaynak_url": "https://raw.githubusercontent.com/smtv62/smtv/refs/heads/main/turkce.m3u",
         "kaynak_grup": "",
@@ -283,7 +169,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
-{
+    {
         "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/cbb795920a991c5d694b5ba9740336e30d29604b/tv247tr.m3u",
         "kaynak_grup": "Ulusal",
         "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1",
@@ -291,9 +177,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
         "grup_onek": False,
-    },
-
-    
+    },    
     {
         "kaynak_url": "https://raw.githubusercontent.com/mzabidin80/OTT_Navigator_Indonesia_Korea_China_Movies.m3u/refs/heads/main/OTT_Navigator_V2_Indonesia_Korea_China_Movies_Knowledge.m3u",
         "kaynak_gruplar": ["🇰🇷 Korea | Drama","🇰🇷 Korea | Education","🇰🇷 Korea | Knowledge","🇰🇷 Korea | Movies","🇰🇷 Korea | Music"],
@@ -301,9 +185,7 @@ AKTARIMLAR = [
         "hedef_grup": "🟨◆ YABANCI 🇰🇷⭕",
         "hedef_logo": "https://upload.wikimedia.org/wikipedia/commons/0/09/Flag_of_South_Korea.svg",
         "ek_kod": "⭕",
-    },
-  
- 
+    }, 
     {
         "kaynak_url": "https://raw.githubusercontent.com/PRoDi79/Deneme/refs/heads/main/ibb_cams.m3u",
         "kaynak_grup": "",
