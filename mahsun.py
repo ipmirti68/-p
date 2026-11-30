@@ -50,7 +50,7 @@ channels = [
     ("androstreamlivetb7", "Tabii 7 Mahsun ⭕", "TABii 7", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
     ("androstreamlivetb8", "TABii 8 Mahsun ⭕", "TABii 8", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
     ("androstreamliveexn", "beIN SPORTS 1ˢᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥"),
-    ("androstreamliveexn1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
+    ("androstreamliveexn1", "beIN SPORTS 1ᵁᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
     ("androstreamliveexn2", "DAZN 1 Mahsun ⭕", "DAZN 1 HD", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
     ("androstreamliveexn3", "S SPORT+ Mahsun ⭕", " ", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
     ("androstreamliveexn4", "S SPORT + Mahsun ⭕", "", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
