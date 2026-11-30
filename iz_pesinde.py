@@ -14,7 +14,14 @@ def get_ids():
     )
     print(f"[PLAYLIST] {url}")
     out = subprocess.run(
-        ["yt-dlp", "--flat-playlist", "-J", url],
+        [
+            "yt-dlp",
+            "--flat-playlist",
+            "-J",
+            "--extractor-args",
+            "youtube:player_client=android,ios",
+            url
+        ],
         capture_output=True,
         text=True,
         timeout=120
@@ -50,7 +57,6 @@ def bolum_no(title, index):
     return index + 1
 
 def googlevideo_url(vid):
-    # Direkt googlevideo linki al
     url = f"https://www.youtube.com/watch?v={vid}"
     out = subprocess.run(
         [
@@ -59,6 +65,8 @@ def googlevideo_url(vid):
             "-f",
             "best[ext=mp4]/best",
             "--no-playlist",
+            "--extractor-args",
+            "youtube:player_client=android,ios",
             url
         ],
         capture_output=True,
@@ -70,7 +78,7 @@ def googlevideo_url(vid):
         print(f"  [GOOGLEVIDEO] alindi")
         return direct[0].strip()
     print(f"  [GOOGLEVIDEO] alinamadi, yedek kullaniliyor")
-    print(f"  hata: {out.stderr[:200]}")
+    print(f"  hata: {out.stderr[:500]}")
     return f"{FALLBACK}{vid}"
 
 def main():
