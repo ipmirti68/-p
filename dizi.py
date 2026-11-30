@@ -130,19 +130,49 @@ def season_episode(name, group, url):
         return 1, int(m.group(1))
     return 0, 0
 
+def clean_series_name(raw):
+    # Grup: "DIZI - TASACAK BU DENIZ" -> "TASACAK BU DENIZ"
+    s = tr_to_en(raw)
+    s = re.sub(r"[^A-Za-z0-9 ]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    low = s.lower()
+    for pref in [
+        "dizi - ",
+        "diziler - ",
+        "dizi ",
+        "diziler ",
+        "dizi-",
+    ]:
+        if low.startswith(pref):
+            s = s[len(pref):].strip()
+            low = s.lower()
+            break
+    # "DIZI TASACAK" icinde geciyorsa da temizle
+    s = re.sub(
+        r"^dizi\s*[-–]\s*",
+        "",
+        s,
+        flags=re.I
+    )
+    return s.strip()
+
 def series_name(group, name):
     base = group.strip() or name
     base = re.split(
         r"[Ss]\d{1,2}\s*[Ee]\d{1,3}",
         base
     )[0]
-    base = re.sub(
-        r"^[^\w]+",
-        "",
-        base
-    )
-    base = re.sub(r"\s+", " ", base)
-    return base.strip(" -_") or name
+    base = re.split(
+        r"\d{1,3}\s*\.?\s*bolum",
+        tr_to_en(base).lower()
+    )[0]
+    # Temizlemeden once orjinal buyuk harfli haliyle isle
+    # clean_series_name tr_to_en yapiyor zaten
+    cleaned = clean_series_name(base)
+    if cleaned:
+        return cleaned
+    base2 = re.sub(r"\s+", " ", base).strip(" -_")
+    return base2 or name
 
 def find_matched(items, q):
     qn = norm(q)
@@ -156,6 +186,7 @@ def find_matched(items, q):
             exact.append(it)
     if exact:
         return exact
+    # Yedek: q, grup icinde tam kelime olarak geciyorsa
     partial = []
     for it in items:
         sname = series_name(
@@ -163,8 +194,10 @@ def find_matched(items, q):
             it["name"]
         )
         sn = norm(sname)
-        if qn and sn.startswith(qn):
-            if len(sn) - len(qn) < 3:
+        if qn and qn in sn:
+            # "tasacak" -> "tasacakbudeniz" gibi
+            # cok kisa parca eslesmesin
+            if len(qn) >= 6:
                 partial.append(it)
     return partial
 
@@ -217,6 +250,26 @@ def ddizi_son_bolum_url(dizi_adi):
                     headers=HEADERS,
                     timeout=15
                 )
+                # 1. Sayfadaki JS / video linkleri
+                # file: "...m3u8", source: "...", videoUrl: "..."
+                pats = [
+                    r'https?://[^\s"\'<>\\]+\.m3u8(?:\?[^\s"\'<>\\]*)?',
+                    r'https?://[^\s"\'<>\\]+\.mp4(?:\?[^\s"\'<>\\]*)?',
+                    r'file\s*:\s*["\']([^"\']+)["\']',
+                    r'source\s*:\s*["\']([^"\']+)["\']',
+                    r'videoUrl\s*:\s*["\']([^"\']+)["\']',
+                    r'data-src\s*=\s*["\']([^"\']+)["\']',
+                ]
+                for p in pats:
+                    for mm in re.finditer(p, pr.text):
+                        u = mm.group(1) if mm.lastindex else mm.group(0)
+                        if u and u.startswith("http"):
+                            print(
+                                "  [DDIZI] JS icinde bulundu: "
+                                + u[:100]
+                            )
+                            return u
+                # 2. iframe varsa dene
                 pat2 = (
                     r'<iframe[^>]+src=["\']'
                     r'([^"\']+)["\']'
@@ -262,16 +315,6 @@ def ddizi_son_bolum_url(dizi_adi):
                                 return url
                         except Exception:
                             pass
-                    else:
-                        print(
-                            "  [DDIZI] yt-dlp bos: "
-                            + cand[:80]
-                        )
-                pat3 = (
-                    r'https?://[^\s"\'<>]+\.m3u8'
-                )
-                for mm in re.finditer(pat3, pr.text):
-                    return mm.group(0)
             except Exception as e:
                 print(f"  [DDIZI] arama hata: {e}")
                 continue
