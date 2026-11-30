@@ -1,5 +1,6 @@
 import re
 import os
+import sys
 import html
 import unicodedata
 import requests
@@ -54,10 +55,10 @@ def youtube_stream(yt_id):
             "https://www.youtube.com/youtubei/v1/player?key=" + YT_KEY,
             headers={
                 "Content-Type": "application/json",
-                "User-Agent": "com.google.【entity-android¦canonical_name=ANDROID】.youtube/20.10.38 (Linux; U; 【entity-Android¦canonical_name=ANDROID】 11) gzip",
+                "User-Agent": "com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip",
             },
             json={
-                "context": {"client": {"clientName": "【entity-ANDROID¦canonical_name=ANDROID】", "clientVersion": "20.10.38"}},
+                "context": {"client": {"clientName": "ANDROID", "clientVersion": "20.10.38"}},
                 "videoId": yt_id,
             },
             timeout=10,
@@ -74,7 +75,6 @@ def youtube_stream(yt_id):
     return None
 
 def extract_stream_from_episode_page(page_html):
-    # 1. Direkt video / m3u8 / mp4
     m = re.search(r"""(?:source\s+src|data-src|src)\s*=\s*["'](https?://[^"']+\.(?:m3u8|mp4)[^"']*)["']""", page_html, re.I)
     if m:
         return html.unescape(m.group(1))
@@ -85,14 +85,12 @@ def extract_stream_from_episode_page(page_html):
     if m:
         return html.unescape(m.group(1))
 
-    # 2. YouTube ID
     m = re.search(r"""(?:youtube\.com/(?:embed|watch\?v=)|youtu\.be/|youtube-nocookie\.com/embed/)([A-Za-z0-9_-]{11})""", page_html)
     if not m:
         m = re.search(r""""videoId"\s*:\s*"([A-Za-z0-9_-]{11})""", page_html)
     if m:
         return youtube_stream(m.group(1))
 
-    # 3. iframe içindeki sayfayı da dene
     m = re.search(r"""<iframe[^>]+src=["']([^"']+)["']""", page_html, re.I)
     if m:
         try:
@@ -105,7 +103,6 @@ def extract_stream_from_episode_page(page_html):
 # ---------------- TvDiziler ----------------
 
 def search_series(query):
-    # Site /search?qr= ile JSON dönüyor, senin JS'deki gibi
     try:
         r = requests.post(
             BASE_URL + "/search?qr=" + quote(query),
@@ -138,7 +135,6 @@ def get_episodes(show_slug):
 
     episodes = []
     seen = set()
-    # Senin JS'deki ana pattern
     pat = re.compile(r"""<a data-navigo class="truncate" href="([^"]+)">Bölüm <data[^>]*>([^<]+)</data></a>\s*<h6[^>]*>\s*<a[^>]*itemprop="name">([^<]+)</a>""", re.I)
     for m in pat.finditer(page):
         href, ep_no, ep_title = m.group(1), m.group(2), clean_text(m.group(3))
@@ -153,7 +149,6 @@ def get_episodes(show_slug):
             season, episode = 1, ep_num
         episodes.append({"href": href, "season": season, "episode": episode, "title": ep_title})
 
-    # Fallback: bolum içeren linkler
     if not episodes:
         for m in re.finditer(r"""<a[^>]+href=["'](?:https://tvdiziler\.tv/)?([A-Za-z0-9_-]*bolum[^"']*)["'][^>]*>([\s\S]*?)</a>""", page, re.I):
             href, inner = m.group(1), clean_text(m.group(2))
@@ -164,7 +159,6 @@ def get_episodes(show_slug):
             ep_num = int(nm.group(1)) if nm else 0
             episodes.append({"href": href, "season": 1, "episode": ep_num, "title": inner})
 
-    # Sayfadaki sıra genelde yeniden eskiye, M3U için eskiden yeniye çevir
     episodes.sort(key=lambda x: (x["season"], x["episode"]))
     return show_title, poster, episodes
 
@@ -195,7 +189,6 @@ def run_one(query):
     if not results:
         print(f"[YOK] {query}")
         return
-    # İlk eşleşen
     item = results[0]
     print(f"[BULUNDU] {item['title']} -> {item['slug']}")
     show_title, poster, episodes = get_episodes(item["slug"])
@@ -219,11 +212,29 @@ def run_one(query):
     else:
         print("[BOS] Hiç link bulunamadı")
 
+def load_queries():
+    # 1. Komut satırı: python dizi.py "Uzak Sehir" "Gonul Dagi"
+    if len(sys.argv) > 1:
+        return [a.strip() for a in sys.argv[1:] if a.strip()]
+    # 2. Env: DIZILER="Uzak Sehir,Gonul Dagi"
+    env = os.environ.get("DIZILER", "").strip()
+    if env:
+        return [a.strip() for a in env.replace("\n", ",").split(",") if a.strip()]
+    # 3. Dosya: diziler.txt - her satıra 1 dizi
+    for fname in ["diziler.txt", "dizi_listesi.txt"]:
+        if os.path.exists(fname):
+            with open(fname, encoding="utf-8") as f:
+                qs = [l.strip() for l in f if l.strip() and not l.strip().startswith("#")]
+            if qs:
+                return qs
+    return []
+
 if __name__ == "__main__":
-    import sys
-    queries = sys.argv[1:]
+    queries = load_queries()
     if not queries:
-        queries = [input("Dizi adi: ").strip()]
+        print("Kullanım: python dizi.py \"Uzak Sehir\" \"Gonul Dagi\"")
+        print("veya diziler.txt dosyasına her satıra 1 dizi yaz.")
+        print("Dizi verilmedi, çıkılıyor.")
+        sys.exit(0)
     for q in queries:
-        if q.strip():
-            run_one(q.strip())
+        run_one(q)
