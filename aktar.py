@@ -192,7 +192,7 @@ AKTARIMLAR = [
         "kaynak_grup": "",
         "aranacak": "",
         "hedef_grup": "🟥🔹 CANLI KAMERA 📹",
-        "hedef_logo": "",
+        "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5T3NdF79_dhto_TOONLAq3ntxhwHtsEz7F71X0cRIuZNwVo1YTXMHIcvj&s=10",
         "ek_kod": "⭕",
     },
 ]
