@@ -47,7 +47,7 @@ channels = [
     ("androstreamlivetb4", "Tabii 4 Mahsun ⭕", "Tabii 4", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
     ("androstreamlivetb5", "Tabii 5 Mahsun ⭕", "Tabii 5", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
     ("androstreamlivetb6", "Tabii 6 Mahsun ⭕", "Tabii 6", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
-    ("androstreamlivetb7", "Tabii 7 Mahsun ⭕", "TABii 7", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽""),
+    ("androstreamlivetb7", "Tabii 7 Mahsun ⭕", "TABii 7", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
     ("androstreamlivetb8", "TABii 8 Mahsun ⭕", "TABii 8", DEFAULT_LOGO, "🟩◆  TABii SPOR ⚽"),
     ("androstreamliveexn", "beIN SPORTS 1ˢᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆  beIN SPORTS 🖥"),
     ("androstreamliveexn1", "beIN SPORTS 1ᴴᴰ Mahsun ⭕", "beinsports 1.tr", DEFAULT_LOGO, "🟩◆ beIN SPORTS 🖥"),
