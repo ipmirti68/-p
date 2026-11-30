@@ -59,7 +59,7 @@ channels = [
     ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
     ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
     ("androstreamlivetrt1", "TRT 1 Mahsun ⭕", "TRT 1", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
-    ("androstreamliveatv", "ATV Mahsun ⭕", "atv", DEFAULT_LOGO, "🟨◆  ULUSAL⭕""),
+    ("androstreamliveatv", "ATV Mahsun ⭕", "atv", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
 ]
 
 BASE_PATTERN = "https://mahsunsports{}.xyz"
