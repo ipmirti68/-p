@@ -57,7 +57,7 @@ channels = [
     ("androstreamliveexn5", "S SPORT + Mahsun ⭕", "S Sport Plus HD", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
     ("androstreamliveexn6", "S SPORT 2 Mahsun ⭕", "S Sport", DEFAULT_LOGO, "🟩◆  S SPORTS ⚽"),
     ("androstreamliveexn7", "AZ TV Mahsun ⭕", "Az TV", DEFAULT_LOGO, "🟩◆ SPORTS ⭕"),
-    ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, "🟨◆  ULUSAL⭕""),
+    ("androstreamliveexn8", "TRT TÜRK Mahsun ⭕", "TRT Turk", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
     ("androstreamlivetrt1", "TRT 1 Mahsun ⭕", "TRT 1", DEFAULT_LOGO, "🟨◆  ULUSAL⭕"),
     ("androstreamliveatv", "ATV Mahsun ⭕", "atv", DEFAULT_LOGO, "🟨◆  ULUSAL⭕""),
 ]
