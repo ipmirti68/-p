@@ -145,6 +145,14 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
+       {
+        "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
+        "kaynak_grup": "┃TR┃ ULUSAL",
+        "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1",
+        "hedef_grup": "🟨◆ ULUSAL⁸ᴷ⭕",
+        "hedef_logo": "",
+        "ek_kod": "⭕",
+    },
     {
         "kaynak_url": "https://raw.githubusercontent.com/Kral-Turk/Kral-Turk-TV/refs/heads/main/TURK_TV.m3u_plus",
         "kaynak_grup": "TR ULUSAL-UHD",
