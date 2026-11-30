@@ -4,7 +4,7 @@ import subprocess
 import os
 
 PLAYLIST = "PLm3-FYEZRvRdkideeb2_juarKcUgUrC_X"
-FALLBACK = "https://yt.alenkara.workers.dev/YouTube.php?ID="
+BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
 OUT = "dizi/I/Iz Pesinde.m3u"
 
 def get_ids():
@@ -14,14 +14,7 @@ def get_ids():
     )
     print(f"[PLAYLIST] {url}")
     out = subprocess.run(
-        [
-            "yt-dlp",
-            "--flat-playlist",
-            "-J",
-            "--extractor-args",
-            "youtube:player_client=android,ios",
-            url
-        ],
+        ["yt-dlp", "--flat-playlist", "-J", url],
         capture_output=True,
         text=True,
         timeout=120
@@ -56,31 +49,6 @@ def bolum_no(title, index):
         return int(m.group(1))
     return index + 1
 
-def googlevideo_url(vid):
-    url = f"https://www.youtube.com/watch?v={vid}"
-    out = subprocess.run(
-        [
-            "yt-dlp",
-            "-g",
-            "-f",
-            "best[ext=mp4]/best",
-            "--no-playlist",
-            "--extractor-args",
-            "youtube:player_client=android,ios",
-            url
-        ],
-        capture_output=True,
-        text=True,
-        timeout=60
-    )
-    direct = out.stdout.strip().splitlines()
-    if direct and "googlevideo.com" in direct[0]:
-        print(f"  [GOOGLEVIDEO] alindi")
-        return direct[0].strip()
-    print(f"  [GOOGLEVIDEO] alinamadi, yedek kullaniliyor")
-    print(f"  hata: {out.stderr[:500]}")
-    return f"{FALLBACK}{vid}"
-
 def main():
     items = get_ids()
     print(f"[BULUNDU] {len(items)} bolum")
@@ -95,8 +63,6 @@ def main():
             + vid
             + "/hqdefault.jpg"
         )
-        print(f"[ISLENIYOR] {name} {vid}")
-        stream = googlevideo_url(vid)
         ext = (
             '#EXTINF:-1 tvg-id="" '
             f'tvg-logo="{logo}" '
@@ -104,8 +70,8 @@ def main():
             + name
         )
         lines.append(ext)
-        lines.append(stream)
-        print(f"[EKLENDI] {name}")
+        lines.append(f"{BASE}{vid}")
+        print(f"[EKLENDI] {name} {vid}")
     os.makedirs("dizi/I", exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
