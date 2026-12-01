@@ -5,7 +5,6 @@ import subprocess
 import sys
 
 YAML_DOSYA = "ytube.yml"
-KAYNAK_LISTE = "mirti68.m3u"
 TEST_DOSYA = "ytube_test.m3u"
 WORKER_BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
 
