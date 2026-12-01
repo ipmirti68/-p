@@ -1,14 +1,19 @@
 import json
 import os
 import re
-import sys
 import urllib.request
 import urllib.parse
 
+# ==================================================
+# AYARLAR
+# ==================================================
 YAML_DOSYA = "ytube.yml"
-HEDEF = "mirti68.m3u"
-WORKER_BASE = "https://muddy-breeze-3132.ipmirti68.workers.dev/?ID="
+M3U_FILE = "mirti68.m3u"
+WORKER_BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
 
+# ==================================================
+# YML OKU
+# ==================================================
 def yml_oku(dosya):
     kaynaklar = []
     cur = None
@@ -46,173 +51,175 @@ def temizle(v):
     return v.strip()
 
 def oembed_al(video_id):
-    # Sadece logo + video yasiyor mu diye bak, kanal ID bulmak icin kullanma
     try:
         url = "https://www.youtube.com/oembed?url=" + urllib.parse.quote(f"https://www.youtube.com/watch?v={video_id}") + "&format=json"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.loads(r.read().decode("utf-8"))
-    except Exception as e:
-        print(f"  oEmbed hata: {e}")
+    except Exception:
         return {}
 
-def guncel_id_bul(kaynak):
-    yedek_id = (kaynak.get("yedek_id") or "").strip()
-    ad = kaynak.get("ad", "")
-    # 7/24 icin RSS YOK, yedek ID korunur
-    # Sadece logo bos ise oEmbed'den kapak al
-    if not (kaynak.get("logo") or "").strip() and yedek_id:
-        oe = oembed_al(yedek_id)
-        if oe.get("thumbnail_url"):
-            kaynak["logo"] = oe["thumbnail_url"]
-            print(f"{ad} -> logo bulundu: {oe.get('author_name','')}")
-        else:
-            print(f"{ad} -> logo bulunamadi, yedek korunuyor")
-    print(f"{ad} -> yedek ID korunuyor: {yedek_id}")
-    return yedek_id
+# ==================================================
+# M3U AYIR - senin ULUSAL scriptindeki gibi
+# ==================================================
+def get_group(line):
+    m = re.search(r'group-title="([^"]*)"', line)
+    return m.group(1).strip() if m else ""
 
-def m3u_satiri(kaynak, video_id):
-    ad = kaynak.get("ad", "").strip()
-    grup = kaynak.get("grup", "").strip()
-    logo = (kaynak.get("logo") or "").strip()
-    url = f"{WORKER_BASE}{video_id}"
-    return (f'#EXTINF:-1 tvg-id="" tvg-logo="{logo}" group-title="{grup}",{ad}', url)
+def parse_m3u(lines):
+    header = []
+    entries = []
+    current = None
+    for line in lines:
+        if line.startswith("#EXTINF:"):
+            if current:
+                entries.append(current)
+            current = [line]
+        elif current is not None:
+            if line.strip():
+                current.append(line)
+        else:
+            header.append(line)
+    if current:
+        entries.append(current)
+    return header, entries
+
+# ==================================================
+# YTUBE YENI YAYINLARI HAZIRLA
+# ==================================================
+def yeni_yayinlari_hazirla(kaynaklar):
+    yeni = {}  # grup -> [entry]
+    for k in kaynaklar:
+        ad = k.get("ad", "").strip()
+        grup = k.get("grup", "").strip()
+        logo = (k.get("logo") or "").strip()
+        yedek = (k.get("yedek_id") or "").strip()
+        if not ad or not yedek:
+            continue
+        # logo bos ise oEmbed'den al, ID'ye dokunma - yedek korunuyor
+        if not logo:
+            oe = oembed_al(yedek)
+            if oe.get("thumbnail_url"):
+                logo = oe["thumbnail_url"]
+                k["logo"] = logo
+                print(f"{ad} -> logo bulundu")
+        extinf = f'#EXTINF:-1 tvg-id="" tvg-logo="{logo}" group-title="{grup}",{ad}'
+        url = f"{WORKER_BASE}{yedek}"
+        entry = [extinf, url]
+        yeni.setdefault(grup, []).append(entry)
+    return yeni
 
 def yml_yeniden_yaz(kaynaklar):
-    try:
-        with open(YAML_DOSYA, "w", encoding="utf-8") as f:
-            f.write("kaynaklar:\n")
-            for k in kaynaklar:
-                f.write(f'  - ad: "{k.get("ad","")}"\n')
-                f.write(f'    grup: "{k.get("grup","")}"\n')
-                f.write(f'    logo: "{k.get("logo","")}"\n')
-                f.write(f'    kanal_id: "{k.get("kanal_id","")}"\n')
-                f.write(f'    yedek_id: "{k.get("yedek_id","")}"\n')
-                f.write("\n")
-        print("ytube.yml guncellendi")
-    except Exception as e:
-        print(f"yml yazma hata: {e}")
+    with open(YAML_DOSYA, "w", encoding="utf-8") as f:
+        f.write("kaynaklar:\n")
+        for k in kaynaklar:
+            f.write(f'  - ad: "{k.get("ad","")}"\n')
+            f.write(f'    grup: "{k.get("grup","")}"\n')
+            f.write(f'    logo: "{k.get("logo","")}"\n')
+            f.write(f'    kanal_id: "{k.get("kanal_id","")}"\n')
+            f.write(f'    yedek_id: "{k.get("yedek_id","")}"\n')
+            f.write("\n")
 
-def mirtiye_gom(yeni_liste):
-    if not os.path.exists(HEDEF):
-        with open(HEDEF, "w", encoding="utf-8") as f:
-            f.write("#EXTM3U\n")
-            for ad, grup, extinf, url in yeni_liste:
-                f.write(extinf + "\n" + url + "\n")
+# ==================================================
+# ANA PROGRAM - sadece ytube gruplarini degistir
+# ==================================================
+def main():
+    print("=" * 55)
+    print("       MIRTI68 - YTUBE GUNCELLEME")
+    print("=" * 55)
+
+    if not os.path.exists(YAML_DOSYA):
+        print("[HATA] ytube.yml yok")
+        return
+    if not os.path.exists(M3U_FILE):
+        print("[HATA] mirti68.m3u yok")
         return
 
-    with open(HEDEF, "r", encoding="utf-8", errors="ignore") as f:
-        satirlar = f.read().splitlines()
-
-    baslik_idx = 0
-    for i, s in enumerate(satirlar):
-        if s.startswith("#EXTINF"):
-            baslik_idx = i
-            break
-    else:
-        baslik_idx = len(satirlar)
-    baslik = satirlar[:baslik_idx]
-    govde = satirlar[baslik_idx:]
-
-    # ADINDAN bul, grup bakma - eski grupta kalsa bile yeni gruba tasi
-    yeni_govde = []
-    i = 0
-    guncellenen = set()
-    while i < len(govde):
-        satir = govde[i]
-        if satir.startswith("#EXTINF"):
-            eslesen = None
-            for ad, grup, extinf, url in yeni_liste:
-                if satir.rstrip().endswith(f",{ad}"):
-                    eslesen = (ad, grup, extinf, url)
-                    break
-            if eslesen:
-                ad, grup, extinf, url = eslesen
-                yeni_govde.append(extinf)
-                if i + 1 < len(govde) and govde[i+1].strip().startswith("http"):
-                    i += 1
-                yeni_govde.append(url)
-                guncellenen.add(ad)
-                i += 1
-                continue
-            yeni_govde.append(satir)
-            if i + 1 < len(govde) and govde[i+1].strip().startswith("http"):
-                yeni_govde.append(govde[i+1])
-                i += 1
-            i += 1
-            continue
-        yeni_govde.append(satir)
-        i += 1
-
-    kalanlar = [(ad, grup, extinf, url) for ad, grup, extinf, url in yeni_liste if ad not in guncellenen]
-
-    for ad, grup, extinf, url in kalanlar:
-        grup_idx = -1
-        for idx, s in enumerate(yeni_govde):
-            if s.startswith("#EXTINF") and f'group-title="{grup}"' in s:
-                grup_idx = idx
-                break
-        if grup_idx != -1:
-            ekle_idx = grup_idx
-            j = grup_idx
-            while j < len(yeni_govde):
-                if yeni_govde[j].startswith("#EXTINF"):
-                    if f'group-title="{grup}"' in yeni_govde[j]:
-                        ekle_idx = j
-                        if j + 1 < len(yeni_govde) and yeni_govde[j+1].strip().startswith("http"):
-                            ekle_idx = j + 1
-                    else:
-                        break
-                j += 1
-            yeni_govde.insert(ekle_idx + 1, extinf)
-            yeni_govde.insert(ekle_idx + 2, url)
-            print(f"{ad} -> mevcut grup icine eklendi: {grup}")
-        else:
-            # grup yok, sari kutu sonrasina kur
-            sari_son = -1
-            for idx, s in enumerate(yeni_govde):
-                if s.startswith("#EXTINF") and "🟨◆" in s:
-                    sari_son = idx
-            if sari_son != -1:
-                ekle_idx = sari_son
-                j = sari_son
-                while j < len(yeni_govde):
-                    if yeni_govde[j].startswith("#EXTINF") and "🟨◆" in yeni_govde[j]:
-                        ekle_idx = j
-                        if j + 1 < len(yeni_govde) and yeni_govde[j+1].strip().startswith("http"):
-                            ekle_idx = j + 1
-                    elif yeni_govde[j].startswith("#EXTINF"):
-                        break
-                    j += 1
-                yeni_govde.insert(ekle_idx + 1, extinf)
-                yeni_govde.insert(ekle_idx + 2, url)
-                print(f"{ad} -> yeni grup sari kutu altina kuruldu: {grup}")
-            else:
-                yeni_govde.append(extinf)
-                yeni_govde.append(url)
-                print(f"{ad} -> grup yok, en alta kuruldu: {grup}")
-
-    with open(HEDEF, "w", encoding="utf-8") as f:
-        f.write("\n".join(baslik).strip() + "\n")
-        f.write("\n".join(yeni_govde).strip() + "\n")
-    print(f"{HEDEF} guncellendi, baslik/EPG korundu")
-
-def main():
-    if not os.path.exists(YAML_DOSYA):
-        print(f"{YAML_DOSYA} bulunamadi")
-        sys.exit(1)
     kaynaklar = yml_oku(YAML_DOSYA)
-    print(f"Okunan kaynak: {len(kaynaklar)}")
-    yeni_liste = []
-    for k in kaynaklar:
-        vid = guncel_id_bul(k)
-        if not vid:
+    print(f"[OK] Okunan kaynak: {len(kaynaklar)}")
+
+    yeni_gruplar = yeni_yayinlari_hazirla(kaynaklar)
+    print(f"[OK] YTUBE grup sayisi: {len(yeni_gruplar)}")
+
+    try:
+        with open(M3U_FILE, "r", encoding="utf-8-sig") as f:
+            old_lines = f.read().splitlines()
+    except Exception as e:
+        print("[HATA] Ana liste okunamadi:", e)
+        return
+
+    if not old_lines or not old_lines[0].startswith("#EXTM3U"):
+        print("[HATA] M3U basligi bulunamadi")
+        return
+
+    old_header, old_entries = parse_m3u(old_lines)
+    print(f"[OK] EPG baslik satiri: {len(old_header)}")
+
+    # SADECE YTUBE GRUPLARINI DEGISTIR
+    final_entries = []
+    eklendi_gruplar = set()
+    korunan = 0
+    silinen = 0
+
+    for entry in old_entries:
+        grup = get_group(entry[0])
+        if grup in yeni_gruplar:
+            # Bu grup ytube grubudur, ilk karsilasinca yenisini koy, eskisini sil
+            if grup not in eklendi_gruplar:
+                final_entries.extend(yeni_gruplar[grup])
+                eklendi_gruplar.add(grup)
+                print(f"[OK] Grup guncellendi: {grup} -> {len(yeni_gruplar[grup])} kanal")
+            silinen += 1
             continue
-        extinf, url = m3u_satiri(k, vid)
-        yeni_liste.append((k.get("ad","").strip(), k.get("grup","").strip(), extinf, url))
-    mirtiye_gom(yeni_liste)
+        # DIGER GRUPLARA DOKUNMA
+        final_entries.append(entry)
+        korunan += 1
+
+    # YTUBE GRUBU HIC YOKSA EN SONA EKLE
+    for grup, entries in yeni_gruplar.items():
+        if grup not in eklendi_gruplar:
+            print(f"[BILGI] Grup bulunamadi, sona ekleniyor: {grup}")
+            final_entries.extend(entries)
+            eklendi_gruplar.add(grup)
+
+    # GUVENLI YAZ - .tmp ile
+    temp_file = M3U_FILE + ".tmp"
+    try:
+        with open(temp_file, "w", encoding="utf-8", newline="\n") as f:
+            for line in old_header:
+                f.write(line + "\n")
+            for entry in final_entries:
+                for line in entry:
+                    f.write(line + "\n")
+        if os.path.getsize(temp_file) == 0:
+            print("[HATA] Gecici dosya bos")
+            os.remove(temp_file)
+            return
+        with open(temp_file, "r", encoding="utf-8") as check:
+            if not check.readline().strip().startswith("#EXTM3U"):
+                print("[HATA] Baslik kontrolu basarisiz")
+                os.remove(temp_file)
+                return
+        os.replace(temp_file, M3U_FILE)
+    except Exception as e:
+        print("[HATA] Dosya yazilamadi:", e)
+        if os.path.exists(temp_file):
+            os.remove(temp_file)
+        return
+
     yml_yeniden_yaz(kaynaklar)
-    print("TAMAM: mirti68.m3u icine gomuldu")
+
+    print()
+    print("=" * 55)
+    print("       YTUBE GUNCELLENDI")
+    print("=" * 55)
+    print(f"[OK] Eski ytube kaydi: {silinen}")
+    print(f"[OK] Korunan diger kayit: {korunan}")
+    print("[OK] EPG basliklari: KORUNDU")
+    print("[OK] Diger gruplar: KORUNDU")
+    print("[OK] Worker: alenkara")
+    print(f"[OK] Ana dosya: {M3U_FILE}")
+    print("=" * 55)
 
 if __name__ == "__main__":
     main()
