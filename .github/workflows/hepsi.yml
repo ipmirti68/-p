@@ -1,4 +1,3 @@
-
 name: MIRTI68 HEPSI BIR ARADA
 
 on:
@@ -96,6 +95,12 @@ jobs:
         timeout-minutes: 10
         run: python ard.py || echo "arda failed"
 
+      # 9 - YTUBE - BURAYA EKLENDI
+      - name: 9 - YTUBE ALENKARA
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python ytube.py || echo "ytube failed"
+
       # DOSYALARI KAYDET
       - name: Dosyaları kaydet
         if: always()
@@ -108,10 +113,11 @@ jobs:
           git rebase --abort || true
           git fetch origin main || true
 
-          ls -lh *.m3u *.json hatali_url_listesi.txt 2>/dev/null || true
+          ls -lh *.m3u *.json *.yml hatali_url_listesi.txt 2>/dev/null || true
 
           git add -f -- *.m3u || true
           git add -f -- *.json || true
+          git add -f -- ytube.yml || true
           git add -f -- mirti68.m3u hatali_url_listesi.txt || true
 
           git status --short
@@ -142,4 +148,3 @@ jobs:
             git push --force-with-lease origin HEAD:main && echo "Force push OK" && break
             sleep 3
           done
-          
