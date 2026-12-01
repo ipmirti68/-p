@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -55,12 +56,38 @@ def yt_dlp_id(url):
         print(f"yt-dlp hata {url}: {e}")
     return ""
 
+def videodan_kanal_id_bul(video_id):
+    """Yedek videodan gercek UC... kanal ID'sini bulur."""
+    try:
+        r = subprocess.run(
+            ["yt-dlp", "--skip-download", "--dump-json", f"https://www.youtube.com/watch?v={video_id}"],
+            capture_output=True, text=True, timeout=60
+        )
+        data = json.loads(r.stdout or "{}")
+        cid = data.get("channel_id") or data.get("uploader_id") or ""
+        if cid:
+            print(f"  kanal bulundu: {cid}")
+            return cid
+    except Exception as e:
+        print(f"  kanal bulunamadi: {e}")
+    return ""
+
 def guncel_id_bul(kaynak):
     kanal_id = (kaynak.get("kanal_id") or "").strip()
     yedek_id = (kaynak.get("yedek_id") or "").strip()
     ad = kaynak.get("ad", "")
 
+    # 1. YML'de gercek UC varsa onu kullan
     if kanal_id and kanal_id.startswith("UC") and "xxx" not in kanal_id.lower():
+        pass
+    # 2. Yoksa yedek videodan kanali bul
+    elif yedek_id:
+        print(f"{ad} -> yedek videodan kanal araniyor...")
+        kanal_id = videodan_kanal_id_bul(yedek_id)
+        if kanal_id:
+            print(f"{ad} -> kanal: {kanal_id}")
+
+    if kanal_id:
         vid = yt_dlp_id(f"https://www.youtube.com/channel/{kanal_id}/live")
         if vid:
             print(f"{ad} -> canli bulundu: {vid}")
@@ -88,7 +115,6 @@ def main():
     kaynaklar = yml_oku(YAML_DOSYA)
     print(f"Okunan kaynak: {len(kaynaklar)}")
 
-    # Artik mirti68.m3u kopyalanmiyor, sifirdan sadece ytube kanallari yaziliyor
     with open(TEST_DOSYA, "w", encoding="utf-8") as f:
         f.write("#EXTM3U\n")
         for k in kaynaklar:
