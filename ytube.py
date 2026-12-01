@@ -1,7 +1,10 @@
 import json
 import os
+import re
 import subprocess
 import sys
+import urllib.request
+import urllib.parse
 
 YAML_DOSYA = "ytube.yml"
 TEST_DOSYA = "ytube_test.m3u"
@@ -43,17 +46,37 @@ def temizle(v):
         v = v[1:-1]
     return v.strip()
 
-def yt_dlp_json(url):
+def oembed_al(video_id):
+    """YouTube oEmbed: engellenmeyen acik API, kanal + kapak verir."""
     try:
-        r = subprocess.run(
-            ["yt-dlp", "--skip-download", "--dump-json", "--no-playlist", url],
-            capture_output=True, text=True, timeout=60
-        )
-        if r.stdout.strip():
-            return json.loads(r.stdout.strip().splitlines()[0])
+        url = "https://www.youtube.com/oembed?url=" + urllib.parse.quote(f"https://www.youtube.com/watch?v={video_id}") + "&format=json"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read().decode("utf-8"))
+            # author_url: https://www.youtube.com/@KanalAdi
+            # thumbnail_url: video kapagi, logo bos ise bunu kullanacagiz
+            return data
     except Exception as e:
-        print(f"  json hata {url}: {e}")
-    return {}
+        print(f"  oEmbed hata: {e}")
+        return {}
+
+def handle_den_kanal_id_bul(author_url):
+    """@handle sayfasindan UC... kanal ID'sini cikarir."""
+    if not author_url:
+        return ""
+    try:
+        req = urllib.request.Request(author_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            html = r.read().decode("utf-8", errors="ignore")
+            m = re.search(r'"channelId":"(UC[\w-]{22})"', html)
+            if m:
+                return m.group(1)
+            m = re.search(r'/channel/(UC[\w-]{22})', html)
+            if m:
+                return m.group(1)
+    except Exception as e:
+        print(f"  kanal ID bulunamadi: {e}")
+    return ""
 
 def yt_dlp_id(url):
     try:
@@ -65,49 +88,30 @@ def yt_dlp_id(url):
         if vid and vid[0].strip():
             return vid[0].strip()
     except Exception as e:
-        print(f"  yt-dlp id hata {url}: {e}")
+        print(f"  yt-dlp hata: {e}")
     return ""
-
-def videodan_kanal_bul(video_id):
-    # 1. yontem: video json'undan kanal_id
-    data = yt_dlp_json(f"https://www.youtube.com/watch?v={video_id}")
-    cid = data.get("channel_id") or data.get("uploader_id") or ""
-    logo = ""
-    # video sahibinin avatarini da al
-    thumbs = data.get("thumbnails") or []
-    if thumbs:
-        logo = thumbs[-1].get("url", "")
-    # kanal avatarini dene
-    if cid:
-        cdata = yt_dlp_json(f"https://www.youtube.com/channel/{cid}")
-        # kanal sayfasinda avatar genelde channel_favicon / thumbnails'da olur
-        for k in ["channel_favicon", "thumbnail"]:
-            if cdata.get(k):
-                logo = cdata.get(k)
-                break
-        if not logo and cdata.get("thumbnails"):
-            logo = cdata["thumbnails"][-1].get("url", "")
-        print(f"  kanal bulundu: {cid} logo: {logo[:60]}")
-        return cid, logo
-    print(f"  kanal bulunamadi, video json bos geldi")
-    return "", logo
 
 def guncel_id_bul(kaynak):
     kanal_id = (kaynak.get("kanal_id") or "").strip()
     yedek_id = (kaynak.get("yedek_id") or "").strip()
     ad = kaynak.get("ad", "")
-    oto_logo = ""
 
-    # YML'de gercek UC varsa kullan
+    # 1. Logo bos ise oEmbed'den kapak al
+    if not (kaynak.get("logo") or "").strip() and yedek_id:
+        print(f"{ad} -> logo icin oEmbed bakiliyor...")
+        oe = oembed_al(yedek_id)
+        if oe.get("thumbnail_url"):
+            kaynak["oto_logo"] = oe["thumbnail_url"]
+            print(f"{ad} -> logo bulundu: {oe.get('author_name','')}")
+        # 2. Ayni anda kanal ID'sini de oEmbed author_url'den bul
+        if (not kanal_id or "xxx" in kanal_id.lower()) and oe.get("author_url"):
+            cid = handle_den_kanal_id_bul(oe["author_url"])
+            if cid:
+                kanal_id = cid
+                print(f"{ad} -> kanal bulundu: {cid}")
+
+    # 3. YML'de gercek UC varsa kullan
     if kanal_id and kanal_id.startswith("UC") and "xxx" not in kanal_id.lower():
-        pass
-    elif yedek_id:
-        print(f"{ad} -> yedek videodan kanal araniyor...")
-        kanal_id, oto_logo = videodan_kanal_bul(yedek_id)
-        if kanal_id:
-            kaynak["oto_logo"] = oto_logo
-
-    if kanal_id:
         vid = yt_dlp_id(f"https://www.youtube.com/channel/{kanal_id}/live")
         if vid:
             print(f"{ad} -> canli bulundu: {vid}")
@@ -116,11 +120,6 @@ def guncel_id_bul(kaynak):
         if vid:
             print(f"{ad} -> canli yok, son video: {vid}")
             return vid
-        # kanal bulundu ama video listesi alinamadiysa, kanal sayfasindan son videoyu dene
-        vid = yt_dlp_id(f"https://www.youtube.com/@{kanal_id}/videos")
-        if vid:
-            print(f"{ad} -> @ ile son video: {vid}")
-            return vid
 
     print(f"{ad} -> yeni ID bulunamadi, yedek kullaniliyor: {yedek_id}")
     return yedek_id
@@ -128,7 +127,6 @@ def guncel_id_bul(kaynak):
 def m3u_satiri(kaynak, video_id):
     ad = kaynak.get("ad", "").strip()
     grup = kaynak.get("grup", "").strip()
-    # logo onceligi: YML'de yazdiysan o, yoksa kanaldan gelen oto logo
     logo = (kaynak.get("logo") or "").strip()
     if not logo and kaynak.get("oto_logo"):
         logo = kaynak.get("oto_logo")
