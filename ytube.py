@@ -3,12 +3,50 @@ import re
 import shutil
 import subprocess
 import sys
-import yaml
 
 YAML_DOSYA = "ytube.yml"
 KAYNAK_LISTE = "mirti68.m3u"
-TEST_DOSYA = "ytube.m3u"
+TEST_DOSYA = "ytube_test.m3u"
 WORKER_BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
+
+# --- YAML okumadan, satir satir oku ---
+def yml_oku(dosya):
+    kaynaklar = []
+    cur = None
+    with open(dosya, "r", encoding="utf-8", errors="ignore") as f:
+        for ham in f:
+            satir = ham.strip()
+            if not satir or satir.startswith("#"):
+                continue
+            if satir.startswith("kaynaklar:"):
+                continue
+            # yeni kayit: - ad: "..."
+            if satir.startswith("- ad:"):
+                if cur:
+                    kaynaklar.append(cur)
+                cur = {"ad": "", "grup": "", "logo": "", "kanal_id": "", "yedek_id": ""}
+                cur["ad"] = temizle(satir[len("- ad:"):])
+                continue
+            if cur is None:
+                continue
+            if satir.startswith("grup:"):
+                cur["grup"] = temizle(satir[len("grup:"):])
+            elif satir.startswith("logo:"):
+                cur["logo"] = temizle(satir[len("logo:"):])
+            elif satir.startswith("kanal_id:"):
+                cur["kanal_id"] = temizle(satir[len("kanal_id:"):])
+            elif satir.startswith("yedek_id:"):
+                cur["yedek_id"] = temizle(satir[len("yedek_id:"):])
+    if cur:
+        kaynaklar.append(cur)
+    return kaynaklar
+
+def temizle(v):
+    v = v.strip()
+    # basindaki ve sonundaki tirnagi at
+    if len(v) >= 2 and ((v[0] == '"' and v[-1] == '"') or (v[0] == "'" and v[-1] == "'")):
+        v = v[1:-1]
+    return v.strip()
 
 def yt_dlp_id(url):
     try:
@@ -28,7 +66,8 @@ def guncel_id_bul(kaynak):
     yedek_id = (kaynak.get("yedek_id") or "").strip()
     ad = kaynak.get("ad", "")
 
-    if kanal_id:
+    # UC... sahte ise deneme, direk yedege dus
+    if kanal_id and kanal_id.startswith("UC") and "xxx" not in kanal_id.lower():
         vid = yt_dlp_id(f"https://www.youtube.com/channel/{kanal_id}/live")
         if vid:
             print(f"{ad} -> canli bulundu: {vid}")
@@ -49,7 +88,6 @@ def m3u_satiri(kaynak, video_id):
     return f'#EXTINF:-1 tvg-id="" tvg-logo="{logo}" group-title="{grup}",{ad}\n{url}'
 
 def test_dosyasini_hazirla():
-    # Her testte sifirdan, ana listeden kopyala
     if os.path.exists(KAYNAK_LISTE):
         shutil.copyfile(KAYNAK_LISTE, TEST_DOSYA)
         print(f"{KAYNAK_LISTE} -> {TEST_DOSYA} kopyalandi")
@@ -103,12 +141,11 @@ def main():
         sys.exit(1)
 
     test_dosyasini_hazirla()
-
-    with open(YAML_DOSYA, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
+    kaynaklar = yml_oku(YAML_DOSYA)
+    print(f"Okunan kaynak: {len(kaynaklar)}")
 
     yeni_satirlar = []
-    for k in data.get("kaynaklar", []):
+    for k in kaynaklar:
         vid = guncel_id_bul(k)
         if not vid:
             print(f"Atlandi: {k.get('ad')}")
