@@ -9,7 +9,8 @@ series:
     group: "🟪◆ DİZİ - BİZİMKİLER ⭕"
     logo: ""
     url: "https://raw.githubusercontent.com/k33n26/iptv/refs/heads/master/Bizimkiler.m3u"
-    aranacak: "BİZİMKİLER"
+    aranacak: ""
+    temizle: "Sezon"
 
     - name: "HIRSIZ POLİS"
     group: "🟪◆ DİZİ - HIRSIZ POLİS ⭕"
