@@ -1,21 +1,19 @@
-name: YTube Guncelle
+name: YTube TEST
 on:
-  schedule:
-        - cron: "0 */3 * * *"
   workflow_dispatch:
 jobs:
-  guncelle:
+  test:
     runs-on: ubuntu-latest
     steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-            - run: pip install pyyaml yt-dlp
-            - run: python ytube.py
-            - run: |
+      - run: pip install pyyaml yt-dlp
+      - run: python ytube.py
+      - run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "mirti68@users.noreply.github.com"
-          git add mirti68.m3u mirti.m3u
-          git commit -m "ytube ID guncelle" || exit 0
+          git add ytube.m3u
+          git commit -m "ytube " || exit 0
           git push
