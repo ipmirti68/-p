@@ -43,6 +43,18 @@ def temizle(v):
         v = v[1:-1]
     return v.strip()
 
+def yt_dlp_json(url):
+    try:
+        r = subprocess.run(
+            ["yt-dlp", "--skip-download", "--dump-json", "--no-playlist", url],
+            capture_output=True, text=True, timeout=60
+        )
+        if r.stdout.strip():
+            return json.loads(r.stdout.strip().splitlines()[0])
+    except Exception as e:
+        print(f"  json hata {url}: {e}")
+    return {}
+
 def yt_dlp_id(url):
     try:
         r = subprocess.run(
@@ -53,39 +65,47 @@ def yt_dlp_id(url):
         if vid and vid[0].strip():
             return vid[0].strip()
     except Exception as e:
-        print(f"yt-dlp hata {url}: {e}")
+        print(f"  yt-dlp id hata {url}: {e}")
     return ""
 
-def videodan_kanal_id_bul(video_id):
-    """Yedek videodan gercek UC... kanal ID'sini bulur."""
-    try:
-        r = subprocess.run(
-            ["yt-dlp", "--skip-download", "--dump-json", f"https://www.youtube.com/watch?v={video_id}"],
-            capture_output=True, text=True, timeout=60
-        )
-        data = json.loads(r.stdout or "{}")
-        cid = data.get("channel_id") or data.get("uploader_id") or ""
-        if cid:
-            print(f"  kanal bulundu: {cid}")
-            return cid
-    except Exception as e:
-        print(f"  kanal bulunamadi: {e}")
-    return ""
+def videodan_kanal_bul(video_id):
+    # 1. yontem: video json'undan kanal_id
+    data = yt_dlp_json(f"https://www.youtube.com/watch?v={video_id}")
+    cid = data.get("channel_id") or data.get("uploader_id") or ""
+    logo = ""
+    # video sahibinin avatarini da al
+    thumbs = data.get("thumbnails") or []
+    if thumbs:
+        logo = thumbs[-1].get("url", "")
+    # kanal avatarini dene
+    if cid:
+        cdata = yt_dlp_json(f"https://www.youtube.com/channel/{cid}")
+        # kanal sayfasinda avatar genelde channel_favicon / thumbnails'da olur
+        for k in ["channel_favicon", "thumbnail"]:
+            if cdata.get(k):
+                logo = cdata.get(k)
+                break
+        if not logo and cdata.get("thumbnails"):
+            logo = cdata["thumbnails"][-1].get("url", "")
+        print(f"  kanal bulundu: {cid} logo: {logo[:60]}")
+        return cid, logo
+    print(f"  kanal bulunamadi, video json bos geldi")
+    return "", logo
 
 def guncel_id_bul(kaynak):
     kanal_id = (kaynak.get("kanal_id") or "").strip()
     yedek_id = (kaynak.get("yedek_id") or "").strip()
     ad = kaynak.get("ad", "")
+    oto_logo = ""
 
-    # 1. YML'de gercek UC varsa onu kullan
+    # YML'de gercek UC varsa kullan
     if kanal_id and kanal_id.startswith("UC") and "xxx" not in kanal_id.lower():
         pass
-    # 2. Yoksa yedek videodan kanali bul
     elif yedek_id:
         print(f"{ad} -> yedek videodan kanal araniyor...")
-        kanal_id = videodan_kanal_id_bul(yedek_id)
+        kanal_id, oto_logo = videodan_kanal_bul(yedek_id)
         if kanal_id:
-            print(f"{ad} -> kanal: {kanal_id}")
+            kaynak["oto_logo"] = oto_logo
 
     if kanal_id:
         vid = yt_dlp_id(f"https://www.youtube.com/channel/{kanal_id}/live")
@@ -96,6 +116,11 @@ def guncel_id_bul(kaynak):
         if vid:
             print(f"{ad} -> canli yok, son video: {vid}")
             return vid
+        # kanal bulundu ama video listesi alinamadiysa, kanal sayfasindan son videoyu dene
+        vid = yt_dlp_id(f"https://www.youtube.com/@{kanal_id}/videos")
+        if vid:
+            print(f"{ad} -> @ ile son video: {vid}")
+            return vid
 
     print(f"{ad} -> yeni ID bulunamadi, yedek kullaniliyor: {yedek_id}")
     return yedek_id
@@ -103,7 +128,10 @@ def guncel_id_bul(kaynak):
 def m3u_satiri(kaynak, video_id):
     ad = kaynak.get("ad", "").strip()
     grup = kaynak.get("grup", "").strip()
+    # logo onceligi: YML'de yazdiysan o, yoksa kanaldan gelen oto logo
     logo = (kaynak.get("logo") or "").strip()
+    if not logo and kaynak.get("oto_logo"):
+        logo = kaynak.get("oto_logo")
     url = f"{WORKER_BASE}{video_id}"
     return f'#EXTINF:-1 tvg-id="" tvg-logo="{logo}" group-title="{grup}",{ad}\n{url}'
 
