@@ -66,11 +66,9 @@ def get_source_logo(line):
     return ""
 
 def norm_tr(text):
-    # Türkçe karakter + sembol farkını yok et: BİZİMKİLER = bizimkiler
     t = (text or "").upper()
-    t = t.replace("İ", "I").replace("I", "I")
-    t = t.replace("Ş", "S").replace("Ğ", "G").replace("Ü", "U")
-    t = t.replace("Ö", "O").replace("Ç", "C")
+    t = t.replace("İ", "I").replace("Ş", "S").replace("Ğ", "G")
+    t = t.replace("Ü", "U").replace("Ö", "O").replace("Ç", "C")
     t = re.sub(r'[^A-Z0-9]+', ' ', t)
     return re.sub(r'\s+', ' ', t).strip()
 
@@ -93,11 +91,9 @@ def load_yaml_manual():
                 if cur.get("url"):
                     series.append(cur)
                 cur = {}
-                v = line.split(":", 1)[1].strip().strip('"').strip("'")
-                cur["name"] = v
+                cur["name"] = line.split(":", 1)[1].strip().strip('"').strip("'")
             elif line.startswith("group:"):
-                v = line.split(":", 1)[1].strip().strip('"').strip("'")
-                cur["group"] = v
+                cur["group"] = line.split(":", 1)[1].strip().strip('"').strip("'")
             elif line.startswith("logo:"):
                 v = line.split(":", 1)[1].strip()
                 v = v.replace('logo:', '').strip().strip('"').strip("'")
@@ -105,11 +101,11 @@ def load_yaml_manual():
                     v = v[v.rfind("http"):]
                 cur["logo"] = v
             elif line.startswith("url:"):
-                v = line.split(":", 1)[1].strip().strip('"').strip("'")
-                cur["url"] = v
+                cur["url"] = line.split(":", 1)[1].strip().strip('"').strip("'")
             elif line.startswith("aranacak:"):
-                v = line.split(":", 1)[1].strip().strip('"').strip("'")
-                cur["aranacak"] = v
+                cur["aranacak"] = line.split(":", 1)[1].strip().strip('"').strip("'")
+            elif line.startswith("temizle:"):
+                cur["temizle"] = line.split(":", 1)[1].strip().strip('"').strip("'")
     if cur.get("url"):
         series.append(cur)
     return series
@@ -132,33 +128,58 @@ def fetch_m3u(url):
     return normalize_m3u_lines(r.text.splitlines())
 
 def clean_old_groups(lines, series_list):
-    # Sadece hedef grup + o dizinin aranacak ismini sil
-    # Başka diziye dokunmaz
+    # YENİ: temizle + Sezon deseni de silinir
+    # Örn: BİZİMKİLER için temizle: "Sezon" -> 2.Sezon(1989-1990) grupları gider
     lines = normalize_m3u_lines(lines)
     out = []
     skip = False
     target_groups = set(str(s.get("group", "")).strip() for s in series_list)
-    # aranacak listesi: her dizi için ayrı
-    filters = []
+
+    # Her dizi için temizlenecek desenler
+    temizle_list = []
     for s in series_list:
-        a = str(s.get("aranacak", "") or s.get("name", "")).strip()
-        filters.append((str(s.get("group", "")).strip(), norm_tr(a)))
+        t = str(s.get("temizle", "") or "").strip()
+        if t:
+            for parca in t.split(","):
+                if parca.strip():
+                    temizle_list.append(norm_tr(parca.strip()))
+
+    # BİZİMKİLER'in eski sezon grupları için genel desen:
+    # 2.Sezon, 3.Sezon(1990-1991) gibi gruplar
+    sezon_deseni = re.compile(r'^\d+\s*\.?\s*SEZON', re.IGNORECASE)
+
     for line in lines:
         if line.startswith("#EXTINF"):
             g = get_group(line)
             ch = get_channel_name(line)
             n_ch = norm_tr(ch)
+            n_g = norm_tr(g)
+
             should_skip = g in target_groups
+
+            # 1. temizle: deseni grupta veya isimde geçiyorsa sil
             if not should_skip:
-                for grp, a_norm in filters:
-                    # Eski kayıtta grup farklı ama isim bu diziyse sil
-                    # Örn: eski BİZİMKİLER 1.Sezon grubu
-                    if a_norm and a_norm in n_ch:
-                        # Ama başka hedef grubun içindeyse silme
-                        # Çünkü o başka dizinin grubudur
+                for t in temizle_list:
+                    if t and (t in n_g or t in n_ch):
+                        # Ama bu, başka hedef grubun içindeki kayıt olmasın
                         if g not in target_groups:
                             should_skip = True
                             break
+
+            # 2. Sezon grubuysa ve hedef grup değilse sil
+            # Bu, fotoğraftaki 2 / 3 / 9 / 12.Sezon kalıntılarını siler
+            if not should_skip and sezon_deseni.match(g.strip()):
+                if g not in target_groups:
+                    should_skip = True
+
+            # 3. Eski isim bazlı temizlik
+            if not should_skip:
+                for s in series_list:
+                    a = norm_tr(str(s.get("aranacak", "") or ""))
+                    if a and a in n_ch and g not in target_groups:
+                        should_skip = True
+                        break
+
             skip = should_skip
             if not skip:
                 out.append(line)
@@ -169,7 +190,6 @@ def clean_old_groups(lines, series_list):
     return out
 
 def insert_into_group(lines, group, records):
-    # Grubun sonuna ekle, grup yoksa en sona ekle
     last_inf_idx = -1
     last_url_idx = -1
     for idx, line in enumerate(lines):
@@ -178,7 +198,6 @@ def insert_into_group(lines, group, records):
     if last_inf_idx == -1:
         lines.extend(records)
         return lines
-    # O grubun son EXTINF'inin URL'sini bul
     j = last_inf_idx + 1
     while j < len(lines):
         nxt = lines[j].strip()
@@ -198,9 +217,13 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
     if "logo:" in yaml_logo and "http" in yaml_logo:
         yaml_logo = yaml_logo[yaml_logo.rfind("http"):].strip()
 
-    aranacak_norm = norm_tr(aranacak or name)
-    # aranacak virgülle birden fazla olabilir: "HIRSIZ POLIS, HIRSIZ"
-    aranacak_list = [norm_tr(x) for x in str(aranacak or name).split(",") if x.strip()]
+    # YENİ: aranacak boşsa filtre yok, hepsini al
+    # BİZİMKİLER tek dizi dosyası olduğu için bu gerekli
+    aranacak = (aranacak or "").strip()
+    if aranacak:
+        aranacak_list = [norm_tr(x) for x in aranacak.split(",") if x.strip()]
+    else:
+        aranacak_list = []
 
     records = []
     count = 0
@@ -213,8 +236,7 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
             continue
         raw_name = get_channel_name(line)
 
-        # === ARANACAK FİLTRESİ ===
-        # Kaynak arşivse, sadece bu diziyi al
+        # Aranacak varsa filtrele, yoksa hepsini al
         if aranacak_list:
             n_raw = norm_tr(raw_name)
             n_group_src = norm_tr(get_group(line))
@@ -224,7 +246,6 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
                     hit = True
                     break
             if not hit:
-                # Bu satır + URL'sini atla
                 j = i + 1
                 while j < len(src_lines) and not src_lines[j].strip().startswith("#EXTINF"):
                     j += 1
@@ -239,6 +260,8 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
             if not raw_name:
                 i += 1
                 continue
+            # Kaynakta isim Bizimkiler.21.Bolum gibi ise
+            # grup adını tekrar etme, sadece bölüm kısmını al
             new_name = f"{name} - {raw_name}"
 
         final_logo = yaml_logo if yaml_logo else get_source_logo(line)
@@ -272,7 +295,7 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
 
 def main():
     print("=======================================================")
-    print("MIRTI68 - DIZILER YAML + ARANACAK + GRUP ICINE EKLEME")
+    print("MIRTI68 - DIZILER + SEZON TEMIZLIGI")
     print("=======================================================")
     if not os.path.exists(YAML_FILE):
         print(f"[HATA] {YAML_FILE} bulunamadi!")
@@ -309,10 +332,10 @@ def main():
         group = str(s["group"]).strip()
         url = str(s["url"]).strip()
         logo = str(s.get("logo", "") or "").strip()
-        aranacak = str(s.get("aranacak", "") or name).strip()
+        aranacak = str(s.get("aranacak", "") or "").strip()
         if "logo:" in logo and "http" in logo:
             logo = logo[logo.rfind("http"):]
-        print(f"\n[{sira}/{len(series_list)}] -> {name} | aranacak: {aranacak}")
+        print(f"\n[{sira}/{len(series_list)}] -> {name} | aranacak: [{aranacak}]")
         try:
             src_lines = fetch_m3u(url)
         except Exception as e:
@@ -336,7 +359,7 @@ def main():
         lines = insert_into_group(lines, group, records)
         toplam += count
         basarili += 1
-        print(f"  [OK] {count} bolum eklendi, {skipped} farkli dizi atlandi -> grubun icine yazildi.")
+        print(f"  [OK] {count} bolum eklendi, {skipped} atlandi -> grubun icine yazildi.")
     with open(M3U_FILE, "w", encoding="utf-8", newline="") as f:
         f.write("\n".join(lines) + "\n")
     print("\n=======================================================")
