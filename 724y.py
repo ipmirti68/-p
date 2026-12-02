@@ -85,7 +85,7 @@ KANAL_AYAR = {
     "Niloya": ("NILOYA", "🟥◆ ÇOCUK 🧒"),
     "Booba": ("BOOBA", "🟥◆ ÇOCUK 🧒"),
     "Furkistv": ("FURKIS TV", "🟥◆ ÇOCUK 🧒"),
-    "Rafadan-tayfa": ("RAFADAN TAYFA", "🟥◆ ÇOCUK 🧒"),
+    "Rafadan-tayfa": ("RAFADAN TAYFA", "🟥◆ ÇOCUK 🧒")
 }
 
 
