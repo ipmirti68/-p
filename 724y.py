@@ -88,7 +88,7 @@ KANAL_AYAR = {
     "Rafadan-tayfa": ("RAFADAN TAYFA", "🟥◆ ÇOCUK 🧒")
 }
 
- def tr_buyuk(text):
+def tr_buyuk(text):
     m = {"i": "İ", "ı": "I", "ç": "Ç", "ğ": "Ğ", "ü": "Ü", "ş": "Ş", "ö": "Ö"}
     out = ""
     for c in text:
