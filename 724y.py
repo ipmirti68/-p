@@ -57,7 +57,7 @@ KANAL_AYAR = {
     "Cnn": ("CNN TURK▶️", "🟦◆ HABER 📰"),
     "tv100": ("TV 100▶️", "🟦◆ HABER 📰"),
     "Ekoturk": ("EKOTURK▶️", "🟦◆ HABER 📰"),
-    "Krt": ("KRT▶️", "🟦◆ HABER 📰),
+    "Krt": ("KRT▶️", "🟦◆ HABER 📰"),
     "ahaber": ("A HABER▶️", "🟦◆ HABER 📰v"),
     "Ulustv": ("ULUSAL▶️", "🟦◆ HABER 📰"),
     "Hglobal": ("HABER GLOBAL▶️", "🟦◆ HABER 📰"),
