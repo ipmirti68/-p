@@ -1,5 +1,7 @@
 # yt1_to_m3u.py
-# http://45.88.139.156/yt1/ klasorunu okur, orada olan .m3u8'lerden yt1.m3u uretir
+# http://45.88.139.156/yt1/ klasorunu okur, orada olan .m3u8'lerden mirti68.m3u'yu GUNCELLER
+# ASLA silmez: mevcut liste korunur, EPG / logo / sira bozulmaz
+# Ayni kanal varsa ustune yazar, yoksa kendi grubunun icine ekler
 # Calistir: python yt1_to_m3u.py
 import re
 import urllib.request
@@ -7,7 +9,6 @@ import urllib.request
 BASE = "http://45.88.139.156/yt1/"
 OUT = "mirti68.m3u"
 
-# dosya -> (isim, grup, youtube_id)
 KANALLAR = {
 "szctv.m3u8": ("SOZCU ▶️", "🟦◆ HABER 📰", "ztmY_cCtUl0"),
 "cnn.m3u8": ("CNN TURK▶️", "🟦◆ HABER 📰", "6N8_r2uwLEc"),
@@ -115,31 +116,96 @@ KANALLAR = {
 "wctv.m3u8": ("WC TV▶️", "🟦◆ HABER 📰", ""),
 "yalandunya.m3u8": ("YALAN DUNYA", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
 "yugioh.m3u8": ("YU-GI-OH▶️", "🟥◆ ÇOCUK 🧒", ""),
-
 }
 
 def klasordekiler():
     req = urllib.request.Request(BASE, headers={"User-Agent": "Mozilla/5.0"})
     html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
-    # Index of /yt1 sayfasindaki href="xxx.m3u8" leri al
     return set(re.findall(r'href="([^"]+\.m3u8)"', html))
 
 def main():
+    import os
     mevcut = klasordekiler()
     print(f"Klasorde {len(mevcut)} adet .m3u8 gorundu")
-    satirlar = ["#EXTM3U"]
-    eklenen = 0
+
+    # 1 - Mevcut listeyi aynen oku, silme
+    if os.path.exists(OUT):
+        with open(OUT, encoding="utf-8", errors="ignore") as f:
+            lines = f.read().splitlines()
+    else:
+        lines = ["#EXTM3U"]
+    if not lines or not lines[0].startswith("#EXTM3U"):
+        lines.insert(0, "#EXTM3U")
+
+    # Mevcut URL -> EXTINF satir indexi
+    url_index = {}
+    for i, l in enumerate(lines):
+        if l.strip().startswith("http") and "/yt1/" in l:
+            url_index[l.strip()] = i
+
+    guncellendi = 0
+    eklendi = 0
     eksik = []
+
     for dosya, (isim, grup, yt_id) in KANALLAR.items():
         if dosya not in mevcut:
             eksik.append(f"{isim} -> {dosya} klasorde yok")
             continue
-        logo = f"https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg"
-        satirlar.append(f'#EXTINF:-1 tvg-name="{isim}" tvg-logo="{logo}" group-title="{grup}",{isim}')
-        satirlar.append(BASE + dosya)
-        eklenen += 1
-    open(OUT, "w", encoding="utf-8").write("\n".join(satirlar) + "\n")
-    print(f"OK: {eklenen} kanal -> {OUT}")
+        url = BASE + dosya
+        # Yeni EXTINF - EPG'ye dokunmuyoruz, sadece isim/grup/logo
+        # yt_id bossa logo ekleme, mevcut logo kalsin diye o kismi bos birakma mantigi altta
+        if yt_id:
+            yeni_inf = f'#EXTINF:-1 tvg-name="{isim}" tvg-logo="https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg" group-title="{grup}",{isim}'
+        else:
+            yeni_inf = f'#EXTINF:-1 group-title="{grup}",{isim}'
+
+        if url in url_index:
+            # AYNI KANALIN USTUNE YAZ - yerinde guncelle
+            inf_idx = url_index[url] - 1
+            # Bir ust satir #EXTINF degilse (baska format) dokunma, sadece URL ayni kalir
+            if inf_idx >= 0 and lines[inf_idx].startswith("#EXTINF"):
+                # EPG varsa koru: mevcut satirda tvg-id / catchup / vb varsa onlari aynen birak
+                eski = lines[inf_idx]
+                # tvg-id varsa koru
+                m = re.search(r'tvg-id="[^"]*"', eski)
+                tvg_id_part = f' {m.group(0)}' if m else ''
+                # Eger eski satirda tvg-id vardi ve yeni satirda yoksa ekle, yoksa yeni satiri oldugu gibi yaz
+                if tvg_id_part and 'tvg-id=' not in yeni_inf:
+                    yeni_inf = yeni_inf.replace('#EXTINF:-1', f'#EXTINF:-1{tvg_id_part}', 1)
+                # Isim/grup degismemisse hic dokunma
+                if eski != yeni_inf:
+                    lines[inf_idx] = yeni_inf
+                    guncellendi += 1
+            else:
+                print(f"ATLANDI (format farkli, dokunulmadi): {isim}")
+        else:
+            # YOKSA GRUBUN ICINE EKLE - en alta degil
+            eklenecek = [yeni_inf, url]
+            pos = None
+            for i in range(len(lines) - 1, -1, -1):
+                if f'group-title="{grup}"' in lines[i]:
+                    # Bu grubun URL satiri = EXTINF + 1, oraya kadar git
+                    # Bir sonraki EXTINF'e kadar ilerle, grubun sonuna ekle
+                    j = i + 1
+                    # URL satirini atla
+                    if j < len(lines) and not lines[j].startswith("#"):
+                        j += 1
+                    pos = j
+                    break
+            if pos is None:
+                lines.extend(eklenecek)
+            else:
+                lines[pos:pos] = eklenecek
+            # indexleri tazele
+            url_index = {}
+            for i, l in enumerate(lines):
+                if l.strip().startswith("http") and "/yt1/" in l:
+                    url_index[l.strip()] = i
+            eklendi += 1
+
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"OK: {guncellendi} yerinde guncellendi, {eklendi} grubun icine eklendi -> {OUT}")
     for e in eksik:
         print("EKSIK:", e)
 
