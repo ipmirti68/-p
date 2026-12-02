@@ -11,3 +11,6 @@ https://kanaldvod.duhnet.tv/hls/m/Pd/haysiyet_11_bolum/haysiyet_11_bolum.smil/pl
 #EXTINF:-1 tvg-name="TR: Güller ve Günahlar - 43. Bölüm" tvg-logo="https://image.kanald.com.tr/i/kanald/100/1200x630/68cab7ffeb665959b9b4a895.jpg" group-title="🟪◆  DİZİ - KANAL D  📺⭕",TR: Güller ve Günahlar - 43. Bölüm
 #EXTVLCOPT:http-referrer=https://www.kanald.com.tr/
 https://kanaldvod.duhnet.tv/hls/g/kb/gvg_43blmm/gvg_43blmm.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="TR: Susuz Yaz - 1. Bölüm" tvg-logo="https://image.kanald.com.tr/i/kanald/100/1200x630/6afc2c468e6adc761812e17c.jpg" group-title="🟪◆  DİZİ - KANAL D  📺⭕",TR: Susuz Yaz - 1. Bölüm
+#EXTVLCOPT:http-referrer=https://www.kanald.com.tr/
+https://kanaldvod.duhnet.tv/hls/k/83/susuzyaz_1_bolum/susuzyaz_1_bolum.smil/playlist.m3u8
