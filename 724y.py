@@ -58,13 +58,13 @@ KANAL_AYAR = {
     "tv100": ("TV 100▶️", "🟦◆ HABER 📰"),
     "Ekoturk": ("EKOTURK▶️", "🟦◆ HABER 📰"),
     "Krt": ("KRT▶️", "🟦◆ HABER 📰"),
-    "ahaber": ("A HABER▶️", "🟦◆ HABER 📰v"),
+    "ahaber": ("A HABER▶️", "🟦◆ HABER 📰"),
     "Ulustv": ("ULUSAL▶️", "🟦◆ HABER 📰"),
     "Hglobal": ("HABER GLOBAL▶️", "🟦◆ HABER 📰"),
 
     # --- DINI ---
-    "Vavtv": ("VAV TV▶️", "⬜◆ DİNİ 🤲""),
-    "hzyusuf": ("HZ. YUSUF▶️", "⬜◆ DİNİ 🤲""),
+    "Vavtv": ("VAV TV▶️", "⬜◆ DİNİ 🤲"),
+    "hzyusuf": ("HZ. YUSUF▶️", "⬜◆ DİNİ 🤲"),
 
     # --- FILM ---
     "Kemal-sunal-1": ("KEMAL SUNAL 1", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
