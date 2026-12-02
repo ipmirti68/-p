@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python ytube.py
+      - run: python yt1.py
       - run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "mirti68@users.noreply.github.com"
