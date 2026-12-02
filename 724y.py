@@ -68,10 +68,10 @@ KANAL_AYAR = {
     "hzyusuf": ("HZ. YUSUF▶️", "⬜◆ DİNİ 🤲"),
 
     # --- FILM ---
-    "Kemal-sunal-1": ("KEMAL SUNAL 1", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
-    "Kemal-sunal-2": ("KEMAL SUNAL 2", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
-    "Trfilmler": ("TR FILMLER", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
-    "Gulsah-film": ("GULSAH FILM", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
+    "Kemal-sunal-1": ("KEMAL SUNAL 1", "⬛◆  SİNEMA  🎬"),
+    "Kemal-sunal-2": ("KEMAL SUNAL 2", "⬛◆  SİNEMA  🎬"),
+    "Trfilmler": ("TR FILMLER", "⬛◆  SİNEMA  🎬"),
+    "Gulsah-film": ("GULSAH FILM", "⬛◆  SİNEMA  🎬"),
 
     # --- COCUK ---
     "Cartoon": ("CARTOON", "🟥◆ ÇOCUK 🧒"),
