@@ -11,7 +11,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 # ==================================================
-# MIRTI68 - KANAL D SON BÖLÜM OTOMATİK GÜNCELLEYİCİ
+# MIRTI68 - 【entity-KANAL D¦canonical_name=Kanal D】 SON BÖLÜM OTOMATİK GÜNCELLEYİCİ
 # TAMAMEN BAĞIMSIZ M3U DOSYASI
 # ==================================================
 
@@ -49,14 +49,12 @@ HEADERS = {
 session = requests.Session()
 session.headers.update(HEADERS)
 
-
 # ==================================================
 # METİN YARDIMCILARI
 # ==================================================
 
 def temizle(value):
     return html.unescape(str(value or "")).strip()
-
 
 def guvenli(value):
     return (
@@ -66,13 +64,11 @@ def guvenli(value):
         .replace("\n", " ")
     )
 
-
 def normalize(value):
     value = temizle(value).casefold()
     value = unicodedata.normalize("NFKD", value)
     value = "".join(c for c in value if not unicodedata.combining(c))
     return re.sub(r"\s+", " ", value).strip()
-
 
 # ==================================================
 # SAYFA OKU
@@ -90,24 +86,32 @@ def get_page(url):
             time.sleep(2)
     return None
 
-
 # ==================================================
 # BÖLÜM NUMARASI
 # ==================================================
 
 def get_number(text):
     text = temizle(text)
+    low = normalize(text)
+
+    # 【entity-Kanal D¦canonical_name=Kanal D】 yeni dizilerde "ilk-bolum" kullanıyor, rakam yok
+    # Örn: /susuz-yaz/bolumler/susuz-yaz-ilk-bolum
+    # Başlık: "Susuz Yaz İlk Bölüm"
+    if "ilk" in low and "bolum" in low:
+        return 1
+
     patterns = [
         r'(\d+)\s*\.?\s*bölüm',
+        r'(\d+)\s*\.?\s*bolum',
         r'(\d+)\s*[-_]\s*bolum',
         r'bolum[-_ ](\d+)',
+        r'bölüm[-_ ](\d+)',
     ]
     for pattern in patterns:
         match = re.search(pattern, text, re.I)
         if match:
             return int(match.group(1))
     return None
-
 
 # ==================================================
 # POSTER BUL
@@ -135,7 +139,6 @@ def get_poster(slug, series_url):
                 return poster
     print("  POSTER BULUNAMADI")
     return ""
-
 
 # ==================================================
 # GERÇEK BÖLÜM LİNKLERİ
@@ -174,13 +177,14 @@ def get_bolum_links(slug):
             number = get_number(full)
         if number is None:
             continue
-        episodes[number] = full
+        # Aynı bölümden birden fazla link varsa ilkini koru
+        if number not in episodes:
+            episodes[number] = full
     result = sorted(episodes.items(), key=lambda x: x[0], reverse=True)[:LIMIT]
     print(f"  {len(result)} BÖLÜM BULUNDU")
     for number, link in result:
         print(f"  {number}. Bölüm -> {link}")
     return result
-
 
 # ==================================================
 # M3U8 BUL
@@ -198,7 +202,6 @@ def find_m3u8(text):
             return url
     return None
 
-
 # ==================================================
 # EMBED ADRESİ BUL
 # ==================================================
@@ -215,7 +218,6 @@ def get_embed(source):
         if "dailymotion.com" in src.lower():
             return urljoin(BASE, src)
     return None
-
 
 # ==================================================
 # VİDEO ADRESİ
@@ -263,7 +265,6 @@ def get_m3u8(bolum_url):
         print("  M3U8 HATA:", e)
     return None
 
-
 # ==================================================
 # M3U KAYDI OLUŞTUR
 # ==================================================
@@ -278,7 +279,6 @@ def make_entry(name, number, stream, poster):
         stream,
     ]
 
-
 # ==================================================
 # M3U GRUP VE KAYIT YARDIMCILARI
 # ==================================================
@@ -290,13 +290,11 @@ def grup_bul(record_lines):
             return match.group(1) if match else ""
     return ""
 
-
 def kanal_adi(record_lines):
     for line in record_lines:
         if line.startswith("#EXTINF:"):
             return line.split(",", 1)[-1].strip()
     return ""
-
 
 def kayitlari_ayir(lines):
     records = []
@@ -310,7 +308,6 @@ def kayitlari_ayir(lines):
         records.append(current)
     return records
 
-
 # ==================================================
 # ESKİ KAYIT HANGİ DİZİYE AİT?
 # ==================================================
@@ -323,7 +320,6 @@ def dizi_eslesiyor(record, isim):
     if hedef in ad:
         return True
     return False
-
 
 # ==================================================
 # M3U DOSYASINI OKU
@@ -346,7 +342,6 @@ def m3u_oku():
     govde = satirlar[ilk_extinf:]
     records = kayitlari_ayir(govde)
     return (bom, newline, baslik, records)
-
 
 # ==================================================
 # BAĞIMSIZ KANAL D M3U GÜNCELLE
@@ -403,7 +398,6 @@ def update_mirti(new_entries, basarisiz):
         print("Yedek:", M3U + ".bak")
     print("===================================")
     return True
-
 
 # ==================================================
 # ANA PROGRAM
@@ -468,7 +462,6 @@ def main():
     update_mirti(entries, basarisiz)
     print("\nTARAMA TAMAMLANDI!")
     print("=" * 50)
-
 
 if __name__ == "__main__":
     main()
