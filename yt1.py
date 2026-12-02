@@ -104,7 +104,7 @@ KANALLAR = {
 "gda.m3u8": ("GDA▶️", "🟦◆ HABER 📰", ""),
 "ibrahim.m3u8": ("IBRAHIM", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
 "kanal5.m3u8": ("KANAL 5▶️", "🟦◆ HABER 📰", ""),
-"koza.m3u8": ("KOZA▶️", "🟦◆ HABER 📰"", ""),
+"koza.m3u8": ("KOZA▶️", "🟦◆ HABER 📰", ""),
 "kurtlarvadisi.m3u8": ("KURTLAR VADISI", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
 "kuzeyguney.m3u8": ("KUZEY GUNEY", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
 "medcezir.m3u8": ("MEDCEZIR", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
