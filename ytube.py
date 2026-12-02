@@ -99,7 +99,7 @@ def parse_m3u(lines):
     return header, entries
 
 # ==================================================
-# YTUBE YENI YAYINLARI HAZIRLA
+# YTUBE YENI YAYINLARI HAZIRLA - DUZELTILDI
 # ==================================================
 def yeni_yayinlari_hazirla(kaynaklar):
     yeni = {}
@@ -107,18 +107,22 @@ def yeni_yayinlari_hazirla(kaynaklar):
         ad = (k.get("ad") or "").strip()
         grup = (k.get("grup") or "").strip()
         logo = (k.get("logo") or "").strip()
+        kanal = (k.get("kanal_id") or "").strip()
         yedek = (k.get("yedek_id") or "").strip()
-        if not ad or not grup or not yedek:
-            print(f"[ATLA] Eksik kayit atlandi: ad={ad} grup={grup} yedek_var={bool(yedek)}")
+        # DUZELTME: kanal_id varsa onu kullan, yedek bos olsa da atlama
+        # Eski hali sadece yedek'e bakiyordu, yedek bos olunca atliyordu
+        kullanilacak = kanal if kanal else yedek
+        if not ad or not grup or not kullanilacak:
+            print(f"[ATLA] Eksik kayit atlandi: ad={ad} grup={grup} kanal_var={bool(kanal)} yedek_var={bool(yedek)}")
             continue
         if not logo:
-            oe = oembed_al(yedek)
+            oe = oembed_al(kullanilacak)
             if oe.get("thumbnail_url"):
                 logo = oe["thumbnail_url"]
                 k["logo"] = logo
                 print(f"{ad} -> logo bulundu")
         extinf = f'#EXTINF:-1 tvg-id="" tvg-logo="{logo}" group-title="{grup}",{ad}'
-        url = f"{WORKER_BASE}{yedek}"
+        url = f"{WORKER_BASE}{kullanilacak}"
         entry = [extinf, url]
         yeni.setdefault(grup, []).append(entry)
     return yeni
@@ -174,13 +178,11 @@ def main():
     print(f"[OK] EPG baslik satiri: {len(old_header)}")
     print(f"[OK] Eski toplam kayit: {len(old_entries)}")
 
-    # ad -> yeni entry, grup bazli
     yeni_by_ad = {}
     for grup, entries in yeni_gruplar.items():
         for entry in entries:
             yeni_by_ad[(grup, norm(get_name(entry[0])))] = entry
 
-    # Kalan yeniler: grupta eski karsiligi bulunamayanlar
     kalan = {}
     for grup, entries in yeni_gruplar.items():
         kalan[grup] = list(entries)
@@ -195,20 +197,16 @@ def main():
         key = (grup, norm(ad))
         if key in yeni_by_ad:
             final_entries.append(yeni_by_ad[key])
-            # Bu kanal artik kalan degil
             kalan[grup] = [e for e in kalan[grup] if norm(get_name(e[0])) != norm(ad)]
             guncellenen += 1
         else:
-            # DIGER GRUPLARA + YTUBE GRUBUNDAKI ESKI KANALA DOKUNMA
             final_entries.append(entry)
             korunan += 1
 
-    # Kalan yeni kanallari grubunun icine ekle
     for grup, entries in kalan.items():
         if not entries:
             continue
         eklendi = False
-        # Grubun son kaydini bul, hemen altina ekle
         son_index = -1
         for i, e in enumerate(final_entries):
             if get_group(e[0]) == grup:
@@ -219,7 +217,6 @@ def main():
             eklendi = True
             print(f"[OK] Gruba eklendi: {grup} -> {len(entries)} kanal")
         if not eklendi:
-            # Grup yoksa sarı kutu / ULUSAL sonunun altina ekle
             sari_index = -1
             for i, e in enumerate(final_entries):
                 if SARI_KUTU in norm(get_group(e[0])):
@@ -232,12 +229,10 @@ def main():
                 final_entries.extend(entries)
                 print(f"[BILGI] Grup yok, sona eklendi: {grup}")
 
-    # GUVENLIK: Yeni toplam eski toplamdan cok kucukse yazma
     if len(final_entries) < len(old_entries):
         print(f"[HATA] Yeni liste kucuk! Eski: {len(old_entries)} Yeni: {len(final_entries)} - YAZILMADI")
         return
 
-    # YEDEK AL
     try:
         with open(M3U_FILE + ".bak", "w", encoding="utf-8", newline="\n") as bf:
             for line in old_lines:
@@ -245,7 +240,6 @@ def main():
     except Exception:
         pass
 
-    # GUVENLI YAZ - .tmp ile
     temp_file = M3U_FILE + ".tmp"
     try:
         with open(temp_file, "w", encoding="utf-8", newline="\n") as f:
@@ -282,7 +276,7 @@ def main():
     print("[OK] EPG basliklari: KORUNDU")
     print("[OK] Diger gruplar: KORUNDU")
     print("[OK] Silinen kayit: YOK")
-    print("[OK] Worker: alenkara")
+    print("[OK] Worker: mirti68.alwaysdata.net")
     print(f"[OK] Ana dosya: {M3U_FILE}")
     print("=" * 55)
 
