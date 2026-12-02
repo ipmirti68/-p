@@ -5,12 +5,6 @@ series:
     url: "https://raw.githubusercontent.com/ipmirti68/-p/refs/heads/main/dizi/I/Iz%20Pesinde.m3u"
     aranacak: "İZ PEŞİNDE"
 
-    - name: "BİZİMKİLER"
-    group: "🟪◆ DİZİ - BİZİMKİLER ⭕"
-    logo: ""
-    url: "https://raw.githubusercontent.com/k33n26/iptv/refs/heads/master/Bizimkiler.m3u"
-    aranacak: ""
-    temizle: "Sezon"
 
     - name: "HIRSIZ POLİS"
     group: "🟪◆ DİZİ - HIRSIZ POLİS ⭕"
