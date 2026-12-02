@@ -73,7 +73,6 @@
 #EXTVLCOPT:http-referrer=88.247.47.226
 #EXTVLCOPT:http-user-agent=88.247.47.226
 #EXTVLCOPT:http-referrer=88.247.47.226
-
 #EXTINF:-1 tvg-name="TRT 1 " tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="🟨◆  ULUSALᴴᴰ ⭕",TRT 1
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-name="ATV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/atv.png" group-title="🟨◆  ULUSALᴴᴰ ⭕",ATV
@@ -200,8 +199,8 @@ http://185.102.171.235/play/live.php?mac=00%3A1B%3A79%3A3F%3A33%3AA0&stream=1966
 http://185.102.171.235/play/live.php?mac=00%3A1B%3A79%3A3F%3A33%3AA0&stream=196662&extension=m3u8
 #EXTINF:-1 tvg-id="" tvg-name="┃TR┃ KANAL 7 AVRUPA ⭕" group-title="🟨◆ ULUSAL⁸ᴷ⭕",┃TR┃ KANAL 7 AVRUPA ⭕
 http://185.102.171.235/play/live.php?mac=00%3A1B%3A79%3A3F%3A33%3AA0&stream=196661&extension=m3u8
-#EXTINF:0 tvg-id="TRT.1.tr" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/turkey/trt-1-tr.png?raw=true" group-title="🟨◆ ULUSALᴴᴰ⭕",TRT 1 ⭕
-https://tv-trt1.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Bein_sport_logo.png/1920px-Bein_sport_logo.png?utm_source=tr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail" group-title="🟨◆ ULUSALᴴᴰ⭕",TRT 1 ⭕
+https://css.d6e3eds5e065t5.help//hls/arda.m3u8
 #EXTINF:0 tvg-id="STAR.TV.tr" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/turkey/star-tv-tr.png?raw=true" group-title="🟨◆ ULUSALᴴᴰ⭕",Star TV ⭕
 https://dogus.daioncdn.net/startv/startv_720p.m3u8?&sid=8laoxi44qj2k&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3
 #EXTINF:0 tvg-id="KANAL.D.tr" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/turkey/kanal-d-tr.png?raw=true" group-title="🟨◆ ULUSALᴴᴰ⭕",Kanal D ⭕
@@ -262,8 +261,8 @@ http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/32214/index.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6893/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="2593" tvg-logo="http://epg.one/img2/2593.png" tvg-rec="3",STAR TV HD ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/2301/index.m3u8
-#EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="2593" tvg-logo="http://epg.one/img2/2593.png" tvg-rec="3",STAR TV ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/2274/index.m3u8
+#EXTINF:-1 tvg-id="StarTV" tvg-name="Star TV ⭕" group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-logo="https://tvlogolar.xyz/europa/turkey/star-tv-tr.png",Star TV ⭕
+https://dogus.daioncdn.net/startv/startv_720p.m3u8?&sid=8b7lgxw5regk&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="2596" tvg-logo="http://epg.one/img2/2596.png" tvg-rec="3",TV8 FHD ⭕
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6896/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="2596" tvg-logo="http://epg.one/img2/2596.png" tvg-rec="3",TV8 HD ⭕
@@ -287,7 +286,7 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3819" tvg-logo="http://epg.one/img2/3819.png" tvg-rec="3",TV4 ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6753/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3964" tvg-logo="http://epg.one/img2/3964.png" tvg-rec="3",360 TV HD ⭕
-http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/2320/index.m3u8
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/2320/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3964" tvg-logo="http://epg.one/img2/3964.png" tvg-rec="3",360 TV HD ⭕
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/2320/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3961" tvg-logo="http://epg.one/img2/3961.png" tvg-rec="3",A2 TV HD ⭕
@@ -311,37 +310,43 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="2951" tvg-logo="http://epg.one/img2/2951.png" tvg-rec="3",TRT TURK ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6798/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3858" tvg-logo="http://epg.one/img2/3858.png" tvg-rec="3",TRT AVAZ ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6799/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6799/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3858" tvg-logo="http://epg.one/img2/3858.png" tvg-rec="3",TRT AVAZ ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6799/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3939" tvg-logo="http://epg.one/img2/3939.png" tvg-rec="3",TRT 2 HD ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6884/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6884/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3939" tvg-logo="http://epg.one/img2/3939.png" tvg-rec="3",TRT 2 HD ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6884/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3941" tvg-logo="http://epg.one/img2/3941.png" tvg-rec="3",ATV AVRUPA ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6888/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6888/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3941" tvg-logo="http://epg.one/img2/3941.png" tvg-rec="3",ATV AVRUPA ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6888/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3943" tvg-logo="http://epg.one/img2/3943.png" tvg-rec="3",SHOW MAX ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6890/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6890/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3943" tvg-logo="http://epg.one/img2/3943.png" tvg-rec="3",SHOW MAX ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6890/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3945" tvg-logo="http://epg.one/img2/3945.png" tvg-rec="3",EURO D ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6892/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6892/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3945" tvg-logo="http://epg.one/img2/3945.png" tvg-rec="3",EURO D ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6892/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3947" tvg-logo="http://epg.one/img2/3947.png" tvg-rec="3",EURO STAR ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6894/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6894/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3947" tvg-logo="http://epg.one/img2/3947.png" tvg-rec="3",EURO STAR ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6894/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3950" tvg-logo="http://epg.one/img2/3950.png" tvg-rec="3",TV8 INT HD ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6897/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6897/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3950" tvg-logo="http://epg.one/img2/3950.png" tvg-rec="3",TV8 INT HD ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6897/index.m3u8
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3958" tvg-logo="http://epg.one/img2/3958.png" tvg-rec="3",Kanal 7 INT HD ⭕
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/275EP3V8V4MZHG8KQGLFDPSK/6905/index.m3u8
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6905/index.m3u8
+# ==========================================
+# 2. SİNEMA VE DİZİ KANALLARI
+# ==========================================
 #EXTINF:0 group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-id="3958" tvg-logo="http://epg.one/img2/3958.png" tvg-rec="3",Kanal 7 INT HD ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6905/index.m3u8
+# ==========================================
+# 2. SİNEMA VE DİZİ KANALLARI
+# ==========================================
 #EXTINF:-1 tvg-id="A2" tvg-name="A2 ⭕" group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-logo="https://tvlogolar.xyz/europa/turkey/a2-tr.png",A2 ⭕
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv_1080p.m3u8
 #EXTINF:-1 tvg-id="StarTV" tvg-name="Star TV ⭕" group-title="🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕" tvg-logo="https://tvlogolar.xyz/europa/turkey/star-tv-tr.png",Star TV ⭕
@@ -819,18 +824,25 @@ https://zeus645423.cfd/b4/index.txt
 #EXTINF:-1 tvg-id="bein sports 5.tr" tvg-name="bein sports 5.tr" tvg-logo="https://i.imgur.com/BUwTKBI.jpeg" tvg-country="TR" tvg-language="Turkish" group-title="🟩◆  beIN SPORTS 🖥",beIN SPORTS 5 Zeus
 https://zeus645423.cfd/b4/index.txt
 #EXTINF:-1 group-title="🟩◆  beIN SPORTS 🖥" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",TR:beIN Sport 1 HD-Mahsun 3️⃣⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports14.xyz/
 https://andro.evrenesoglu243.click/checklist/androstreamlivebiraz1.m3u8
 #EXTINF:-1 group-title="🟩◆  beIN SPORTS 🖥" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",TR:beIN Sport 2 HD-Mahsun 3️⃣⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports14.xyz/
 https://andro.evrenesoglu243.click/checklist/androstreamlivebs2.m3u8
 #EXTINF:-1 group-title="🟩◆  beIN SPORTS 🖥" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",TR:beIN Sport 3 HD-Mahsun 3️⃣⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports14.xyz/
 https://andro.evrenesoglu243.click/checklist/androstreamlivebs3.m3u8
 #EXTINF:-1 group-title="🟩◆  beIN SPORTS 🖥" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",TR:beIN Sport 4 HD-Mahsun 3️⃣⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports14.xyz/
 https://andro.evrenesoglu243.click/checklist/androstreamlivebs4.m3u8
 #EXTINF:-1 group-title="🟩◆  beIN SPORTS 🖥" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",TR:beIN Sport 5 HD-Mahsun 3️⃣⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports14.xyz/
 https://andro.evrenesoglu243.click/checklist/androstreamlivebs5.m3u8
 #EXTINF:-1 group-title="🟩◆  beIN SPORTS 🖥" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",TR:beIN Sport Max 1 HD-Mahsun 3️⃣⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports14.xyz/
 https://andro.evrenesoglu243.click/checklist/androstreamlivebsm1.m3u8
 #EXTINF:-1 group-title="🟩◆  beIN SPORTS 🖥" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",TR:beIN Sport Max 2 HD-Mahsun 3️⃣⭕
+#EXTVLCOPT:http-referrer=https://mahsunsports14.xyz/
 https://andro.evrenesoglu243.click/checklist/androstreamlivebsm2.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/image/beinsports1.png" group-title="🟩◆  beIN SPORTS 🖥",beIN Sports 1 4️⃣⭕
 https://b.xaomi.workers.dev/beinsports1
@@ -1882,6 +1894,9 @@ http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6787/index.m3u8
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6868/index.m3u8
 #EXTINF:0 group-title="🟫◆  BELGESEL 🏔️" tvg-id="3915" tvg-logo="http://epg.one/img2/3915.png" tvg-rec="3",Belgesel - TGRT BELGESEL ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6860/index.m3u8
+# ==========================================
+# 4. ÇOCUK KANALLARI
+# ==========================================
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/BELGESEL-final-temiz.png" group-title="🟫◆  BELGESEL 🏔️",NATIONAL GEOGRAPHIC-V ⭕
 https://aktif-q65v.onrender.com/play/natgeo
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/BELGESEL-final-temiz.png" group-title="🟫◆  BELGESEL 🏔️",NATIONAL GEOGRAPHIC WILD-V ⭕
@@ -2264,6 +2279,17 @@ http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6882/index.m3u8
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/12257/index.m3u8
 #EXTINF:0 group-title="⬛◆  SİNEMA  🎬" tvg-id="88006" tvg-logo="http://epg.one/img2/88006.png" tvg-rec="0",Sinema / Dizi - Viva IL ⭕
 http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/12208/index.m3u8
+# ==========================================
+# 3. BELGESEL KANALLARI
+# ==========================================
+#EXTINF:0 group-title="⬛◆  SİNEMA  🎬" tvg-id="88056" tvg-logo="http://epg.one/img2/88056.png" tvg-rec="3",Sinema / Dizi - UZMAN Filmcilik HD ⭕
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6872/index.m3u8
+#EXTINF:0 group-title="⬛◆  SİNEMA  🎬" tvg-id="3811" tvg-logo="http://epg.one/img2/3811.png" tvg-rec="3",Sinema / Dizi - beIN Box Office 1 HD ⭕
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6744/index.m3u8
+#EXTINF:0 group-title="⬛◆  SİNEMA  🎬" tvg-id="3812" tvg-logo="http://epg.one/img2/3812.png" tvg-rec="3",Sinema / Dizi - beIN Box Office 2 HD ⭕
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6745/index.m3u8
+#EXTINF:0 group-title="⬛◆  SİNEMA  🎬" tvg-id="3810" tvg-logo="http://epg.one/img2/3810.png" tvg-rec="3",Sinema / Dizi - beIN Box Office 3 HD ⭕
+http://eypv0ag4.siauliairsavlt.pw/iptv/2DRFP4PXP5RHZT/6743/index.m3u8
 #EXTINF:-1 tvg-id="AKSARAY IN SESI 95.1" tvg-name="AKSARAY IN SESI 95.1" tvg-logo="https://i.imgur.com/aaclZvs.jpeg" group-title="🩷◆  RADYO  📻 🎵 MÜZİK",📻  AKSARAY IN SESI 95.1
 https://iptv-radyo.fly.dev/cam1/playlist.m3u8
 #EXTINF:-1 tvg-id="99.5" tvg-name="Aksaray FM 99.5" tvg-logo="https://i.imgur.com/CDWMgrt.jpeg" group-title="🩷◆  RADYO  📻 🎵 MÜZİK" http-referrer="https://cdn.pixabay.com/photo/2018/07/05/09/03/h-to-3517840_1280.jpg" referrer="https://cdn.pixabay.com/photo/2018/07/05/09/03/h-to-3517840_1280.jpg",📻AKSARAY FM
@@ -2746,6 +2772,8 @@ http://ibb-media4.ibb.gov.tr:1935/live/1028.stream/chunklist.m3u8
 http://ibb-media4.ibb.gov.tr:1935/live/1030.stream/chunklist.m3u8
 #EXTINF:-1 group-title="🟥🔹 CANLI KAMERA 📹" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5T3NdF79_dhto_TOONLAq3ntxhwHtsEz7F71X0cRIuZNwVo1YTXMHIcvj&s=10",Bilinmeyen Kamera (1033) ⭕
 http://ibb-media4.ibb.gov.tr:1935/live/1033.stream/chunklist.m3u8
+#EXTINF:-1 group-title="🟥🔹 CANLI KAMERA 📹" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5T3NdF79_dhto_TOONLAq3ntxhwHtsEz7F71X0cRIuZNwVo1YTXMHIcvj&s=10",TEM MEHMETÇİK VAKFI ⭕
+http://ibb-media4.ibb.gov.tr:1935/live/375.stream/chunklist.m3u8
 #EXTINF:-1 tvg-name="Gönül Dağı (Yeni Sezon) 21.11.2026" tvg-logo="http://image.tmdb.org/t/p/w600_and_h900_bestv2/lZL5RSSgLSewP0pi8rK4znb9FYZ.jpg" group-title="🟪◆ DİZİ - GÜNCEL",Gönül Dağı
 http://1066.7382164.xyz:80/turgut.batur/6T36S34wGG/202598.mkv
 #EXTINF:-1 tvg-name="Kızılcık Şerbeti (Yeni Sezon) 20.11.2026" tvg-logo="http://image.tmdb.org/t/p/w600_and_h900_bestv2/lSywl799a9yLED1tPJCjobckjxQ.jpg" group-title="🟪◆ DİZİ - GÜNCEL",Kızılcık Şerbeti
@@ -14708,6 +14736,410 @@ http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506773.mkv
 http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506774.mkv
 #EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w600_and_h900_bestv2/qYQd4iC8UWTtmRtjRGKqaDg7PMV.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Şaşkın Bakkal 216 S01 E03 ⭕
 http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506775.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/xfzLy8Mkj1YjbqLLQxUD96U3Y4i.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505800.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vC4nXRheOE5Dy73pcSCtdR1ze2F.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505801.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/scPRfuHRgMu4npavxZkVvHHMZou.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505802.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/2mULnnHCoPsf4kctScZmqMz3jPZ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505803.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/9bJ5fH1ykOWxamkKT5DShpqBwEX.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505804.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/3wtKb4Fag3n3xvB7nx9r1203F4R.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505805.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/mhrM9EogTkFvRJqmTIbSTWtwdcZ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505806.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/xDWI0bZwtDdp2gRh1wuRUFFQsaD.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505807.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/gT2utHROfRD2WDQHinkt5ER1UBc.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E09 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505808.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/szqthXRA8BmsB73A8H9BlUrdvhY.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E10 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505809.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/2IC61AOUjlSfU1gtL9ozYJYYVbp.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E11 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505810.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/zaZ8aLzxXOoUJCCwl2U2HGJpLYq.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E12 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505811.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/aH7iJYEelaem6ZAY5BwBpOiZgpx.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E13 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505812.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dDxH4scxXnRWF1c5OiJzyc0NQjF.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E14 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505813.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/infzsQuaYMCkNYYqMeOmbEUu7vD.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E15 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505814.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/lMt3gK6rV2tLBTrBKR8WMiLIle.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E16 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505815.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/9ftNBlMvmCZWfLJLL29ZUxMOY2e.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E17 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505816.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/qqsYbqYNdmdfvGEAiBhQuM3vS6o.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E18 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505817.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/aH7iJYEelaem6ZAY5BwBpOiZgpx.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E19 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505818.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/itlzfEFv8qePR0gkxtkzPuI2y5D.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E20 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505819.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ar9WkUr9ZOfNyVPwfOJ0RTXVrI9.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E21 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505820.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/k9QnixmcB0okxUbYDKbGSHnG88I.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E22 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505821.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/xx7Jm2dJr6yFGyPkevNAUqApIjV.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E23 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505822.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/eUxenegwqnCmlqpCbdO3Z4wXZYW.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E24 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505823.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/uuBBEr46gZ0NQ8LyARhWa0aKCwo.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E25 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505824.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/c5zSjK1xBXg1ZJbKz94MC37n9WW.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E26 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505825.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/sxCjwdKmdClYYhMCWcjGDp0dtpu.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E27 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505826.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/eYlmytlzEzFRo81cuMX0MDCQQCL.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E28 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505827.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/aeTUMFyGYJ0ZcNVBpyyK7MMTQ6r.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E29 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505828.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/lcu4mtd6q2VD1uzFJTNoo053ATt.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E30 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505829.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dYfZJPgkyUPqvI6hiwvH3sNj019.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E31 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505830.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/fYEEKWMsNd0uDQCXvw91o04NdQR.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E32 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505831.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/8G1CSGAmAxxqDUdhB2fO8kEe7Gr.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E33 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505832.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ujx9Q5lfg4mIevU0Cf7GDtD0zMN.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E34 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505833.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vZzHLn9QK8QPnh2TWhQHiMqPCBc.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E35 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505834.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/1kBczkdnbW2VXu4QM6erkrNawJ8.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E36 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505835.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/jlqfhwSsrAuvsQfPvSCq0fagIrx.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E37 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505836.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/hPUj7uITrxJVk1Q53I0carSOVWn.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S01 E38 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505837.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/yeilZ52oI7o6ShuqSmY746HkqrY.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505838.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/s21owXiWhr8aeQGo7RKB2LE19W2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505839.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dYvrhKYILXqCdPkycEwAXf9KAEF.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505840.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/rn79QP3MqX2PwHUG3kQkr0S8GOi.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505841.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/p8Sim9b5bSUf8MzHMbuvtZ8Sons.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505842.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/gxyPOti3rv6BfWxfOc6D839iDIa.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505843.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/lDP3D1aWu21gg5ORKCTgHxELwu.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505844.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/UXcLJtuIkfeJUVRBrn0O4Bj8JF.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505845.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/xG5LTtOTX8bGzFGLuRwO6OLJazW.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E09 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505846.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/c8lgzXZSTdMcmfSdyBjheUtoZSt.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E10 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505847.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/gaGRENcvgRt11LdhMlcpqWdHdyB.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E11 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505848.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/t0QJXVFVZHhUzcAsJGa66a8hWes.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E12 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505849.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/mwtoJFf5Fsk6kcTBOcOdAVD13bO.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E13 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505850.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/pcSvMqUgzrv3WiUYiNB9iYxF0iV.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E14 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505851.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/pcSvMqUgzrv3WiUYiNB9iYxF0iV.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E15 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505852.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/iH6bqg6uMio4X1JaXgDX9SEKHJR.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E16 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505853.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/oTEAqRUO8PjnqW6AyhZVKNJqSCf.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E17 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505854.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/3v7esvbiu6xRk6EwX4AA6IOwbc.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E18 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505855.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/v3VwtPkrXKf7h9wV2rEfrnOPje9.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E19 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505856.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dSJUet4DItzoYFbgg5gFGMQUzLK.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E20 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505857.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/jiqZdodT6UKY0lOeOrbnVpZx3W2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E21 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505858.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dFfcupRvmaH0NmDI0ls1wRfsEAz.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E22 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505859.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/rEXYHtyI05YyQSxozxBvisZCnpU.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E23 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505860.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/7CoHISpsHjfrKU4ium2FtZthSWJ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E24 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505861.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/sP9E8tK7w030Ag7B1lAftEOTwmn.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E25 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505862.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/869GFaWJhsKgvuIbLOaA2e3pRvK.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E26 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505863.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/Apoy6mXAfDLGuhRkPJnYC512sCQ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E27 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505864.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/6mrVLaFpUUjJUCRLQVVUFd9dUUK.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E28 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505865.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/n1ZjJF9I6jwZlmaB3Hf6oBnLq49.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E29 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505866.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/x00p810OUGrKWa1uBJou5K8XHSY.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E30 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505867.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/3WPa5I6jvbmAPsL8xkMtoC1S64V.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S02 E31 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505868.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/auB0QMAf5E8tdfBvgLSHbZXjydO.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505869.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/qFuFtEu9KAMiMgOz3kx2VXkblnY.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505870.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/8w145ToI2Clw9UwJ9jmq6oaoRLA.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505871.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/zlxNXVh2kqivUbfHKgHoNDWbs5Q.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505872.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/cQMoSzMRMU9QyD1tfa3iWeAOtbR.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505873.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/pAqss4hmwbNPShjqGpp2CuqZar7.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505874.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vskplvGh2UaIq44AegkHWLL5dLm.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505875.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/7bKkkGOPkn9HHbs7gQV183MHB0n.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505876.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/uvOwCkL7xmHMaE2Rku8zR1Wq4RN.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E09 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505877.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/1E4vvSrdii6mgjAVPKTJngGsR9V.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E10 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505878.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/cEjXeaug3LBUoQFIWVLdbOhKLDD.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E11 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505879.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/hSg5uXyUZeHjYp6KOmkzx0CuIdU.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E12 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505880.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/2AmT061IEy0vz8zX3eGWOLROTLg.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E13 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505881.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/yvgPwbowDa4lbNsjd4RBMZS32aq.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E14 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505882.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/E7f8EYYRrryqQmeQACWI2hQ2N5.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E15 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505883.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/7hamN4vRvV6TFXA0caNtWOQIZB.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E16 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505884.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dc7CBUnbsNAe3HQEzB2JbZ99ur2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E17 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505885.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/9Mz9e0rCGM9MTv7wtzd0numIzev.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E18 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505886.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/9hczEipJKSv3YRZJcphuEPO67rF.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E19 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505887.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/3s7GKXNevr0VhDl07n6Ec3RX1hK.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E20 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505888.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/gb9GmKaQmXJ14ReYtitpQUtLoXc.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E21 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505889.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/fgf3fUiDjJSZ2HgAc2ZYQbBQCxq.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E22 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505890.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/cyOpobqiLTtE0Jhb6JWr7mg0TOh.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E23 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505891.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/or9LYYgtoyEaxfViWIpq5kcw38R.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E24 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505892.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/e2RxDifrKT1HMkY4d3eZXxXduJB.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E25 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505893.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/baPvfDTnpooBpHyYTjLwQTmK6Iz.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E26 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505894.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ze4HXfHXKifc3kykfJF7s2xy08G.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S03 E27 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505895.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/pOuzhEH2DLPjEqBw2gbsI9oZde5.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505896.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/illGbwp9PDFeRMpXYmGlPGxeS7N.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505897.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/pK70z4VtM427DQiPzXVRqya4zeW.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505898.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/8P9EuQAU8ox1737P2fLx8fr6zlA.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505899.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/8P9EuQAU8ox1737P2fLx8fr6zlA.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505900.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/qbuqJIc2NC4Jpai3s6pFP7hVHz8.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505901.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/uEHDDaJZgrtZ9pPcHqhThE6Aijh.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505902.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/t9LbubcMk7XvasWcAdgYMGJMd9N.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Behzat Ç.: Bir Ankara Polisiyesi S04 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505903.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/xnMwDgLaR1sLLCBqpBrAQdGYlNS.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506189.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/jwCpAELxUgsngalRphYUGcXR0SE.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506190.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/5jRHYI3UoyBNP5LsleBK9h7jFFC.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506191.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ppBHZ6fOvHDMefQPjMSR1akwDYT.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506192.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/848InxfBRKcw8kUAUypsYhhFkEo.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506193.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/z62XuaLunZrAPtUKbLLCkm7JBwl.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506194.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/m1Bn2e0vHwvuXvyGlTwXrZVxuhX.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506195.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/gU9YzbwU5EvQPScknPOelvdXSMX.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506196.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/yC9lwH8rN0FhzD5ZTTG66lfYPAm.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E09 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506197.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/r9rRLeCMgg8VXNGpEYdypC6ZtKF.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E10 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506198.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ks4ODZmNKNRli6s3nx5rItg9YxY.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E11 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506199.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/zuhDDohc35Xn15GRrlV9bNoQDBk.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S01 E12 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506200.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/qMzWGRTuyObmjrc1TJd1aVWRKni.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506201.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/hWW0qH9NoRJRrbTu9zv2oa8PpT5.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506202.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/4PkxQ6PK5FKFKcIVAfvv4b66ARp.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506203.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vBbyMwJFoOco18qtZSL49bsdIdQ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506204.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/3i92NWSyVPp4aVOE70jnYHGfa09.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506205.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dXeMCkpWkhqLIbWORKQIktv9oOi.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506206.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/566lAXwnGmhVkv05x7vcfZ9DTsp.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506207.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/clJGjtAujfyIIzIdzeP6tEm1y59.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506208.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/u1bG134qvoae7icZPmcb8J6tqaK.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E09 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506209.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/bPdxUacZHKPue1PCXImhjQJEg3n.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Fi S02 E10 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506210.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/oEh1LwDGOppcZiNgzsFN0NxQlb2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506237.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/htfXInkllTMGRgmY7wLOu2IcvQn.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506238.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/sViRQmfFu452cPhlxfRqbjrNkmZ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506239.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ayj11OZLbOznVwWYDCtA41WdLME.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506240.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/kLzxlwYwx3srrkuDjCXSY63bepe.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506241.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/kSOaVzB73YDD5ylT7KnbAJh7qfB.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506242.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/sc39Bf3L8AmDOLMQLfdegvmDzSg.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506243.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/olsG695iIONLtyqy5QFzDtBaSUS.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506244.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/aEUgKPgBAE1Ns6MwaHc0zdlct8j.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E09 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506245.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ggteMdiVvP0YyI05q5blGTVE9ga.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S01 E10 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506246.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/9VBYvvlghzZ1mFk3yaz3Y91Jfkl.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506247.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/kjttev8oFqUyLlb0T88Fyjzgwcs.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506248.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vbFVVpyVUpMR0mAbhCJMoK3USqF.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506249.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/g1y26dJ2eqak1lRPX9PUrThdEUv.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506250.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/oXFY6TknF3fW0bMDsyNyZXqenrT.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506251.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/tZGWWHgwPse272OPJntJMfRHSRS.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506252.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/cz0kJE0dxGpqmqsK5Y2NygISiEm.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506253.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/q5HgAdDHHM1qlcOVDnXRs32KzJu.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S02 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506254.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/8lc99dIH3ToHaOt6g4AVBoUJn02.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S03 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506255.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/8JcAalwHV7ZTavfj1gucsDs3zCw.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S03 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506256.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/fRuwOxBfUoaZMmwu7nCGADbbacD.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S03 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506257.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/7aagLeMTeWVg7gXs7DvUKiKI21U.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S03 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506258.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/reNDZ9nAIb0OTGZAqpDlMrce3Xn.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S03 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506259.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/1LJDdNUML2aFxIKNrzc0RgStWLm.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S03 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506260.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/4YKoMoTWpQcXOOPUkNipmMka74A.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S03 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506261.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/1w4zXDvb4didhqRPmOxZcadDKq1.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S04 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506262.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/8Oyx7HYOJbgrnWeLyZ2ippOc2cU.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S04 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506263.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/n3wUnwqc4k0Mq4ljmutJErIWDu2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S04 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506264.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/1vhP5eFzt7ry1Xd6naHeILELcDO.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S04 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506265.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/7jDbcZ9D7QMTswr9cYBuYxfFsl5.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S04 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506266.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/naA887vGLFihg9EH7h2l4264V4S.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S04 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506267.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/5YK1mweFxLs8A6b7QfZrGjrU2Zu.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Hakan: Muhafız S04 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506268.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/woGgVrANCWE27HUbgYwdbufFWCV.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506846.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/tjOFBsVuFTyHgoPQQf4hx6ZiCbg.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506847.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/NL5B8TAJbkv8LbIZ8MohUDO2Fp.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506848.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/hhEzxSWnLAHZLZoMNs63Acat6CL.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506849.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/tqnhO3ofiKjMim94vxG96ntBjKk.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506850.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/y9xPnghGRMf3hpXg8JsL93CfDPu.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506851.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/fzSTFcTYHLvFtj1HznMm6LtrrDd.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506852.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/fex0QIePDqQS6WkQzS6Q3lR34rW.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S05 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506853.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/h9kg6bjaZ8pVAjzVMQe4bzxnE9p.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S06 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506854.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/nPVrFvX9zAVkV8gzVnh3FLGPDVA.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S06 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506855.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/mA3IoOvVjQTFq3T8gwONHysoAes.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S06 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506856.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/2C79btQkanSoWf8jFdbCnUZ75Q1.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S06 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506857.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/fkhmy2t3O086V1Lnr3dfCv2YwfV.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S06 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506858.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/oHAXAMkuI5LxBskGD8TW9Fvxr50.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Sıfır Bir S06 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506859.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ivSZMrht5AIdxNwOkcU1AY70Fmu.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505984.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vqRJNi4WtM9BtIgfVLFZ5OGZIQk.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505985.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/enJLIdNdhm9MUMHxAXqo5NBG8Q2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505986.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/lXd8qepsDBMxNxUoh67C5ekBhHQ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505987.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/jiRbI5xgdPaVUNp1wTOLgixH7u2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505988.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/2lwzrkxZDm7Ux55dRVo6ipI3lhj.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505989.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/4RWugbxIUyjki9YnWlp8vV5qDV8.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505990.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/k9IoOT1gkw4wpVsvfXWpcJDoNax.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S01 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505991.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/s7xv1zRlje7ndZn7WBRtjebI2W6.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S02 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505992.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/1xrk6Z5oz4FDryOnRaTI8S3uc3F.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S02 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505993.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/kMiN33evI8PVn7mq1nUClQuGT68.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S02 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505994.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vg1OJ14bia9cPAKSBdY8Z3PMST7.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S02 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505995.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/uBa5o572EwKFtkkoeJ6RXU7MjgZ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S02 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505996.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/iZQIv9pyrgAejxwzPO0aDsqcWDa.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S02 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505997.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/nMFK37iqwM1LwBzabWn5LF9lNh8.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S02 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505998.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/rXiUsKYlQkBaias6LR2UD81DW3S.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S03 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/505999.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/s3zhyHyEEfkGZYrxhYrDatttnOK.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S03 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506000.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/6Q1NpaS7KDkZiI1y5oEG6oUUpF.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S03 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506001.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/sNAX7IOo0dryf93nYa77KVvbRQS.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S03 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506002.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/vqZYRzZoHZs2OMaD5qs7oEoUu6S.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S03 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506003.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/38mUIXR4YxMnX4rGQ7i0kCm7tH2.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S03 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506004.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/zRhDcSrP65lU7dlTeTzixdoV8eZ.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S03 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/506005.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ic6pVY89CSdk7Yxd9CkuVGNnvoH.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E01 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526512.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ic6pVY89CSdk7Yxd9CkuVGNnvoH.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E02 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526513.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/ic6pVY89CSdk7Yxd9CkuVGNnvoH.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E03 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526514.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dXpx921W8qMMb99v23qkRJqqTwc.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E04 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526515.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/jBxUaHsIiJrc54hzK6zP799QUOK.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E05 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526516.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/L0TM89VkCsiN5euQnhFE2CvGUT.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E06 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526517.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/p0ez5lS6942SLhy5NKGqa5STHvz.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E07 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526518.mkv
+#EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/27mNZKggXZ0UxsnGGmwLEvjx0z7.jpg" tvg-language="" group-title="🟪◆ DİZİ - NETFLİX  ⭕",Çekiç ve Gül: Bir Behzat Ç. Hikayesi S04 E08 ⭕
+http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/526519.mkv
 #EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/dHOzqcePDFBBjtNPCS7H06JV934.jpg" tvg-language="" group-title="🟪◆ DİZİ - TABİİ  ⭕",Adalett S01 E01 ⭕
 http://ruzgarplayer.site:8080/series/KH6Rn39q4WpL/bnzSVts6Lner/518281.mkv
 #EXTINF:-1 tvg-id="" tvg-logo="http://image.tmdb.org/t/p/w300/b8KSth9llThVh6s4sPeec8xXSkY.jpg" tvg-language="" group-title="🟪◆ DİZİ - TABİİ  ⭕",Adalett S01 E02 ⭕
@@ -18600,3 +19032,613 @@ https://mirti68.alwaysdata.net/youtube/youtube.php?ID=ipG8LTPdR0Y
 https://mirti68.alwaysdata.net/youtube/youtube.php?ID=czyGeJT32pw
 #EXTINF:-1 tvg-id="" tvg-logo="https://i.ytimg.com/vi/i2hNctAT7jE/hqdefault.jpg" group-title="🟪◆ YOUTUBE 7/24 FİLM ⭕▶️",AKSIYON FILM
 https://mirti68.alwaysdata.net/youtube/youtube.php?ID=i2hNctAT7jE
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1951264.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟7.5)Açlık Oyunları 2: Ateşi Yakalamak-The Hunger Games: Catching Fire(Aksiyon-Macera-Bilim-Kurgu)(2013) ⭕
+https://ha.vixolity.com/vs/tt1951264/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/2024544.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.1)12 Yıllık Esaret-12 Years a Slave (Biyografi-Dram-Tarihi)(2013) ⭕
+https://ha.vixolity.com/vs/tt2024544/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1285016.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟7.8)Sosyal Ağ-The Social Network(Biyografi-Dram)(2010) ⭕
+https://ha.vixolity.com/vs/tt1285016/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/2084970.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.0)Yapay Oyun-The Imitation Game(Biyografi-Dram-Gerilim)(2014) ⭕
+https://ha.vixolity.com/vs/tt2084970/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/15398776.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.4)Oppenheimer(Biyografi-Dram-Tarihi)(2023) ⭕
+https://ha.vixolity.com/vs/tt15398776/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0458339.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟6.9)İlk Yenilmez: Kaptan Amerika :Captain America: The First Avenger(Aksiyon-Macera-Bilim-Kurgu)(2011) ⭕
+https://ha.vixolity.com/vs/tt0458339/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1675434.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.5)Can Dostum :Intouchables (Biyografi-Komedi-Dram)(2011) ⭕
+https://ha.vixolity.com/vs/tt1675434/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0253474.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.5)Piyanist :The Pianist(Biyografi-Dram-Müzik) (2002) ⭕
+https://ha.vixolity.com/vs/tt0253474/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0268978.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.2)Akıl Oyunları :A Beautiful Mind(Biyografi-Dram)(2001) ⭕
+https://ha.vixolity.com/vs/tt0268978/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0112573.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.3)Cesur Yürek:Braveheart(Biyografi-Dram-Tarihi)(1995) ⭕
+https://ha.vixolity.com/vs/tt0112573/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0264464.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.1)Sıkıysa Yakala :Catch Me If You Can(Biyografi-Suç-Dram)(2002) ⭕
+https://ha.vixolity.com/vs/tt0264464/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0266543.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.2)Kayıp Balık Nemo :Finding Nemo(Animasyon-Macera-Komedi)(2003) ⭕
+https://ha.vixolity.com/vs/tt0266543/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/4154756.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.4)Yenilmezler: Sonsuzluk Savaşı :Avengers: Infinity War(Aksiyon-Macera-Fantastik-Bilim-Kurgu)(2018) ⭕
+https://ha.vixolity.com/vs/tt4154756/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0099685.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.7)Sıkı Dostlar:Goodfellas(Biyografi-Suç-Dram)(1990) ⭕
+https://ha.vixolity.com/vs/tt0099685/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1130884.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.2)Zindan Adası :Shutter Island(Gizem-Gerilim)(2010) ⭕
+https://ha.vixolity.com/vs/tt1130884/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0108052.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟9.0)Schindler'in Listesi:Schindler's List(Biyografi-Dram-Tarihi)(1993) ⭕
+https://ha.vixolity.com/vs/tt0108052/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0993846.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.2)Para Avcısı :The Wolf of Wall Street(Biyografi-Komedi-Suç)(2013) ⭕
+https://ha.vixolity.com/vs/tt0993846/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0137523.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.8)Dövüş Kulübü:Fight Club(Dram)(1999) ⭕
+https://ha.vixolity.com/vs/tt0137523/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0110912.jpg" group-title="🟪◆ FILM - IMDb Top Rated ⭕" tvg-type="movie",(🌟8.8)Ucuz Roman:Pulp Fiction(Suç-Dram)(1994) ⭕
+https://ha.vixolity.com/vs/tt0110912/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYzMzZGNkYmMtZjAxMi00MjQ3LThkMGMtOWY3NTlhMzQ0NmJiXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Son Yemek-Last Meal (2026) (Romantik-Dram--Özcan Deniz-Öykü Karayel-Tilbe Saran) ⭕
+https://ha.vixolity.com/vs/tt50016818/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMzQ4YWExNmItYjdlNy00MmQ4LTgwNWYtMzgzMTBhNzZiNWJiXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Çatli (2026) (Dram-Suç-Biyografi--Vedat Inceefe-Siva Behrouzfar-Eren Vurdem) ⭕
+https://ha.vixolity.com/vs/tt40188332/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNWYxNzhkY2UtYzA0Mi00YjlmLTlkZDEtZGU4OGQ1MTEwNjg4XkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Sultana (2026)(Dram-Müzik--Tuba Büyüküstün-Derya Pinar Ak-Seray Kaya) ⭕
+https://ha.vixolity.com/vs/tt41228546/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjhmYjE5MTYtYTBjNS00OTMyLTgyMDUtNzNmMWYwMzRmMzlmXkEyXkFqcGc@._V1_QL75_UX190_CR0,28,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Yalancı Komşu (2026)(Romantik--Zeynep Alkaya-Reyhan Ozdilek-Seyma Peçe) ⭕
+https://ha.vixolity.com/vs/tt45370840/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjJkNTgxNjktMzU5NS00OThjLTk3MzctZGI5YTk2M2UxNjY3XkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Kardeşler Araştırma (2026)(Komedi--Cem Gelinoglu-Dogu Demirkol-Güven Kiraç) ⭕
+https://ha.vixolity.com/vs/tt40656390/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BN2ZhOGRjZWEtNDEyYi00NDkxLWFlY2EtNjNiOGM1ZDhkNWYyXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Kardes Takimi 3 (2026) (Aile-Macera--Ceyda Kasabali-Firat Albayram-Ecrin Su Çoban) ⭕
+https://ha.vixolity.com/vs/tt39105901/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNGY3MWI3ZWMtZWFlNS00ZTk0LTk4YjEtMTJmOGIzNGJkOGQ2XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Firtina Kiz (2026)(Dram--Cihangir Ceyhan-Eylül Ersöz-Burcu Kara) ⭕
+https://ha.vixolity.com/vs/tt38785116/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMmZlZGNhYWYtMjFkZi00ZTc3LWFhYmQtMTlmMDJjNzExYWM2XkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Mutluyuz Mu? (2026) (Komedi--Ibrahim Büyükak-Yasemin Sakallioglu-Ilker Aksum) ⭕
+https://ha.vixolity.com/vs/tt39385320/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOWY4MjUzYzktMWE0Yi00NjBjLTg2MDItMzQyN2FmZmNmNDUzXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Hayatla Barış(2024)(Biyografi -Spor--Arben Akis-Kadir Bertan-Gurur Cicekoglu) ⭕
+https://ha.vixolity.com/vs/tt25785988/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNzk4MDM3NmEtMTUzYi00ZTI2LWFhYTQtNTMzN2ViMGVlZTE3XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Kelebeğin Rüyası(2013)(Dram-Tarih-Romantik--Kıvanç Tatlıtuğ-Mert Firat-Belçim Bilgin) ⭕
+https://ha.vixolity.com/vs/tt2608224/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZDVkOThmNzctNTE5Ny00ZTgyLWEyM2EtZjM2OGYzZTYwOTgyXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Erken Kis (2025)(Dram--Timuçin Esen-Leyla Tanlar-Nastya Bogdanova) ⭕
+https://ha.vixolity.com/vs/tt38953092/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTRiYmFlNGItZGVhZi00OGE0LWFmNDEtZGNiNzJlZmFkYTk4XkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Adile Nasit (2025)(Biyografi-Dram--Meltem Kaptan-Seda Bakan-Levent Can) ⭕
+https://ha.vixolity.com/vs/tt36606532/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOTBlNmM1Y2ItN2E4YS00ZGUwLTg5NzMtMzQyMDEzNjU2NDdlXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Öngörü (2026) (Romantik-Dram--Hilal Altinbilek-Doruk Hasret Ari-Serkan Çayoglu) ⭕
+https://ha.vixolity.com/vs/tt44147164/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjg0ODgxMGQtZGYzZC00ZDg2LThmYzMtMGYxNWFlZWE0MzBmXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Mc Dandik(2013)(Komedi--Ragga Oktay-Lemi Filozof-Zerrin Arikan) ⭕
+https://ha.vixolity.com/vs/tt3347944/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNGI3MjU4ZTItNmM2Yi00OGE4LWFhNzctYjllMDJmNTAxNmJlXkEyXkFqcGc@._V1_QL75_UY281_CR3,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Mahşer: Bir Varmış Bir Yokmuş (2020)(Dram--Asuman Dabak-Tarik Tanrisever-Soydan Soydas) ⭕
+https://ha.vixolity.com/vs/tt11000468/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDFkMzVlOWItYWNhNC00ZWFkLWJkNzUtZjU0MmRlZGM5OWE5XkEyXkFqcGc@._V1_QL75_UY281_CR8,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Sırdaş (2025)(Dram-Gerilim--Saadet Aksoy-Osman Alkas-Elit Andaç Çam) ⭕
+https://ha.vixolity.com/vs/tt35451642/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjllNWU2ODUtMGM4Yi00NTgwLThkM2MtZGY1OTNhZWY3OGMxXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Ask Tesadüfleri Sever 2 (2020)(Romantik-Dram--Nesrin Cavadzade-Yigit Kirazci-Elif Dogan) ⭕
+https://ha.vixolity.com/vs/tt10420532/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjMyNzgxNzA3M15BMl5BanBnXkFtZTgwNjc3NjI1MzE@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Unutursam Fısılda(2014)(Dram-Romantik--Farah Zeynep Abdullah-Mehmet Günsür-Kerem Bürsin) ⭕
+https://ha.vixolity.com/vs/tt4114744/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjUxYWZlOGQtYTg1OC00Y2RmLWE2NmMtNGFhNzRhZjk0ZDk2XkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Yan Yana (2025)(Komedi-Dram--Haluk Bilginer-Feyyaz Yigit-Hatice Aslan) ⭕
+https://ha.vixolity.com/vs/tt37529347/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNGJhNzhhMjMtNjhkZC00MThhLTg5NjItMTM0N2U4MDM1NDdiXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Güvercin Terbiyecisi (2026)(Dram-Idil Firat-Özlem Gezgin-Murat Kuzu) ⭕
+https://ha.vixolity.com/vs/tt41200289/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjMyMGMxZGUtZDA4NC00MTc5LWFlODctNjRkZmU0YjQwNWYyXkEyXkFqcGc@._V1_QL75_UY281_CR3,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Ata Demirer Gazinosu (Video 2020)(Komedi-Ata Demirer) ⭕
+https://ha.vixolity.com/vs/tt13663146/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYWY2Njc4ODktNWIwOC00NWVkLTg5NzAtOWVkZWM2MmFlYmRhXkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Tek Kisilik Dev Kadro 2 (TV Special 2011)(Stand-Up-Komedi--Ata Demirer) ⭕
+https://ha.vixolity.com/vs/tt3758462/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTgzM2U1N2QtYTljMy00NzU3LWFkOWItM2FiN2FhNDY1NDQxXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Gelin Takimi 2 (2025)(Dram-Komedi--Emrah Altintoprak-Seda Bakan-Baran Bölükbasi) ⭕
+https://ha.vixolity.com/vs/tt37920769/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDM3OTExMjItOGUzYy00Mzc4LWE1MjQtN2QzNThlODI3YWM3XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Geniş Aile 1: Yapıştır (2015)(Komedi--Ufuk Özkan-Firat Tanis-Bülent Çolak) ⭕
+https://ha.vixolity.com/vs/tt5074618/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODQ2MTk4NzQxN15BMl5BanBnXkFtZTgwNTU3NTU1NzE@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Dedemin Fişi (2016)(Komedi-Aile--Aziz Aslan-Hatice Aslan-Kivanç Baran Aslan) ⭕
+https://ha.vixolity.com/vs/tt5191238/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYmNkMTc2ZjItNzJmMS00NmZhLWEzN2QtY2Y4NmM5MGFhYjAzXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Sonunda Sen (2026)Romantik-Komedi--Eda Ece-Kaan Yildirim-Kursat Demir ⭕
+https://ha.vixolity.com/vs/tt39130911/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDUyMDlkMGUtNTJmZC00ZDc1LTk1ZmUtZDkzZTNmODQzY2E5XkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Bildigin Gibi Degil (2024)Dram--Hazal Türesan-Serdar Orçin-Alican Yücesoy ⭕
+https://ha.vixolity.com/vs/tt15004576/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMmNiYjEzNGYtYzcwNC00NGMzLTkxN2YtOGQzYWNlOTU3MTA4XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Ankara Yazı: Veda Mektubu(2016)Dram-Tarih-Biyografi--Ipek Tuzcuoglu-Gürkan Uygun-Münir Can Cindoruk ⭕
+https://ha.vixolity.com/vs/tt5632478/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZDNlOTEwMWEtMDc5Yi00ZDNiLTg5MmUtZGQzNWI3OWQ1MGU5XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Geniş Aile 2: Her Türlü (2016)Komedi--Ufuk Özkan-Firat Tanis-Bülent Çolak ⭕
+https://ha.vixolity.com/vs/tt6266984/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDRhYTNiMjMtY2U1OC00NWIwLTk0MTEtMDY1NTMxZDExYjBmXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Ayla (2017)Biyografi-Tarih-Savaş--Çetin Tekindor-Ismail Hacioglu-Lee Kyung-jin ⭕
+https://ha.vixolity.com/vs/tt6316138/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTQ1NTE2OGQtYjI0My00YzliLWE0MjctM2UzNzlhNDBhN2ZhXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Cem Yılmaz: Karakomik Filmler: 2 Arada (2019)Komedi-Dram--Cem Yılmaz-Cemre Ebuzziya-Ozan Güven ⭕
+https://ha.vixolity.com/vs/tt8456098/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTIzZjdkOGYtMmYzNi00Y2FkLTkwYTYtMTJhYmIyMzQ1N2VlXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Görevimiz Tatil(2018)Komedi--Filiz Ahmet-Demet Akbağ-Sarp Akkaya ⭕
+https://ha.vixolity.com/vs/tt7531990/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTdlMjIyOTMtYmMyYS00ZTUyLWExYTYtMGQ0YzllMGZmM2FmXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Karantina (2025)Gerilim-Suç--Ilker Aksum-Deniz Ugur-Meltem Akçöl ⭕
+https://ha.vixolity.com/vs/tt32810861/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYzA1NTVlZjctODg0Yy00NDA3LWIwNGItZGMyMjM0NjgyY2FjXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Müslüm(2018)Biyografi-Dram-Müzik--Timuçin Esen-Zerrin Tekindo-rAyça Bingöl ⭕
+https://ha.vixolity.com/vs/tt7832124/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOWFiYjQ5MjYtYWY0NC00YzQyLWIyNGItZWU5MGYyMjY2YWU0XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Deliha 2 (2018)Komedi--Gupse Özay-Eda Ece-Aksel Bonfil ⭕
+https://ha.vixolity.com/vs/tt7871636/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNzAzZDM3OGMtZDVmZS00M2QzLTljNzMtYzM0ZjJmYWVmYWJjXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Hedefim Sensin (2018)Komedi--Ata Demirer-Demet Akbağ-Gonca Vuslateri ⭕
+https://ha.vixolity.com/vs/tt8493514/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOGI2ZTMwZTQtNmZiMC00ZTFmLWFkZmEtNmU4N2VjZGRiZDExXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Mucize 2: Aşk(2019)Drama-Tarih--Mert Turak-Fikret Kuskan-Biran Damla Yilmaz ⭕
+https://ha.vixolity.com/vs/tt8892900/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BN2FmMTM4YmItMGQxOC00OTFjLWI5NGEtYmZiMjcwZDIzY2VmXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Cem Yılmaz: Karakomik Filmler: Kaçamak (2019)Komedi-Bilimkurgu--Cem Yılmaz-Zafer Algöz-Özkan Ugur ⭕
+https://ha.vixolity.com/vs/tt8865546/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjBmNmJhNWMtOGQyMS00Y2ZhLWIxOWMtZWQ5NTJmN2M1MTdjXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Hababam Sınıfı 9 Yeniden (2019)Komedi--Altan Erkekli-Toygan Avanoglu-Yusuf Çim ⭕
+https://ha.vixolity.com/vs/tt8941422/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTc2ZjRiNGYtM2UzNy00OTljLTkzNTYtYzhiNjBkODNmMWE3XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Bizim İçin Şampiyon(2018)Biyografi-Dram-Romantik--Ekin Koç-Farah Zeynep Abdullah-Fikret Kuskan ⭕
+https://ha.vixolity.com/vs/tt9124428/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BY2I4OGE0NGEtY2YxYy00YzBkLWI0NDctNzhkMWIzNDg1ZmUzXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Cep Herkülü: Naim Süleymanoğlu(2019)Biyografi-Drama-Tarih-Spor--Hayat Van Eck-Selen Öztürk-Yetkin Dikinciler ⭕
+https://ha.vixolity.com/vs/tt9500372/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BM2Q1ZmJkYmEtYWE1My00MGU3LWE5ZDEtNGIyMjRjYzhiZDI1XkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Baldız (2025)Komedi--Aysegul Asar-Damla Aslanalp-Oya Basar ⭕
+https://ha.vixolity.com/vs/tt36469661/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNmQ0NjY5NzEtY2Q3YS00YTFjLWExMWQtNTRkMjIxNDI2Mjc5XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Mahşerin Üç Delisi (2024)Aksiyon-Komedi--Basak Dasman-Osman Findik-Yerkan Kahraman ⭕
+https://ha.vixolity.com/vs/tt8387526/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNWM3YTQwMzMtNDhiYy00NTZiLTgxNjEtYTBkMmUxMDcwYzA1XkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Romantik Hırsız (2024)Romantik-Drama--Birkan Sokullu-Esra Bilgiç-Firat Tanis ⭕
+https://ha.vixolity.com/vs/tt28355490/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYWFmYWRlYTAtYjY1My00NzRiLTgxZDEtZWE4NTU2NGJlYjliXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Tehlikeyle Flört (2015)Komedi ⭕
+https://ha.vixolity.com/vs/tt4675312/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZWYyZmY2ZjktYTY3OC00ZTA3LWEwY2QtNGM4N2VhNjE3MWE2XkEyXkFqcGc@._V1_QL75_UY281_CR5,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Turna Misali(2021) Sercan Can-Deniz Ceylan-Necmettin Çobanoglu ⭕
+https://ha.vixolity.com/vs/tt15511174/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZWI3OWFjMTctZDJlZi00ZDM0LTgxYTUtN2VhZDBjYjExMzI0XkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Evet-Hayır-Belki  (2025) She Said Maybe   Komedi-Romantik-Dram ⭕
+https://ha.vixolity.com/vs/tt36754289/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjYwNGM1ZmMtZWU1NC00OTEwLWExNDMtMjM5YzY4ZDFiODEyXkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Kıskanmak (2009)  Envy ⭕
+https://ha.vixolity.com/vs/tt1512894/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTFmODE2N2QtYjEyMy00OGExLWFjMjctNWEyZjJkYjdjNGUxXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Aşk Mevsimi (2024) Dram Romantik-Dilan Çiçek Deniz-Cem Yigit Üzümoglu-Firat Tanis ⭕
+https://ha.vixolity.com/vs/tt30050756/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNGM4M2E2NTEtNzU5Yy00MjViLWI2MTUtYWE0ZjM3OTRmYzU2XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Fidan (2024)  Dram ⭕
+https://ha.vixolity.com/vs/tt32828065/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYWExYjdjODQtNDVlMS00NTkyLThjNzgtMjhiOTVhYjFkMTQwXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Ask Sadece Bir An ( 2025 ) ⭕
+https://ha.vixolity.com/vs/tt35518081/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjRlNzFmYWUtOWE4NS00NDFjLWEzZGMtOTNhNzlhMzU2OTdjXkEyXkFqcGc@._V1_QL75_UY281_CR46,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Nemlizade (2024) ⭕
+https://ha.vixolity.com/vs/tt34339057/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BY2Q0NjIwN2UtYmZkZS00MDliLTgwNjctYzA2NmZlYmY1N2Y4XkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",0000 Kilometre (2024) ⭕
+https://ha.vixolity.com/vs/tt31852587/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmM3MDVmMWUtYzFlYy00ZDMyLTk2YzMtNmFlMjAwNmFhY2MzXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",Pelesenk Ailesi-Komedi-Tv filmi (2024) ⭕
+https://ha.vixolity.com/vs/tt21149488/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODQwOTQxNDMtMzNmMi00NWFmLThkZjItODQyOGY1Y2EwM2IzXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",TR Filme Gel (2024) ⭕
+https://ha.vixolity.com/vs/tt24516554/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNmI1ZmViMGUtNjY5MS00ODkwLWJjMDYtYjIwNjgxNDE4YzBhXkEyXkFqcGc@._V1_UX280_CR0,0,280,280_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",TR Turkler Cildirmis Olmali 2 Mavi Vatan (2024) ⭕
+https://ha.vixolity.com/vs/tt23667286/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmUwNGY5MWUtNDQ5ZS00Njc3LThiYWUtZjI5ZDg5MzJiN2M0XkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",TR Dilemma (2024) ⭕
+https://ha.vixolity.com/vs/tt31918070/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://tr.web.img3.acsta.net/c_310_420/pictures/22/08/09/12/01/4858797.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",TR Masal Satosu Gizemli Misafir (2022) ⭕
+https://ha.vixolity.com/vs/tt19850938/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjJmNTBiOWMtOGE3OS00OTljLWEzNGItMmFjMTYwNDRkYjAwXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",TR Vay Babam Vay (2021) ⭕
+https://ha.vixolity.com/vs/tt13324510/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMmVjNGY3YWMtNjI2MC00YzdlLWFmOTktM2QwMDdiNTc1NjAzXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ YERLI FILM ⭕" tvg-type="movie",TR Hic Bir Yere Cikmayan Yol (2022) ⭕
+https://ha.vixolity.com/vs/tt24517146/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjY3OWIwM2YtNzZhMy00ZTFkLTllMDAtNDQ5MWVlZTdmZDEwXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ FILM - KEMAL SUNAL ⭕" tvg-type="movie",Abuk Sabuk Bir Film (1990)(Komedi-Dram--Kemal Sunal-Siva Gerede-Murat Ilker) ⭕
+https://ha.vixolity.com/vs/tt0252189/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMzY4ODAzZWQtZTA4OS00MjE2LWE5OGYtMmMxNzQyOTkwY2M2XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ FILM - KEMAL SUNAL ⭕" tvg-type="movie",Keriz (1985)(Kemal Sunal-Perihan Savas-Ali Sen) ⭕
+https://ha.vixolity.com/vs/tt0252596/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNzhjMDg1NDUtMTBlMy00ZmEyLWI2NDctZTViYzE0MmQwMDM3XkEyXkFqcGc@._V1.jpg" group-title="🟪◆ FILM - KEMAL SUNAL ⭕" tvg-type="movie",Katma Değer Şaban(1985)(Kemal Sunal-Filiz Ersürer-Sevda Aktolga) ⭕
+https://ha.vixolity.com/vs/tt0252592/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDc3NjU4YmMtNDMxYi00ZmI2LWE3MWItZmM1Njg5NjExNTMzXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ FILM - KEMAL SUNAL ⭕" tvg-type="movie",Sosyete Şaban (1985)--Kemal Sunal-Perihan Savas-Kenan Pars ⭕
+https://ha.vixolity.com/vs/tt0253738/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMzdkZmY5NzQtMThmMS00Njc3LTgwNjEtYjkxMzc5YzhhYzBhXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ FILM - KEMAL SUNAL ⭕" tvg-type="movie",Zehir Hafiye(1989)--Kemal Sunal-Semsi Inkaya-Nur Gürkan ⭕
+https://ha.vixolity.com/vs/tt0253977/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/I/71BQ9tEcdJL._AC_UF894,1000_QL80_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Warm Bodies (2013) ⭕
+https://ha.vixolity.com/vs/tt1588173/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/I/81tIoweDPPL._AC_UF1000,1000_QL80_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Elysium (2013) ⭕
+https://ha.vixolity.com/vs/tt1535108/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjY0MDgwNTQ4OF5BMl5BanBnXkFtZTcwMzQzNjY3MQ@@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Quarantine (2008) ⭕
+https://ha.vixolity.com/vs/tt1082868/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTY4NjczNjE4OV5BMl5BanBnXkFtZTgwODk0MjQ5NjE@._V1_QL75_UX190_CR0,6,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Scouts Guide to the Zombie Apocalypse (2015) ⭕
+https://ha.vixolity.com/vs/tt1727776/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjhhZmE5YjQtNGFlNi00ZjdkLWJjODUtNDg2NDRiYjE3NDQyXkEyXkFqcGc@._V1_QL75_UX190_CR0,1,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Life After Beth (2014) ⭕
+https://ha.vixolity.com/vs/tt2581244/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/I/61tOqA9OkNS._AC_UF894,1000_QL80_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Housebound (2014) ⭕
+https://ha.vixolity.com/vs/tt3504048/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjk4N2U2YTAtNWEzZC00N2VmLTlkNDctMjg5YjI4OTExZTFhXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",The Book of Eli (2010) ⭕
+https://ha.vixolity.com/vs/tt1037705/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BM2RkYTg4YWQtNmE3Ny00MmE3LWJkNzQtZTFhNWNjOGM3OTZlXkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",The Wandering Earth (2019) ⭕
+https://ha.vixolity.com/vs/tt7605074/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjQ0NzA4NDcxM15BMl5BanBnXkFtZTgwMTk1NjUzOTE@._V1_QL75_UY281_CR1,0,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",The Girl with All the Gifts (2016) ⭕
+https://ha.vixolity.com/vs/tt4547056/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODU4ZTE5MWYtNmY2MC00NDkyLTk0NDgtNTk5YjgzMzc4NmQwXkEyXkFqcGc@._V1_QL75_UY281_CR3,0,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",The Fifth Element (1997) ⭕
+https://ha.vixolity.com/vs/tt0119116/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNzY1MDA2OTQ0N15BMl5BanBnXkFtZTgwMTkzNjU2NTM@._V1_QL75_UX190_CR0,10,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Mortal Engines (2018) ⭕
+https://ha.vixolity.com/vs/tt1571234/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjQ0Njc1OTczMl5BMl5BanBnXkFtZTgwMDM0MzY5NTM@._V1_QL75_UX190_CR0,6,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Patient Zero (2018) ⭕
+https://ha.vixolity.com/vs/tt3458254/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTg4NTYwNDc0MF5BMl5BanBnXkFtZTcwNDg1NzM5NA@@._V1_QL75_UY281_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Stake Land (2010) ⭕
+https://ha.vixolity.com/vs/tt1464580/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/0/0e/10_Cloverfield_Lane.png/250px-10_Cloverfield_Lane.png" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",10 Cloverfield Lane (2016) ⭕
+https://ha.vixolity.com/vs/tt1179933/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDExOWIwMDUtODkzYS00Yjg0LThkOTEtMjdjMzQ0NWNjMWU4XkEyXkFqcGc@._V1_QL75_UX140_CR0,1,140,207_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",The Colony (2013) ⭕
+https://ha.vixolity.com/vs/tt1160996/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/I/81vT+Wv1ncL._AC_UF894,1000_QL80_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Doomsday (2008) ⭕
+https://ha.vixolity.com/vs/tt0483607/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDQyYjRkYjktNDk1OC00ZWQyLThiOGItOTlhYjFmOTU5Mjk3XkEyXkFqcGc@._V1_QL75_UX140_CR0,1,140,207_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Into the Forest (2015) ⭕
+https://ha.vixolity.com/vs/tt2625810/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://tr.web.img3.acsta.net/pictures/21/11/08/10/03/3777037.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Finch (2021) ⭕
+https://ha.vixolity.com/vs/tt3420504/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/I/A10rCxMsRAL._AC_UF1000,1000_QL80_.jpg" group-title="🟪◆ FILM - KORKU ⭕" tvg-type="movie",Ajin: Demi-Human (2016) ⭕
+https://ha.vixolity.com/vs/tt6215712/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://image.tmdb.org/t/p/w500/euOxD7vHOAhaECCrY9hQsAxPSeS.jpg" group-title="🟪◆ FILM - WESTERN ⭕" tvg-type="movie",Five Fingers for Marseilles (2018)(Dram-Gerilim--Vuyo Dabula-Zethu Dlomo-Mphahlele-Hamilton Dlamini) ⭕
+https://ha.vixolity.com/vs/tt2396489/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMWM2MTA0OGMtNzQ5Mi00ZDJhLTg3ZDktOGZiOTAzOWYzYzBiXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - WESTERN ⭕" tvg-type="movie",Outlaw Johnny Black (2023)Western-Aksiyon-Komedi--Michael Jai White-Anika Noni Rose-Erica Ash ⭕
+https://ha.vixolity.com/vs/tt8667828/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTI3Y2Y4NDgtY2I1NS00M2JmLWI5NzEtYTQwYTUwZGQxYzZlXkEyXkFqcGc@._V1_QL75_UY281_CR1,0,190,281_.jpg" group-title="🟪◆ FILM - WESTERN ⭕" tvg-type="movie",Blazing Saddles (1974) Gümüş Eyerler  Vahşi Batı-Komedi ⭕
+https://ha.vixolity.com/vs/tt0071230/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/I/81hsQScniHL._AC_UF894,1000_QL80_.jpg" group-title="🟪◆ FILM - WESTERN ⭕" tvg-type="movie",Jane Got a Gun-Vahşi Batı-Dram-Aksiyon (2015) ⭕
+https://ha.vixolity.com/vs/tt2140037/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTlmZTU2ZmEtMDI3Mi00MTJjLWE4ZmYtM2ZiMGYxMmFlMGQ5XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - WESTERN ⭕" tvg-type="movie",Gunfight at Dry River -Vahşi Batı (2021) ⭕
+https://ha.vixolity.com/vs/tt9168164/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/I/91HsSvjnkVL._AC_UF894,1000_QL80_.jpg" group-title="🟪◆ FILM - WESTERN ⭕" tvg-type="movie",The Sisters Brothers-Western-Dram-Komedi (2018) ⭕
+https://ha.vixolity.com/vs/tt4971344/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/e/ec/Magnificent_Seven_2016.jpg" group-title="🟪◆ FILM - WESTERN ⭕" tvg-type="movie",The Magnificent Seven ⭕
+https://ha.vixolity.com/vs/tt2404435/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjhlN2EyNGUtY2U4YS00ZTQ3LTg0NTgtNGIxZmVhMDlmMjIyXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Street Fighter (2026) (Aksiyon-Fantastik--Noah Centineo-Andrew Koji-Callina Liang) ⭕
+https://ha.vixolity.com/vs/tt27419420/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODcwOTdjZTItZDA5Zi00YzgwLTkwMmQtNTk2Zjc2ZDc1ZjlkXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Guarding Stars (2026)(Komedi-Romantik--Leighton Meester-Jared Padalecki-Andie MacDowell) ⭕
+https://ha.vixolity.com/vs/tt6611324/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTgyNTZmNTItZjYxOS00Nzk0LWE4MGMtZWE1M2ZkZTk0MmU2XkEyXkFqcGc@._V1_QL75_UY281_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Being Heumann (2026)(Dram-Tarih--Ruth Madeley-Dylan O'Brien-Madeline Delp) ⭕
+https://ha.vixolity.com/vs/tt15095848/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYWEzOTg5ZWQtODE1Mi00NzFiLTllYWQtYzk4ZTQ0NjI4YzVjXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Heartland (2026) (Gerilim-Gizem-Müzik--Jessica Chastain-Carter Faith-Garrett Hedlund) ⭕
+https://ha.vixolity.com/vs/tt38213251/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjVhODFmODItMWRjNi00ZjNjLTg1YmQtMjdlZTZkYWFiNjJlXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",İyi Avukat-(2026)(Gerilim-Dram--Laurent Lafitte-Anthony Bajon-Mélanie Laurent) ⭕
+https://ha.vixolity.com/vs/tt39453578/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDBmN2E2YTQtMWE2Ni00ZjMxLWE4NGItODk2ZDZjZDU0MjdlXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",The Mongoose (2026) (Aksiyon-Gerilim--Liam Neeson-Marisa Tomei-Ving Rhames) ⭕
+https://ha.vixolity.com/vs/tt13611778/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNGI4ODQ1NGQtMTVmZS00NzcwLThmNWUtMTI4MDhkNDAyZDI0XkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Apocalypse Z: New World (2026)(Aksiyon-Gerilim-Korku--Carlos Alcaide-Julia Martíne-zMario Mayo) ⭕
+https://ha.vixolity.com/vs/tt37522541/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjIyYWYyMzEtMDkwOC00NDk0LWEwYzItNTk1NWYxNWEwMjA5XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Ali G: Who Iz I? (2026) (Komedi--Sacha Baron Cohen-Morgana Robinson-Alpha Miknas) ⭕
+https://ha.vixolity.com/vs/tt43655467/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTYzNzc5NjctZjg5OC00NzRmLWFkODAtZDU2NDBhNmRkNzhjXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Otis Kasırgasının Tam Ortasında (2026)(Dram--Benny Emmanuel-Kristyan Ferrer-Mónica Del Carmen) ⭕
+https://ha.vixolity.com/vs/tt37961714/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZWE4OWU5ZTItY2YyOS00ZDc0LTk2M2UtYTAyY2I2YzFiZGJhXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",The Storm (2026) (Komedi-Dram--Gustaf Skarsgård-Aliette Opheim-Filip Berg) ⭕
+https://ha.vixolity.com/vs/tt37070354/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMGI0ZGU0M2YtZWRlYS00ODc5LTg2MjMtYjJkNWIwMzBjNWY4XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",A Sad and Beautiful World (2025)(Romantik-Dram-Komedi--Mounia Akl-Hasan Akil-Julia Kassar) ⭕
+https://ha.vixolity.com/vs/tt32622406/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTc0MzllMTgtNWRiYS00NzFhLTk1YjktNjY2YzY3NTk3OGYwXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Tow-Yolda Kaldım (2026)(Dram--Rose Byrne-Jason Cottle-Elsie Fisher) ⭕
+https://ha.vixolity.com/vs/tt21045208/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNmY1NmU5NjMtYjU2YS00YjI5LWExNDItNDA3N2M5YWJiZDhiXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Soulm8te (2026)(Korku-Bilin-Kurgu-Gerilim--Lily Sullivan-David Rysdahl-Claudia Doumit) ⭕
+https://ha.vixolity.com/vs/tt32654916/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTk4NzRmNGUtOTg3Zi00Y2M1LTllYTktNjc1YTI2YmZkOGMyXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Öğrenci Ofisi (2019)(Dram-Komedi-Aile--Zita Hanrot-Liam Pierron-Soufiane Guerrab) ⭕
+https://ha.vixolity.com/vs/tt8783532/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYWNkMTE5ZjItYTY1NS00Yjc4LWExNmItZGEwMThjODQwYjZiXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Menajerimi Arayın (2026)(Komedi-Dram--Camille Cottin-Laure Calamy-Thibault de Montalembert) ⭕
+https://ha.vixolity.com/vs/tt38267923/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjdkMTRlZGItNDdkMS00NDIwLTkyYzktNDNiYjYwNjdkMzEyXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Drawn Together (2026)(Romantik-Dram-Gerilim--Ester Expósito-Hugo Diego Garcia-Pablo Molinero) ⭕
+https://ha.vixolity.com/vs/tt36073210/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BM2VmYWEzM2UtODNjZi00YTk1LWEzZjEtNzY4OGU0YTdkNmJmXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Mayday (2026)(Aksiyon-Macera-Gerilim--Ryan Reynolds-Kenneth Branagh-Marcin Dorocinski) ⭕
+https://ha.vixolity.com/vs/tt28014327/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTJjMDk1NzAtMGVmNS00NTFmLWFlOTQtZDk5M2I2NjZiZDdlXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Scary Movie-Korkunç Bir Film (2026)(Komedi-Korku--Marlon Wayans-Shawn Wayans-Anna Faris) ⭕
+https://ha.vixolity.com/vs/tt32093575/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZDE5Y2QxMDYtNzVlYi00NDEyLWIxMzgtNDc3MjI5MDM1ZGEzXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Nando Entre Dois Mundos: Um Filme Sintonia (2026)(Dram-Gerilim-Suç--Adri Duarte-Christian Malheiros-Duda Pimenta) ⭕
+https://ha.vixolity.com/vs/tt43640198/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://www.dizimom.surf/wp-content/uploads/2026/08/dont-say-good-luck.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",Bana Şans Dileme (2026)( Komedi-Müzik-Dram--Sunny Sandler-Melanie Lynskey-Max Greenfield) ⭕
+https://ha.vixolity.com/vs/tt36590417/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjliM2QzMTYtYWY1ZS00YThjLTkxYmQtMTI4MTc0MzVmYWM5XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - YeniEklenenler ⭕" tvg-type="movie",His Girlfriend and Me (2026) (Komedi--Kostja Ullmann-David Kross-Janina Uhse) ⭕
+https://ha.vixolity.com/vs/tt38662472/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjBhMjk2NmQtY2JhOC00OTIzLTkzZjItNjA2NWM3OTkzNzA5XkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Ladies First-Önce Kadınlar (2026)(Komedi--Sacha Baron Cohen-Rosamund Pike-Tom Davis) ⭕
+https://ha.vixolity.com/vs/tt34611082/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://www.filmbol.org/wp-content/uploads/remarkably-bright-creatures-2026-04.webp" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Olağanüstü Akıllı Yaratıklar - Remarkably Bright Creatures(2026)(Dram--Sally Field-Lewis Pullman-Colm Meaney) ⭕
+https://ha.vixolity.com/vs/tt33100314/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNzllNmRlN2EtMDQyOC00ODJjLTg4OWQtZDNmNGU3YzlkNjc1XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Michael (2026)(Dram-Tarih--Jaafar Jackson-Nia Long-Colman Domingo) ⭕
+https://ha.vixolity.com/vs/tt11378946/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODQxYzE1NDQtOGQ2Zi00YWQ2LTgwMTktODM5YTk4ODI5MTYzXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Pizza Movie (2026)(Komedi--Gaten Matarazzo-Sean Giambrone-Lulu Wilson) ⭕
+https://ha.vixolity.com/vs/tt37209937/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTRmMTE4MmYtOWRmNi00ZDJjLWFmY2UtNTliMzlkNTUzNDRjXkEyXkFqcGc@._V1_QL75_UX190_CR0,28,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Pretty Lethal-Ölümcül Zerafet (2026)(Aksiyon-Gerilim--Maddie Ziegler-Lana Condor-Lydia Leonard) ⭕
+https://ha.vixolity.com/vs/tt26678938/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjc5ZjYyMTAtNGExNy00OGQwLWE0MDktYmZiMjBjNGNiMTM3XkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",It Takes a Village-Küçük Köyün Büyük Gücü (2026)(Romantik komedi--Artur Barcis-Angelika Cegielska-Swiatek-Filip Gurlacz) ⭕
+https://ha.vixolity.com/vs/tt38681815/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTFjMTgyMzItZDMwMC00NzEzLThmOWItYjg2YjU2MTU5NjgyXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Eat Pray Bark-Konuş-Hvla-Değiş (2026)(Komedi--Alexandra Maria- LaraDevid Striesow-Anna Herrmann) ⭕
+https://ha.vixolity.com/vs/tt39465484/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODQ3MDY2NjItZTg4NC00MjUxLWE4ZWYtNDMwNDI0Y2NhYTIxXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Pavane (2026)Romantik-Dram--Ko Ah-sung-Moon Sang-min-Byun Yo-han ⭕
+https://ha.vixolity.com/vs/tt39387657/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZDYwZjZiYWItMWVlYi00NzVmLThmNDYtMjQzZDExYzI5ZmQ4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Hellfire (2026)Aksiyon-Gerilim--Stephen Lang-Scottie Thompson-Michael Sirow ⭕
+https://ha.vixolity.com/vs/tt14507394/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BN2QyYzM3NTItNWE1NC00N2U0LTk2NTItNWVlZmNkYWE1ZTAyXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Street Flow 3 (2026)Banlieusards 3-Dram--Enzo Bour-Jammeh Diangana-Bakary Diombera ⭕
+https://ha.vixolity.com/vs/tt37800570/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZDVlYWM2YjAtZTUxMS00OWEwLWI4YWMtNmFhMjU3MDY4OGJkXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",The Bluff (2026) Aksiyon-Macera-Dram--Priyanka Chopra Jonas-Karl Urban-Safia Oakley-Green ⭕
+https://ha.vixolity.com/vs/tt14181714/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZWI0YjA4OWQtM2Q3Yy00OGJjLWE1ODEtNmEyYjk4NWMwMjRhXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",ディスイズアイ (2026)This Is I (2026)Japon-Biyografi-Müzik--Haruki Mochizuki-Tae Kimura-Seiji Chihara ⭕
+https://ha.vixolity.com/vs/tt39196792/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMWJmYjcwMTMtMDU1ZC00ZGI5LTlmZDAtODI3NDA2ZTE5ZGVlXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Mercy (2026)Merhamet yok--Bilim-Kurgu-Aksiyon-Gerilim--Chris Pratt-Rebecca Ferguson-Kali Reis ⭕
+https://ha.vixolity.com/vs/tt31050594/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZGU2M2Y1YTItMWYxNS00NDYxLThhOTYtNjNhOWUzNjA3MTYwXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",28 Years Later: The Bone Temple (2026)Korku-Gerilim-Bilim-Kurgu--Jack O'Connell-Alfie Williams-Connor Newall ⭕
+https://ha.vixolity.com/vs/tt32141377/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNzhmM2U5ZTktY2U1Yy00NjU3LTllYjktNzJhM2VlMjJhYjY4XkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Accused (2026)Dram-Gizem--Konkona Sen Sharma-Pratibha Ranta-Sukant Goel ⭕
+https://ha.vixolity.com/vs/tt39631179/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmMyMWFmYjMtY2Y3ZS00MTBmLWI1NWQtZTMxMzdmN2Y4ZDYzXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Firebreak (2026) Alevlerin Ortasında-Gerilim-Dram--Belén Cuesta-Joaquín Furriel-Diana Gómez ⭕
+https://ha.vixolity.com/vs/tt33474179/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNjc1NjBjOTQtNzQwNy00OWEwLTk0ZDEtMWQ1YTM3NzE4OTQ1XkEyXkFqcGc@._V1_QL75_UY281_CR1,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",The Swedish Connection (2026)Dram-Tarih-Savaş--Henrik Dorsin-Sissela Benn-Jonas Karlsson ⭕
+https://ha.vixolity.com/vs/tt28793125/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMGU2Y2Q0MGQtODAxZS00MGQ0LWI1NjAtMWE1MTVhNDY3OGQyXkEyXkFqcGc@._V1_QL75_UY281_CR46,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Kaçırıldı: Elizabeth Smart (2026)Polisiye-Belgesel--Elizabeth Smart-Mary Katherine Smart-Ed Smart ⭕
+https://ha.vixolity.com/vs/tt39140662/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjkwYWYwMTctM2MyZi00MzM1LWFmNjktNDQxZGU4MzU0NDYwXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Grizzly Night (2026)Drama--Charles Esten-Oded Fehr-Brec Bassinger ⭕
+https://ha.vixolity.com/vs/tt28500290/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BY2E5MDI0ZjMtYjZlNy00YzFjLTlmNTAtMjA0MDEzZmYwZDdiXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Pose (2026)Turn Up the Sun!-Gerilim--James Mc Avoy-Kristin Zakala-Aisling Franciosi ⭕
+https://ha.vixolity.com/vs/tt29713815/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZDRjZTJlYmQtZjMzMC00Y2U3LThjOWYtNDEzYmI0OWUyZWFmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Queen of Chess (2026)Biyografi-Dökümantasyon--Tatev Abrahamyam-Harut Akopyan-Garry Kasparov ⭕
+https://ha.vixolity.com/vs/tt39162904/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOWEzM2IzZTMtYzA2Yi00NjY0LWE1ODktNTllZmI3ZTI1MzBmXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",Greenland: Kıyamet (2026)-Greenland 2: Migration--Gerard Butler-Morena Baccarin-Roman Griffin Davis ⭕
+https://ha.vixolity.com/vs/tt14850054/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTJhNTJiOTItYjk4Yy00MjliLWJmZTgtYjA2YTVjOGZlMGQ2XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2026 ⭕" tvg-type="movie",The Rip (2026)Aksiyon-Gerilim-Suç-Matt Damon-Ben Affleck-Steven Yeun ⭕
+https://ha.vixolity.com/vs/tt32642706/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmY0N2YzMTItYmQyNi00MjdjLTk4NDYtOGU5NzhkM2RiMmEzXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Is This Thing On? (2025)(Komedi-Dram--Will Arnett-Laura Dern-Andra Day) ⭕
+https://ha.vixolity.com/vs/tt28083456/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjg3NzY0N2ItZGFlMy00NzAzLTk2NjItMDk2YTU3ZWU0MDA1XkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",No Other Choice (2025)(Komedi-Suç-Dram--Lee Byung-hun-Son Ye-jin-Woo Seung Kim) ⭕
+https://ha.vixolity.com/vs/tt1527793/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNmQzM2VkMjUtMGRmYS00MDU1LTg0YTAtMjJhNzRkOTYyOGVjXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Clayburn Cox: So Here's The Thing (2025)(Komedi--Clayburn Cox) ⭕
+https://ha.vixolity.com/vs/tt36719461/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODc0NGI2NDItZGI2Yy00YzRhLTkwMDYtZTViMTRlMGE3MzFkXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Jester 2 (2025)(Korku--Michael Sheffield-Kaitlyn Trentham-Jessica Ambuehl) ⭕
+https://ha.vixolity.com/vs/tt37334010/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZDYxY2I1OGMtN2Y4MS00ZmU1LTgyNDAtODA0MzAyYjI0N2Y2XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Avatar: Fire and Ash (2025)(Fantezi-Bilim-Kurgu--Sam Worthington-Zoe Saldaña-Sigourney Weaver) ⭕
+https://ha.vixolity.com/vs/tt1757678/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTE4MmJiYzQtZDYyZi00MDM2LTkzMTItODI3OTM4M2JmNWU4XkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Carman Ailesinin Gizemi (2025)Belgesel-Gerilim-Suç--Nathan Carman-Eric Gempp-Sharon Hartstein ⭕
+https://ha.vixolity.com/vs/tt31137117/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTA5MTQ2NmEtZGNiYy00MjAzLTgyNDctOTgzN2VmN2Y2YzhlXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Summer of 69 (2025)Komedi-Dram--Chloe Fineman-Sam Morelos-Matt Cornett ⭕
+https://ha.vixolity.com/vs/tt32378300/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BY2RiYzdiYzEtNzc5Yy00NzM1LWFmMmMtOTRlZGM3NTg4NGRhXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Bikini Nuns (2025)Suç--Nicky Cheung-Nick Field-Reid Hayes ⭕
+https://ha.vixolity.com/vs/tt33056211/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjY0ODI2ODQtNGI3OS00NmY2LWJjODItYjRhOThjMzRjMjMzXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Reverence(2025)Gerilim--Adam Hampton-Gattlin Griffith-Ryan Francis ⭕
+https://ha.vixolity.com/vs/tt27817912/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDJiNWFmNDItZDhjOS00NDRmLTk4ZjgtYzM1YmMxNGZkN2EwXkEyXkFqcGc@._V1.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Last Viking(2025)Komedi-Polisiye-Dram--Mads Mikkelsen-Nikolaj Lie Kaas-Sofie Gråbøl ⭕
+https://ha.vixolity.com/vs/tt27817389/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZGE4NzJiNTUtNWQ3Mi00ZGE5LWI3NmUtMjQwNWIxMWMyZDA2XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Springsteen: Deliver Me from Nowhere (2025)Biyografi-Dram-Müzik--Jeremy Allen White-Jeremy Strong-Paul Walter Hauser ⭕
+https://ha.vixolity.com/vs/tt31923069/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmM4Yzg5YzMtYjNlZi00NjQ0LTg4YzEtZGYzZjNiMTIzMjI3XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Kazara Kaçış Sürücüsü (2025)Gerilim-Dram--Hiep Tran Nghia-Dustin Nguyen-Dali Benssalah ⭕
+https://ha.vixolity.com/vs/tt22751422/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZWJhMjA5Y2EtMzYzMC00ZTBjLWE2NGItMmQxZDI4YWMzYWM1XkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Polar Opposites (2025)Komedi-Romantik--Rhiannon Fish-Markian Tarasiuk-Dean McDermott ⭕
+https://ha.vixolity.com/vs/tt34937026/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYmNhYzg4MjEtYjI3Yy00ZDNiLWIwNjUtMzFlODQ0ZmZmZmUxXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Islands (2025)Gerilim-Dram-Suç--Sam Riley-Stacy Martin-Jack Farthing ⭕
+https://ha.vixolity.com/vs/tt27796126/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjE5ODE0MzgtOWFlZC00OGYwLThmYTMtNWU3YTNjNmMxOGZhXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Beyond Limits: Into the ADHD Mind: Rising Above Failure (2025)Macera-Doküman--Simon Blair ⭕
+https://ha.vixolity.com/vs/tt35707244/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYzE3ODQyZmItMmQ1NC00NjA1LTllMGEtYTRmNTFhZmY2NTM3XkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Alappuzha Gymkhana (2025)Aksiyon-Komedi-Dram--Naslen-Lukman Avaran-Ganapathi ⭕
+https://ha.vixolity.com/vs/tt29884526/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDQ5ZmY0OWYtOTYzZi00Mzg5LWE3N2EtMjYwZTAzZmJhYjkyXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Hamnet (2025) Biyografi-Drama-Tarih-Trajedi--Jessie Buckley-Paul Mescal-Zac Wishart ⭕
+https://ha.vixolity.com/vs/tt14905854/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZGI0YTBlMGMtYjA4NS00N2M4LTk3NjQtYjZhYTJlODNlZmUzXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Dutchman (2025)Gerilim-Drama--André Holland-Kate Mara-Stephen McKinley Henderson ⭕
+https://ha.vixolity.com/vs/tt29214162/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODE1YTVlMWUtMmQ2NS00OGYwLTlkY2UtY2MzNzk1MzQ5NGQyXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Affinity (2025)Aksiyon -Drama-Bilimkurgu--Louis Mandylor-Marko Zaror-Brooke Ence ⭕
+https://ha.vixolity.com/vs/tt6105978/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMWFkYTM1NWUtMzU1Yi00NjEwLThmZGItNjQwZTZjMzBhMDZkXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Last Days (2025)Mcera-Biyografi-Dram--Sky Yang-Radhika Apte-Marny Kennedy ⭕
+https://ha.vixolity.com/vs/tt27977862/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTIzNmQzYzUtNTdlNi00NmY5LThmNTYtMGFmZjUxMTgzOGNmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Lost Bus (2025)Biyografi-Drama-Tarih-Dökümantasyon--Matthew McConaughey-America Ferrera-Yul Vazquez ⭕
+https://ha.vixolity.com/vs/tt21103218/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNmYyMTY0NTItY2Y1ZS00MzdkLTk1NzMtZWVhNTM1YTA2YWU1XkEyXkFqcGc@._V1_QL75_UX140_CR0,0,140,207_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Hierarchy (2025)Aksiyon-Drama--Chiderah Uzowulu-Xavier Alvarado-Neyla Cantu ⭕
+https://ha.vixolity.com/vs/tt13540044/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjBhN2Y5NmMtODZjYy00ZDQxLTg2OTYtOTBhYTU4MTA1OTUyXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Under Fire (2025)Aksiyon-Drama-Gerilim--Dylan Sprouse-Mason Gooding-Odette Annable ⭕
+https://ha.vixolity.com/vs/tt32212611/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTNlMTk1YTItOWYxNi00ZWIzLTkyOWEtNTJmMzk4NmIyN2NmXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Anaconda (2025) Komedi--Aksiyon--Jack Black-Paul Rudd-Steve Zahn ⭕
+https://ha.vixolity.com/vs/tt33244668/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTUxOWRkN2UtZjBlMS00NWU0LWE2M2ItZmY5MDJjMzlhYTk4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Downton Abbey: The Grand Finale (2025)Drama--Marilyn Cutts-Dominic WestLorna-Nickson Brown ⭕
+https://ha.vixolity.com/vs/tt31888477/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjkyZTA5NzAtYWU3Zi00MWM4LTgxNzAtNDQxY2JmNjMwYjk4XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Companion (2025)Kusursuz Arkadaş-Gerilim-Bilimkurgu--Sophie Thatcher-Jack Quaid-Lukas Gage ⭕
+https://ha.vixolity.com/vs/tt26584495/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTI4ZmRlOWYtOWZiNC00MzAzLTliZmItYThlOGUwZmI2NjAxXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Astronaut (2025)Bilim Kurgu-Gerilim-Korku--Kate Mara-Laurence Fishburne-Gabriel Luna ⭕
+https://ha.vixolity.com/vs/tt13964560/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmQ3NmIxNTgtYjFiNS00NzliLWI0YzAtZDkxY2E0YWIxZDEwXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Five Nights at Freddy's 2 (2025)Korku-Gizem-Gerilim ⭕
+https://ha.vixolity.com/vs/tt30274401/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTc4NGFlYjMtOWZmZC00NzJiLTk2NDUtNWJmMjgyNDIwMWYwXkEyXkFqcGc@._V1_QL75_UX190_CR0,1,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Wildcat (2025)Aksiyon-Gerilim ⭕
+https://ha.vixolity.com/vs/tt36153493/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDExYmE3ZDgtMDhmYy00OTQ1LWI5OTktMzJkOTIwNzc0MDBkXkEyXkFqcGc@._V1_QL75_UY281_CR11,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",All the Empty Rooms (Short -34 dk 2025)Dokumentary ⭕
+https://ha.vixolity.com/vs/tt37798645/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTVjMzNmZGYtOWU5NS00NDYzLThhZTktZGNlODIwYWVhMDRmXkEyXkFqcGc@._V1_QL75_UX190_CR0,10,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Black Phone 2  (2025)-Siyah Telefon 2   Korku-Gerilim ⭕
+https://ha.vixolity.com/vs/tt29644189/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNGE5MzFlZTItMzZkMC00MTkwLWIwMDMtYmExYjdhYWFiNzJkXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",A Time for Bravery (2025)Komedi -Aksiyon ⭕
+https://ha.vixolity.com/vs/tt37961727/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTVlNDY1OWUtMjFmNy00MjA4LThiNWEtNzRjMGM2MGUzNjZmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Soul on Fire (2025)Biyografi-Dram ⭕
+https://ha.vixolity.com/vs/tt28078628/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDk4YzUwZGQtNWViMi00ZmRkLTlhYjAtOTVhNTY1MWYxNDEzXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Köln 75 (2025)Biyografi-Dram-Müzik ⭕
+https://ha.vixolity.com/vs/tt20414360/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BM2VmMzRkYzgtMzg2ZC00OTFkLTkwMTYtNTMxNjM2YzI1MjgyXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Conjuring: Last Rites (2025)Korku-Gizem-Gerilim ⭕
+https://ha.vixolity.com/vs/tt22898462/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNWFjODc1NDYtNTAzMS00NDdjLTk3ZDItNTJjMDcwZTY0NWU1XkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",A Very Jonas Christmas Movie(2025)Tam Bir Jonas Noel Filmi-Komedi-Müzikal ⭕
+https://ha.vixolity.com/vs/tt35600079/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZThkNDM1MGItYjYxZC00ZjJlLTk2YjMtYWJkZGU2MGFmYWFmXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Lefter: Bir Ordinaryüs Hikayesi(2025)Spor-Biyografi ⭕
+https://ha.vixolity.com/vs/tt34433451/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMGJlN2VhODktNjkyNS00MDYyLWEyZjktNWM4YTJiN2U0ZWViXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Eddie olmak (2025) Being Eddie--Belgesel Biyografi ⭕
+https://ha.vixolity.com/vs/tt35627915/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYzYzNDYxMTQtMTU4OS00MTdlLThhMTQtZjI4NGJmMTZmNmRiXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Frankenstein (2025) Korku-Kara Fantezi ⭕
+https://ha.vixolity.com/vs/tt1312221/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNWJlZjE1OWItN2QwYi00YTBlLTlkMzItOGYwOTVlYWJlNmRkXkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Bölük Pörçük-Bir Tuncel Kurtiz Biyografisii (2025)All Over the Place-A Portrait of Tuncel Kurtiz ⭕
+https://ha.vixolity.com/vs/tt36503240/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTI1MDIzNmMtNzM3NC00YzU5LWI3YzctNWE0MTQ0Njc0YzM3XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Tyler Perry's Finding Joy (2025) Drama ⭕
+https://ha.vixolity.com/vs/tt31193547/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BY2VjNmE3ZTctZjAyNS00Yjk0LTg3NGYtNDMwNzIwN2JiNWJjXkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Rats: A Witcher Tale (2025)Fareler:Bir Witcher Hikayesi- Aksiyon ⭕
+https://ha.vixolity.com/vs/tt28283547/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjZjMGRjNGYtMTNhNC00MWM3LTg0NGUtN2U4MmM2ZjlkY2Q3XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Last Gunfight (2025) Aksiyon ⭕
+https://ha.vixolity.com/vs/tt36589671/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTBhNWJjZWItYzY3NS00M2NkLThmOWYtYTlmNzBmN2UxZWFjXkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Weapons (2025) Korku - Gizem ⭕
+https://ha.vixolity.com/vs/tt26581740/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://deuclick.com.br/wp-content/uploads/2025/08/768x516-Data.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Uma Mulher Sem Filtro (2025) Komedi ⭕
+https://ha.vixolity.com/vs/tt31974262/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmYxZjA5YmItMjJkYi00NzllLWJjMzgtZjFjZjBlZGQwMmRkXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Perfect Neighbor(2025) Mükemmel Komşu ⭕
+https://ha.vixolity.com/vs/tt34962891/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTcyMDczNjYtNzE4ZC00MmNkLWE2YjItOWE4YmMxMDgxNGIwXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Balloonist (2025) De Ballonvaarder   Dram Komedi ⭕
+https://ha.vixolity.com/vs/tt38346012/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjM4MzM2MjgtNjljMC00OWU4LWFkNGMtODI5NmJkOTU2MjA0XkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Ateş Hattı (2025)A Line of Fire      Aksiyon  Gerilim ⭕
+https://ha.vixolity.com/vs/tt33712667/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOGM5MzA3MDAtYmEwMi00ZDNiLTg4MDgtMTZjOTc0ZGMyNTIwXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",The Fantastic Four: First Steps (2025) Fantastik Dörtlü: İlk Adımlar ⭕
+https://ha.vixolity.com/vs/tt10676052/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTg4NmRhNGUtOWFjMy00YzIwLWIzZDQtMmIyYmIxOTNiMzg2XkEyXkFqcGc@._V1_QL75_UX820_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Swiped (2025) Dökümantasyon-drama-Biyografi ⭕
+https://ha.vixolity.com/vs/tt31909270/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BODUyOTc1ZDYtNjc5Ny00MzRkLTg5MDQtYTU3ZjM1MTExY2Y4XkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Fall for me (2025) Aşk Tuzağı ⭕
+https://ha.vixolity.com/vs/tt32543884/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjg1ZGRiMTEtYmU4Zi00NTkwLWJmODQtMjU3MTAyMGQ2OGZlXkEyXkFqcGc@._V1_QL75_UY207_CR0,0,140,207_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Superman (2025) ⭕
+https://ha.vixolity.com/vs/tt5950044/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/9619824.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Final Destination: Bloodlines-Son Durak: Kan Bağı (2025) ⭕
+https://ha.vixolity.com/vs/tt9619824/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/9603208.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Görevimiz Tehlike - Son Hesaplaşma-Mission: Impossible - The Final Reckoning (2025) ⭕
+https://ha.vixolity.com/vs/tt9603208/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/0/07/Fight_or_Flight_poster.jpeg/250px-Fight_or_Flight_poster.jpeg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Fight or Flight -Aksiyon -Gerilim-(2025) ⭕
+https://ha.vixolity.com/vs/tt13652286/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://b6s54eznn8xq.merlincdn.net/Uploads/Films/bir-minecraft-filmi-20253211317126bc4d00c623d4570be019b794bd05724.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Bir Minecraft Filmi (2025) ⭕
+https://ha.vixolity.com/vs/tt3566834/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmM4ZjNhMGYtM2M5Mi00OGJhLTk4YjEtZjMwOGVlMjRiMjU0XkEyXkFqcGc@._V1_QL75_UY281_CR1,0,190,281_.jpg" group-title="🟪◆ FILM - 2025 ⭕" tvg-type="movie",Meet the Khumalos (2025) ing ⭕
+https://ha.vixolity.com/vs/tt36242582/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTEzYTFkMDctNzY0ZS00MGZhLTg3MGItZmY0ZTc0NTFiYjk3XkEyXkFqcGc@._V1_QL75_UY281_CR18,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Mutluluk Şimdi Başlıyor (2023)(Komedi-Dram-Romantik--Ellie Kemper-Luke Grimes-Nico Santos) ⭕
+https://ha.vixolity.com/vs/tt15509244/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://image.tmdb.org/t/p/w500/w29k8dhlSZHwGP9TucXiQ28oqk0.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Köpekler Firarda (2023) ⭕
+https://ha.vixolity.com/vs/tt26448350/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOWU4ZDBkNjAtMTk0ZS00ZDVmLTgwMDMtNmE5NzJhMTZhYWJiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Denizlerin Kızı (2023)(Macera-Biyografi-Aile--Alyla Browne-Teagan Croft-Cliff Curtis) ⭕
+https://ha.vixolity.com/vs/tt2353868/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYzI4MWM4YzItNzU2NS00MjAzLWExMTUtZTUyMWNlMTYxMjIxXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Finist: The First Warrior-Финист. Первый богатырь(2024)(Macera-Fantezi-Aile--Yuliya Peresild-Pavel Priluchnyy-Elena Yakovleva) ⭕
+https://ha.vixolity.com/vs/tt24218164/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMmEyNmVjZDgtMmMxNC00NGFiLWJjY2UtM2ZhMzEwZjRjNmRkXkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Perde Arkası: Air McNair Cinayeti (2024)(Suç-Belgesel-Spor--Steve McNair-Robert Gaddy-Jeff Fisher) ⭕
+https://ha.vixolity.com/vs/tt33038082/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYWZlZmIzMzctMDg3ZC00M2QwLTgyZWUtYjUxNzMxMmMwZDY4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Firar: Kaçak Âşıklar (2024)(Suç-Belgesel--Joy Behar-Mike Blakely-Joyce Brawley) ⭕
+https://ha.vixolity.com/vs/tt33058713/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNWEyOWI4ODItOGNjOS00YjI0LTljZTItOWM4N2Y1NDQxNzY1XkEyXkFqcGc@._V1_QL75_UY281_CR2,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Jennifer Pan Ne Yaptı? (2024)(Suç-Belgesel--Jennifer Pan-Bill Courtice-Alan Cooke) ⭕
+https://ha.vixolity.com/vs/tt31747163/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNGE0ZWM2ZTQtY2NkNi00ODI0LWFiNmUtMzI0MzFmYTNhYmFhXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Mother Mafia (2024)(Aksiyon-Nikola McGregor-Tauria B. Raynor-Yuhannah Anderson-Deen) ⭕
+https://ha.vixolity.com/vs/tt27698170/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTc4ZjM2YTktYmNmNS00ZGNmLWJiYTYtMmU3Y2Q3OTdkYjgyXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",The Fix (2024)(Aksiyon-Bilim-Kurgu--Grace Van Dien-Daniel Sharman-Keenan Arrison) ⭕
+https://ha.vixolity.com/vs/tt10284944/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BOGM3MWIzZDQtNGI1My00MWQ0LWEyZDItYzc0NDU5NzczOWFkXkEyXkFqcGc@._V1_QL75_UY281_CR1,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Robin and the Hoods (2024)(Macera-Fantazi-Aile--Darcey Ewart-Naomie Harris-Gwendoline Christie) ⭕
+https://ha.vixolity.com/vs/tt21326904/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjUyMDFkY2UtMTE0NS00OGNiLWI0NTItNjU3N2RmZTI4YjExXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Gece Kasabı (2024)Aksiyon-Korku--Turlough Convery-Benny O. Arthur-Jacqueline Moré ⭕
+https://ha.vixolity.com/vs/tt28662887/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZGRkOWUzMGQtOTJkMy00ZDVkLTkxM2MtZTU3MGExYzQ1ZjRiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Sahte Kitap (2023)Macera-Komedi-Tarih--LaKeith Stanfield-Omar Sy-Anna Diop ⭕
+https://ha.vixolity.com/vs/tt22866358/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjdiMjdhYjAtYWRkNC00ZDRhLTliMTUtMTU5ZTdhMDBkYmVhXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Sömürgeciler (2023)Dram-Tarih--Mark Stanley-Camilo Arancibia-Benjamin Westfall ⭕
+https://ha.vixolity.com/vs/tt10370812/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjBiMDZjMzMtYzRjYS00ODc0LTlmNDEtYjQxYjJkYjdhODdkXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Apocalypse Z: The Beginning of the End (2024)Aksiyon-Korku-Gerilim--Francisco Orti-zIria del Río-José María Yazpik ⭕
+https://ha.vixolity.com/vs/tt27599851/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYzc4MWY1NGEtMjg2ZS00MzM0LWFiNWMtMTI5ODMzZjhiNjAyXkEyXkFqcGc@._V1_QL75_UY281_CR5,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Bird (2024)Drama ⭕
+https://ha.vixolity.com/vs/tt28277817/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjI3MWUwOTMtOTY1YS00NzE0LWE1OTYtYmQ0Mjg2NDEyMzMxXkEyXkFqcGc@._V1_QL75_UY281_CR4,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",The Apprentice:Trump'ın Hikayesi (2024) Tarih-Dram ⭕
+https://ha.vixolity.com/vs/tt8368368/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMzhlODdmMjEtZDIxMC00ZDE5LWJkNzgtMDMwMDYyY2Q5ZDZlXkEyXkFqcGc@._V1_QL75_UY281_CR2,0,190,281_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",The Greatest Hits (2024)Romantik Komedi ⭕
+https://ha.vixolity.com/vs/tt2015349/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZmZmZjliMDItNzBmMi00MGI5LTk4YjItZWIxNTFmNjdhODFiXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Saint-Exupery (2024) Biyografi-Dram-Hikaye ⭕
+https://ha.vixolity.com/vs/tt27156915/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDQxNDBhNmQtOWVkMC00MDdkLWI2N2EtZjllNGZjMDc5NjA3XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Day of the Fight (2023) Boxing-Drama-Spor ⭕
+https://ha.vixolity.com/vs/tt21987878/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYTMzOTcwNzQtYWVlZi00YmUyLWI5ODAtNzRhMmJlNzQwMjM0XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Limonov: The Ballad (2024)Dökümandrama-Biyografi ⭕
+https://ha.vixolity.com/vs/tt2963262/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/23561236.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Amerikan Romanı-American Fiction-Komedi-Dram(2023) ⭕
+https://ha.vixolity.com/vs/tt23561236/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/11563598.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Bob Dylan: Tam Bir Bilinmez:A Complete Unknown-Biyografi-Dram-Müzik (2024) ⭕
+https://ha.vixolity.com/vs/tt11563598/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/14260836.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Better Man-Biyografi-Fantastik-Müzik(2024) ⭕
+https://ha.vixolity.com/vs/tt14260836/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/31691318.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",House of Ga'a -Biyografi-Dram-Tarih(2024) ⭕
+https://ha.vixolity.com/vs/tt31691318/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://www.hdfilmizle.to/v/54240/poster/watch/creation-of-the-gods-i-kingdom-of-storms.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Tanrıların Yaratılışı I: Fırtınalar Krallığı-Aksiyon-Macera-Dram (2023) ⭕
+https://ha.vixolity.com/vs/tt6979756/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/10545296.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Açlık Oyunları: Kuşların ve Yılanların Şarkısı ⭕
+https://ha.vixolity.com/vs/tt10545296/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTFjNjE0YWItN2EyNS00ZGYzLThhMWUtNGJiOTFmZTNiZDE0XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Buz Fırtınası ⭕
+https://ha.vixolity.com/vs/tt25012890/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/16425284.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Erry tarafından karıştırılmıştır. ⭕
+https://ha.vixolity.com/vs/tt16425284/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://tr.web.img4.acsta.net/c_310_420/img/57/ff/57ff7ee3d6d5e049e31277cf6ac2e540.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Hız Peşinde ⭕
+https://ha.vixolity.com/vs/tt21096576/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYWJkY2I3NWQtYWZiMC00MjFjLWIyOGItMjZlNWJkYmRiODdkXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",İçerde ⭕
+https://ha.vixolity.com/vs/tt14781036/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTcwNzc4OTk1Ml5BMl5BanBnXkFtZTgwNDAyNzgwMzE@._V1_QL75_UY207_CR1,0,140,207_.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Mahrem Kumpas Itiraf ⭕
+https://ha.vixolity.com/vs/tt28377505/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/9224104.jpg" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Meg 2: Çukur ⭕
+https://ha.vixolity.com/vs/tt9224104/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://i0.wp.com/chronicallystreaming.com/wp-content/uploads/2024/09/screenshot-2024-09-30-at-8.09.02e280afam-medium.jpeg?fit=456%2C640&ssl=1" group-title="🟪◆ FILM - 2023 2024 ⭕" tvg-type="movie",Muhteşem Fırsat ⭕
+https://ha.vixolity.com/vs/tt33054529/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNmM1YWQxODMtMDc3OC00Yzg2LWE4YjMtYTY4ZTdhYzY3Yzk0XkEyXkFqcGc@._V1_QL75_UX190_CR0,2,190,281_.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",I Want Power(2021)(Dram-Fanttastik-Korku--Halsey-Sasha Lane-Brian Caspe) ⭕
+https://ha.vixolity.com/vs/tt15141288/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjNkZmRjM2MtYmMwZi00ZThhLWIxYmEtODFkMTMzZDk5NGIxXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Swan Song (2021)(Bilim-Kurgu-Gerilim-Romantik--Mahershala Ali-Naomie Harris-Awkwafina) ⭕
+https://ha.vixolity.com/vs/tt13207508/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZTU4YTJiZDAtZmQ1MC00NDk0LWIwNGQtNjlkY2VjYTk3Y2FjXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Five More Minutes ( 2021)Romantik ⭕
+https://ha.vixolity.com/vs/tt15943510/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/6654210.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Sonsuz : Infinite (2021) ⭕
+https://ha.vixolity.com/vs/tt6654210/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjU5MDAzNzgtOTgyYS00M2ZiLWJjNWQtNjA0YmIwMDBlMTRkXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Tanımlanamayan :Unidentified (2022) ⭕
+https://ha.vixolity.com/vs/tt22488952/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/14686544.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Beyaz Fil ⭕
+https://ha.vixolity.com/vs/tt14686544/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/12718300.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",İtiraf Et Acar Hafiye ⭕
+https://ha.vixolity.com/vs/tt12718300/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNzI5NzlmYWYtMzIxOS00NWZiLWEwYjEtYzBlOWY4N2IzNTQ0XkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Oğul ⭕
+https://ha.vixolity.com/vs/tt5624466/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/13432484.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Sıfırlar ve Birler ⭕
+https://ha.vixolity.com/vs/tt13432484/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMmY4N2Y4NzgtYWMyNi00MTg1LWExNzUtY2NjYTIzNjRmYmE2XkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2021 2022 ⭕" tvg-type="movie",Sonsuz Fırtına ⭕
+https://ha.vixolity.com/vs/tt14060232/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BM2I0N2RiZjUtMTkxNy00NzRhLWI3NGItYjg2NTI2NWUzNmNlXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Secret Obsession-Gizli Takıntı (2019)(Dram-Gerilim-Korku--Brenda Song-Mike Vogel-Dennis Haysbert) ⭕
+https://ha.vixolity.com/vs/tt9419834/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYjdiZmY1OTMtMTBmOC00NzFhLWEzY2YtOWJlOWEyYTU0OTJmXkEyXkFqcGc@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Rogue Warfare: Death of a Nation (2020)Sahte Savaş 3 :Bir Ulusun Çöküşü ⭕
+https://ha.vixolity.com/vs/tt7983744/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/8688634.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",21 Köprü ⭕
+https://ha.vixolity.com/vs/tt8688634/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZjlmYmY2OWQtYTRkZS00YmIxLWJhYjgtNjViY2U2YWQ0YTk5XkEyXkFqcGc@._V1_QL75_UY281_CR6,0,190,281_.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Bir Babanın Öfkesi ⭕
+https://ha.vixolity.com/vs/tt11499506/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/8580274.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Eurovision Şarkı Yarışması Fira Saga’nın Hikayesi ⭕
+https://ha.vixolity.com/vs/tt8580274/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/3340446.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Fırtına Çocuk ⭕
+https://ha.vixolity.com/vs/tt3340446/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/7304824.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Fırtına İçin Bir Kurban ⭕
+https://ha.vixolity.com/vs/tt7304824/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/10308928.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Fırtınalı Soygun ⭕
+https://ha.vixolity.com/vs/tt10308928/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/10199590.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Sefiller ⭕
+https://ha.vixolity.com/vs/tt10199590/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/12872350.jpg" group-title="🟪◆ FILM - 2019 2020 ⭕" tvg-type="movie",Zaman Muhafızları ⭕
+https://ha.vixolity.com/vs/tt12872350/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/5/5b/Green_Book_%282018_poster%29.png" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Yeşil Rehber-Green Book-Dram-Komedi-Biyografi(2018) ⭕
+https://ha.vixolity.com/vs/tt6966692/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://tr.web.img4.acsta.net/pictures/18/10/18/14/10/1902884.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Fındıkkıran ve Dört Diyar 2018 ⭕
+https://ha.vixolity.com/vs/tt5523010/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/5809020.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Handsome: Netflix Gizem Filmi ⭕
+https://ha.vixolity.com/vs/tt5809020/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/3731562.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Kong Kafatası Adası-Kong Skull Island ⭕
+https://ha.vixolity.com/vs/tt3731562/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/4116284.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Lego Batman Filmi-The LEGO Batman Movie ⭕
+https://ha.vixolity.com/vs/tt4116284/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/7826276.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Profil ⭕
+https://ha.vixolity.com/vs/tt7826276/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/5670152.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Traffik ⭕
+https://ha.vixolity.com/vs/tt5670152/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1981128.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Uzaydan Gelen Fırtına ⭕
+https://ha.vixolity.com/vs/tt1981128/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/7233726.jpg" group-title="🟪◆ FILM - 2017 2018 ⭕" tvg-type="movie",Varsayılan ⭕
+https://ha.vixolity.com/vs/tt7233726/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjMxOTM1OTI4MV5BMl5BanBnXkFtZTgwODE5OTYxMDI@._V1_QL75_UX190_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Fantastic Beasts and Where to Find Them (2016)Fantastik Canavarlar-Fantezi-Macera--Eddie Redmayne-Katherine Waterston-Alison Sudol ⭕
+https://ha.vixolity.com/vs/tt3183660/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNTY1MDU1NzYzN15BMl5BanBnXkFtZTgwOTA0MDQyNzE@._V1_.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",The Finest Hours-Aksiyon-Dram-Gerilim (2016) ⭕
+https://ha.vixolity.com/vs/tt2025690/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMzExNDg0MDk1M15BMl5BanBnXkFtZTgwNzE1Mjg0MDI@._V1_.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",The Founder Biyografi-Dram-Tarih (2016) ⭕
+https://ha.vixolity.com/vs/tt4276820/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1659611.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Beklenmedik Misafirler ⭕
+https://ha.vixolity.com/vs/tt1659611/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDcxZmVlM2ItNmViMS00YmEwLWFkNGQtMWEyODczZGRlNDNkXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Brain on Fire ⭕
+https://ha.vixolity.com/vs/tt3704700/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1051904.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Canavarlar Firarda ⭕
+https://ha.vixolity.com/vs/tt1051904/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/3682448.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Casuslar Köprüsü ⭕
+https://ha.vixolity.com/vs/tt3682448/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTg2MjMwMDkyMF5BMl5BanBnXkFtZTgwNjA4MTY2ODE@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Confirmation ⭕
+https://ha.vixolity.com/vs/tt4608402/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMDhiMjg4ODMtYjgyNi00YjZkLWE0ZGItNjU0NGVlMzViZjdlXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Çılgın Ofis Partisi ⭕
+https://ha.vixolity.com/vs/tt1711525/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/3496372.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Davetsiz Misafirler ⭕
+https://ha.vixolity.com/vs/tt3496372/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/5294966.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Fırtınadan Sonra ⭕
+https://ha.vixolity.com/vs/tt5294966/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1703957.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Fırtınalı Hayatlar ⭕
+https://ha.vixolity.com/vs/tt1703957/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BYzZmOTc5ZjctMzAyZC00YmM1LThmNWUtM2UxNzFjMDcyYjAzXkEyXkFqcGc@._V1_.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Görünmeyen Misafir ⭕
+https://ha.vixolity.com/vs/tt4857264/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/3327624.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Infini ⭕
+https://ha.vixolity.com/vs/tt3327624/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/4525270.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Ölümcül Fırtına ⭕
+https://ha.vixolity.com/vs/tt4525270/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/2452042.jpg" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Peanuts Filmi ⭕
+https://ha.vixolity.com/vs/tt2452042/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="data:image/webp;base64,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" group-title="🟪◆ FILM - 2015 2016 ⭕" tvg-type="movie",Robot Köpek Archie ⭕
+https://ha.vixolity.com/vs/tt3823672/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/2980648.jpg" group-title="🟪◆ FILM - 2013 2014 ⭕" tvg-type="movie",Ask Tarifi ⭕
+https://ha.vixolity.com/vs/tt2980648/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/3341072.jpg" group-title="🟪◆ FILM - 2013 2014 ⭕" tvg-type="movie",Ateş Fırtınası ⭕
+https://ha.vixolity.com/vs/tt3341072/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/2106361.jpg" group-title="🟪◆ FILM - 2013 2014 ⭕" tvg-type="movie",Firtinanin Icinde ⭕
+https://ha.vixolity.com/vs/tt2106361/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMjc4Nzk5MDY0OV5BMl5BanBnXkFtZTgwODQ3MjQ0NjE@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2013 2014 ⭕" tvg-type="movie",Kaptan Köprüye 2014 ⭕
+https://ha.vixolity.com/vs/tt2880448/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/2980592.jpg" group-title="🟪◆ FILM - 2013 2014 ⭕" tvg-type="movie",Misafir ⭕
+https://ha.vixolity.com/vs/tt2980592/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1663662.jpg" group-title="🟪◆ FILM - 2013 2014 ⭕" tvg-type="movie",Pasifik Savaşı ⭕
+https://ha.vixolity.com/vs/tt1663662/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTM5MjM2OTcyN15BMl5BanBnXkFtZTcwMTg3Mjc0NQ@@._V1_UY1200_CR105,0,630,1200_AL_.jpg" group-title="🟪◆ FILM - 2011 2012 ⭕" tvg-type="movie",Baseline ⭕
+https://ha.vixolity.com/vs/tt1390397/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/1707386.jpg" group-title="🟪◆ FILM - 2011 2012 ⭕" tvg-type="movie",Sefiller ⭕
+https://ha.vixolity.com/vs/tt1707386/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTY4Nzk3NzYxOF5BMl5BanBnXkFtZTcwODQwNjQzMw@@._V1_QL75_UY281_CR1,0,190,281_.jpg" group-title="🟪◆ FILM - 2001 2010 ⭕" tvg-type="movie",The Human Centipede (First Sequence) İnsan Kırkayak (2009) Korku ⭕
+https://ha.vixolity.com/vs/tt1467304/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BMTU5MjU3MTI4OF5BMl5BanBnXkFtZTcwMTQxOTAxNA@@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2001 2010 ⭕" tvg-type="movie",İz Peşinde ⭕
+https://ha.vixolity.com/vs/tt1403865/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://static.boxofficeturkiye.com/movie/poster/300x429/53/2010653-816129889.jpg" group-title="🟪◆ FILM - 2001 2010 ⭕" tvg-type="movie",Sevgili Hedefim ⭕
+https://ha.vixolity.com/vs/tt1235189/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQN7QpXjDASOmDpFvn1hPK0nKQ8Z33HVWHJiQ&s" group-title="🟪◆ FILM - 2001 2010 ⭕" tvg-type="movie",Icerde ⭕
+https://ha.vixolity.com/vs/tt0856288/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://turkcealtyazi.org/film/200/0956038.jpg" group-title="🟪◆ FILM - 2001 2010 ⭕" tvg-type="movie",Sevgi Fırtınası 2008 ⭕
+https://ha.vixolity.com/vs/tt0956038/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BNDUyODAzNDI1Nl5BMl5BanBnXkFtZTcwMDA2NDAzMw@@._V1_QL75_UY281_CR0,0,190,281_.jpg" group-title="🟪◆ FILM - 2001 2010 ⭕" tvg-type="movie",War of the Worlds (2005)Tom Cruise-Dakota Fanning--Aksiyon ⭕
+https://ha.vixolity.com/vs/tt0407304/
+#EXTINF:0 tvg-country="TR/Yabancı Dil" tvg-language="TR/EN" type="video" tvg-logo="https://m.media-amazon.com/images/M/MV5BZGRhNmVmZDMtYzAyNy00M2YyLThkYTItNjNkYzMzYjUyZDY4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🟪◆ FILM - 2001 2010 ⭕" tvg-type="movie",Yeni Dünya: Amerika'nin Keşfi ⭕
+https://ha.vixolity.com/vs/tt0402399/
