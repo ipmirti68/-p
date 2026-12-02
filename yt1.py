@@ -94,7 +94,7 @@ KANALLAR = {
 "Seksenler.m3u8": ("SEKSENLER", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
 "abb.m3u8": ("ABB▶️", "🟦◆ HABER 📰", ""),
 "akit.m3u8": ("AKIT▶️", "🟦◆ HABER 📰", ""),
-"antik.m3u8": ("ANTIK▶️ "🟫◆ BELGESEL 🏔", ""),
+"antik.m3u8": ("ANTIK▶️", "🟫◆ BELGESEL 🏔", ""),
 "apara.m3u8": ("A PARA▶️", "🟦◆ HABER 📰", ""),
 "bizimev.m3u8": ("BIZIM EV▶️", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
 "eystv.m3u8": ("EYS TV▶️", "🟦◆ HABER 📰", ""),
