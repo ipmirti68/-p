@@ -89,7 +89,35 @@ KANALLAR = {
 "altiistanbul.m3u8": ("ALTI USTU ISTANBUL", "🟪◆ DİZİ - 7/24 ⭕▶️", "6pU7QDkeVr8"),
 "evlilik.m3u8": ("EVLILIK GUZELDIR", "🟪◆ DİZİ - 7/24 ⭕▶️", "3215uQY_B-c"),
 "ahmethoca.m3u8": ("CUBBELI AHMET HOCA▶️", "⬜◆ DİNİ 🤲", "qOFpG-PC6z8"),
-} 
+"1kadin1erkek.m3u8": ("1 KADIN 1 ERKEK", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"Seksenler.m3u8": ("SEKSENLER", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"abb.m3u8": ("ABB▶️", "🟦◆ HABER 📰", ""),
+"akit.m3u8": ("AKIT▶️", "🟦◆ HABER 📰", ""),
+"antik.m3u8": ("ANTIK▶️ "🟫◆ BELGESEL 🏔", ""),
+"apara.m3u8": ("A PARA▶️", "🟦◆ HABER 📰", ""),
+"bizimev.m3u8": ("BIZIM EV▶️", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"eystv.m3u8": ("EYS TV▶️", "🟦◆ HABER 📰", ""),
+"fatmagul.m3u8": ("FATMAGUL", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"fetihlersultani.m3u8": ("FETIHLER SULTANI", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"flashtvmedya.m3u8": ("FLASH ▶️", "🟦◆ HABER 📰", ""),
+"gda.m3u8": ("GDA▶️", "🟦◆ HABER 📰", ""),
+"ibrahim.m3u8": ("IBRAHIM", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"kanal5.m3u8": ("KANAL 5▶️", "🟦◆ HABER 📰", ""),
+"koza.m3u8": ("KOZA▶️", "🟦◆ HABER 📰"", ""),
+"kurtlarvadisi.m3u8": ("KURTLAR VADISI", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"kuzeyguney.m3u8": ("KUZEY GUNEY", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"medcezir.m3u8": ("MEDCEZIR", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"mucize.m3u8": ("MUCIZE▶️", "⬛◆ SINEMA 🎬", ""),
+"oggytv.m3u8": ("OGGY TV▶️", "🟥◆ ÇOCUK 🧒", ""),
+"paribu.m3u8": ("PARIBU▶️", "🟦◆ HABER 📰", ""),
+"sihirliannem.m3u8": ("SIHIRLI ANNEM", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"skynews.m3u8": ("SKY NEWS▶️", "🟦◆ HABER 📰", ""),
+"wctv.m3u8": ("WC TV▶️", "🟦◆ HABER 📰", ""),
+"yalandunya.m3u8": ("YALAN DUNYA", "🟪◆ DİZİ - 7/24 ⭕▶️", ""),
+"yugioh.m3u8": ("YU-GI-OH▶️", "🟥◆ ÇOCUK 🧒", ""),
+
+}
+
 def klasordekiler():
     req = urllib.request.Request(BASE, headers={"User-Agent": "Mozilla/5.0"})
     html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
