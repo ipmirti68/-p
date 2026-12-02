@@ -16,7 +16,7 @@ from playwright.async_api import async_playwright
 M3U_FILE = "atvdizi.m3u"
 BASE = "https://www.atv.com.tr"
 
-TARGET_GROUP = "🟪◆ DİZİ - ATV 📺⭕"
+TARGET_GROUP = "🟪◆ DİZİ - 【entity-ATV¦canonical_name=ATV】 📺⭕"
 
 INFO_URL = (
     "https://raw.githubusercontent.com/"
@@ -49,14 +49,12 @@ DIZILER = [
     }
 ]
 
-
 # ==================================================
 # YARDIMCI FONKSİYONLAR
 # ==================================================
 
 def temizle(value):
     return unescape(str(value or "")).strip()
-
 
 def guvenli(value):
     return (
@@ -65,7 +63,6 @@ def guvenli(value):
         .replace("\r", " ")
         .replace("\n", " ")
     )
-
 
 def hls_duzelt(url):
     return (
@@ -76,7 +73,6 @@ def hls_duzelt(url):
         .strip(" \t\r\n\"'")
     )
 
-
 def grup_bul(record):
     for line in record:
         if line.startswith("#EXTINF:"):
@@ -84,13 +80,11 @@ def grup_bul(record):
             return m.group(1) if m else ""
     return ""
 
-
 def kanal_adi(record):
     for line in record:
         if line.startswith("#EXTINF:"):
             return line.split(",", 1)[-1].strip()
     return ""
-
 
 def info_kaydi():
     return [
@@ -101,7 +95,6 @@ def info_kaydi():
         ),
         INFO_URL
     ]
-
 
 def dizi_kaydi(d):
     ad = d["name"] + " - " + d["episode"]
@@ -118,7 +111,6 @@ def dizi_kaydi(d):
     )
     return [extinf, d["url"]]
 
-
 def html_hls_bul(html):
     html = (
         temizle(html)
@@ -133,14 +125,12 @@ def html_hls_bul(html):
     )
     return [hls_duzelt(x) for x in adresler if ".m3u8" in x.lower()]
 
-
 def en_iyi_hls(adresler):
     adresler = list(set(adresler))
     if not adresler:
         return None
     adresler.sort(key=lambda x: ("master.m3u8" not in x.lower(), -len(x)))
     return adresler[0]
-
 
 # ==================================================
 # ESKİ M3U KAYITLARINI OKU
@@ -171,7 +161,6 @@ def eski_listeyi_oku():
         records.append(current)
     return baslik, records, bom, newline
 
-
 # ==================================================
 # DİZİ KAYDINI ESKİ KAYITLA EŞLEŞTİR
 # ==================================================
@@ -185,10 +174,8 @@ def dizi_eslesiyor(record, dizi):
     hedef = hedef.replace("ı", "i")
     return hedef in ad
 
-
 def eski_dizi_kayitlari(records, dizi):
     return [r for r in records if dizi_eslesiyor(r, dizi)]
-
 
 def eski_bolum_no(record):
     ad = kanal_adi(record)
@@ -197,43 +184,71 @@ def eski_bolum_no(record):
         return int(m.group(1))
     return None
 
-
 # ==================================================
 # BÖLÜM LİNKLERİNİ BUL
+# DÜZELTME: /bolumler sayfası boş geliyor, bölüm sayfasından
+# numarayı alıp /slug/N-bolum/izle URL'sini kendimiz kuruyoruz
 # ==================================================
 
 async def bolumleri_bul(page, dizi):
-    liste_url = dizi["url"].rstrip("/") + "/bolumler"
-    print("[BÖLÜM LİSTESİ]", liste_url)
-    try:
-        await page.goto(liste_url, wait_until="domcontentloaded", timeout=60000)
-        await page.wait_for_timeout(3000)
-    except Exception as e:
-        print("[LİSTE HATASI]", str(e))
-        return []
-    try:
-        links = await page.locator("a[href]").evaluate_all(
-            """els => els.map(a => ({url: a.href, text: (a.innerText || a.textContent || '').trim()}))"""
-        )
-    except Exception as e:
-        print("[LINK HATASI]", str(e))
-        return []
+    # Önce dizi ana sayfası, sonra /bolumler - ikisini de dene
+    denenecek = [
+        dizi["url"].rstrip("/"),
+        dizi["url"].rstrip("/") + "/bolumler",
+    ]
     adaylar = {}
-    for item in links:
-        link = item.get("url", "")
-        if not link:
+    for liste_url in denenecek:
+        print("[BÖLÜM LİSTESİ]", liste_url)
+        try:
+            await page.goto(liste_url, wait_until="domcontentloaded", timeout=60000)
+            await page.wait_for_timeout(3000)
+        except Exception as e:
+            print("[LİSTE HATASI]", str(e))
             continue
-        path = urlparse(link).path.lower()
-        if dizi["slug"] not in path:
-            continue
-        match = re.search(r'/(\d+)-bolum(?:/izle)?/?$', path)
-        if not match:
-            continue
-        bolum_no = int(match.group(1))
-        adaylar[bolum_no] = link
+        try:
+            links = await page.locator("a[href]").evaluate_all(
+                """els => els.map(a => ({url: a.href, text: (a.innerText || a.textContent || '').trim()}))"""
+            )
+        except Exception as e:
+            print("[LINK HATASI]", str(e))
+            links = []
+        for item in links:
+            link = item.get("url", "")
+            text = item.get("text", "")
+            if not link:
+                continue
+            low_link = link.lower()
+            low_text = text.lower()
+            # Fragmanları atla
+            if "fragman" in low_link or "fragman" in low_text:
+                continue
+            path = urlparse(link).path.lower()
+            if dizi["slug"] not in path:
+                continue
+            match = re.search(r'/(\d+)-bolum(?:/izle)?/?$', path)
+            if not match:
+                continue
+            bolum_no = int(match.group(1))
+            adaylar[bolum_no] = link
+        if adaylar:
+            break
+        # Link yoksa sayfa metninden numara çıkar
+        try:
+            html = await page.content()
+            for m in re.finditer(r'(\d+)\s*\.?\s*BÖLÜM', html, re.I):
+                start = max(0, m.start() - 150)
+                context = html[start:m.end() + 150].lower()
+                if "fragman" in context:
+                    continue
+                no = int(m.group(1))
+                adaylar[no] = f"{BASE}/{dizi['slug']}/{no}-bolum/izle"
+        except Exception as e:
+            print("[METİN TARAMA HATASI]", str(e))
+        if adaylar:
+            break
     sirali = sorted(adaylar.items(), key=lambda x: x[0], reverse=True)
+    print("[BULUNAN BÖLÜMLER]", [no for no, url in sirali])
     return sirali[:MAX_EPISODES]
-
 
 # ==================================================
 # BÖLÜM SAYFASINDAN HLS BUL
@@ -315,7 +330,6 @@ async def bolum_tara(browser, dizi, bolum_no, bolum_url):
     finally:
         await page.close()
 
-
 # ==================================================
 # DİZİNİN SON BÖLÜMÜNÜ TARA
 # ==================================================
@@ -341,7 +355,6 @@ async def dizi_bul(browser, dizi):
         await asyncio.sleep(1)
     sonuclar.sort(key=lambda x: x["episode_no"], reverse=True)
     return sonuclar[:MAX_EPISODES]
-
 
 # ==================================================
 # M3U DOSYASINI GÜNCELLE
@@ -399,7 +412,6 @@ def listeyi_guncelle(yeni_sonuclar):
     print("====================================")
     return True
 
-
 # ==================================================
 # ANA PROGRAM
 # ==================================================
@@ -420,7 +432,6 @@ async def main():
     toplam = sum(len(x) for x in yeni_sonuclar.values())
     print("\nTOPLAM BULUNAN BÖLÜM:", toplam)
     listeyi_guncelle(yeni_sonuclar)
-
 
 if __name__ == "__main__":
     asyncio.run(main())
