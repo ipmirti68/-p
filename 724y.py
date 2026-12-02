@@ -17,7 +17,7 @@ SOURCE_URL = (
 
 OUTPUT_FILE = Path("mirti68.m3u")
 
-GROUP = "🟪◆ DİZİ - 7/24  ⭕▶️"
+GROUP = "🎭◆ DİZİ - 7/24  ⭕▶️"
 
 KANALLAR = [
     "Kemal-sunal-1",
