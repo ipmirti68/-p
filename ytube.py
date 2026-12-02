@@ -9,9 +9,12 @@ import urllib.parse
 # ==================================================
 YAML_DOSYA = "ytube.yml"
 M3U_FILE = "mirti68.m3u"
-WORKER_BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
-SARI_KUTU = "ULUSAL"
 
+# KENDI SAGLAYICIN - alenkara öldü, buna bakacak
+# debug3'te calisan hali: android,web_embedded + cookies
+WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+
+SARI_KUTU = "ULUSAL"
 # ==================================================
 # YML OKU
 # ==================================================
