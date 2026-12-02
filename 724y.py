@@ -16,6 +16,7 @@ VARSAYILAN_GRUP = "🎭◆ DİZİ - 7/24  ⭕▶️"
 
 ISIM_DUZELT = {
     # ham_isim : (DUZELTILMIS ISIM, GIDECEGI GRUP)
+}
 KANAL_AYAR = {
     # --- DIZI ---
     "cicek-taksi": ("CICEK TAKSI", "🎭◆ DİZİ - 7/24  ⭕▶️"),
@@ -86,7 +87,7 @@ KANAL_AYAR = {
     "Furkistv": ("FURKIS TV", "🟥◆ ÇOCUK 🧒"),
     "Rafadan-tayfa": ("RAFADAN TAYFA", "🟥◆ ÇOCUK 🧒"),
 }
-}
+
 
 def tr_buyuk(text):
     m = {"i": "İ", "ı": "I", "ç": "Ç", "ğ": "Ğ", "ü": "Ü", "ş": "Ş", "ö": "Ö"}
