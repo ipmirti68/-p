@@ -1,20 +1,40 @@
-name: YTube Guncelle
+name: YT1 Guncelle
+
 on:
-  schedule:
-    - cron: "0 */1 * * *"
   workflow_dispatch:
+  schedule:
+    - cron: "0 */3 * * *"
+
+permissions:
+  contents: write
+
 jobs:
-  guncelle:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python yt1.py
-      - run: |
+
+      - name: yt-dlp kur
+        run: pip install -U yt-dlp
+
+      - name: Liste olustur
+        run: python yt1.py
+
+      - name: Dosyayi kontrol et
+        run: |
+          ls -lh yt1.m3u
+          head -n 20 yt1.m3u
+
+      - name: Commit ve Push
+        run: |
           git config user.name "MIRTI68 Bot"
-          git config user.email "mirti68@users.noreply.github.com"
-          git add mirti68.m3u ytube.yml
-          git commit -m "ytube mirti68 icine gomuldu" || exit 0
+          git config user.email "mirti68bot@github.com"
+          git add yt1.m3u
+          git commit -m "yt1 guncelle [skip ci]" || echo "degisiklik yok"
           git push
