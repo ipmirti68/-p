@@ -105,8 +105,8 @@ def isim_duzelt(ham):
         base = ham.replace("-", " ").replace("_", " ")
         base = tr_buyuk(base)
     # 2 kere eklenmesin diye temizle, sonra ismin arkasina ekle
-    base = base.replace("⭕▶️"", "").replace("⭕", "").strip()
-    return f"{base} ⭕▶️""
+    base = base.replace("⭕▶️", "").replace("⭕", "").strip()
+    return f"{base} ⭕▶️"
 
 def logo_bul(url):
     m = re.search(r"/id/([A-Za-z0-9_-]{11})", url)
