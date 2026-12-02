@@ -69,7 +69,7 @@ KANAL_AYAR = {
     # --- FILM ---
     "Kemal-sunal-1": ("KEMAL SUNAL 1", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
     "Kemal-sunal-2": ("KEMAL SUNAL 2", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
-    "Trfilmler": ("TR FILMLER", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️),
+    "Trfilmler": ("TR FILMLER", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
     "Gulsah-film": ("GULSAH FILM", "🟪◆ YOUTUBE 7/24 FİLM ⭕▶️"),
 
     # --- COCUK ---
