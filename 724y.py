@@ -89,7 +89,7 @@ KANAL_AYAR = {
 }
 
 
-def tr_buyuk(text):
+ def tr_buyuk(text):
     m = {"i": "İ", "ı": "I", "ç": "Ç", "ğ": "Ğ", "ü": "Ü", "ş": "Ş", "ö": "Ö"}
     out = ""
     for c in text:
@@ -100,14 +100,25 @@ def tr_buyuk(text):
     return out
 
 def isim_duzelt(ham):
-    if ham in ISIM_DUZELT:
+    # Önce KANAL_AYAR'a bak - gerçek isim orada
+    if ham in KANAL_AYAR:
+        base = KANAL_AYAR[ham][0]
+    elif ham in ISIM_DUZELT:
         base = ISIM_DUZELT[ham]
+        if isinstance(base, (list, tuple)):
+            base = base[0]
     else:
         base = ham.replace("-", " ").replace("_", " ")
         base = tr_buyuk(base)
     # 2 kere eklenmesin diye temizle, sonra ismin arkasina ekle
     base = base.replace("⭕▶️", "").replace("⭕", "").strip()
     return f"{base} ⭕▶️"
+
+def grup_bul(ham):
+    # KANAL_AYAR'da varsa onun grubu, yoksa DİZİ grubu
+    if ham in KANAL_AYAR:
+        return KANAL_AYAR[ham][1]
+    return "🎭◆ DİZİ - 7/24  ⭕▶️"
 
 def logo_bul(url):
     m = re.search(r"/id/([A-Za-z0-9_-]{11})", url)
@@ -135,7 +146,7 @@ def main():
     if not OUTPUT_FILE.exists():
         out = ["#EXTM3U", ""]
         for ham, url in channels:
-            out.append(f'#EXTINF:-1 tvg-id="{ham}" tvg-logo="{logo_bul(url)}" group-title="{GROUP}",{isim_duzelt(ham)}')
+            out.append(f'#EXTINF:-1 tvg-id="{ham}" tvg-logo="{logo_bul(url)}" group-title="{grup_bul(ham)}",{isim_duzelt(ham)}')
             out.append(url)
             out.append("")
         OUTPUT_FILE.write_text("\n".join(out), encoding="utf-8")
@@ -145,15 +156,13 @@ def main():
     lines = OUTPUT_FILE.read_text(encoding="utf-8", errors="ignore").splitlines()
 
     mevcut = {}
-    grup_son_index = -1
-    grup_var = False
+    grup_son_index = {}  # grup -> son index, tek sayı değil
 
     for i, line in enumerate(lines):
         if line.startswith("#EXTINF"):
             gm = re.search(r'group-title="([^"]+)"', line)
-            if gm and gm.group(1) == GROUP:
-                grup_var = True
-                grup_son_index = i + 2
+            if gm:
+                grup_son_index[gm.group(1)] = i + 2
                 tm = re.search(r'tvg-id="([^"]+)"', line)
                 if tm:
                     mevcut[tm.group(1)] = (i, i+1)
@@ -202,7 +211,8 @@ def main():
     for ham, url in channels:
         guzel = isim_duzelt(ham)
         logo = logo_bul(url)
-        yeni_extinf = f'#EXTINF:-1 tvg-id="{ham}" tvg-logo="{logo}" group-title="{GROUP}",{guzel}'
+        # DÜZELTME: GROUP yerine grup_bul(ham)
+        yeni_extinf = f'#EXTINF:-1 tvg-id="{ham}" tvg-logo="{logo}" group-title="{grup_bul(ham)}",{guzel}'
         if ham in mevcut:
             ext_idx, url_idx = mevcut[ham]
             lines[ext_idx] = yeni_extinf
@@ -214,19 +224,27 @@ def main():
             eklenen += 1
 
     if eklenecek:
-        insert_lines = []
+        # Yeni kanalları grup grup ayır, her birini kendi grubunun sonuna ekle
+        from collections import defaultdict
+        gruplu = defaultdict(list)
         for extinf, url in eklenecek:
-            insert_lines.append(extinf)
-            insert_lines.append(url)
-            insert_lines.append("")
-        if grup_var and grup_son_index != -1:
-            lines[grup_son_index:grup_son_index] = insert_lines
-            print(f"✅ Grubun icine sona eklendi: {eklenen} yeni")
-        else:
-            if lines and lines[-1].strip() != "":
-                lines.append("")
-            lines.extend(insert_lines)
-            print(f"Grup yoktu, dosya sonuna eklendi: {eklenen}")
+            gm2 = re.search(r'group-title="([^"]+)"', extinf)
+            hedef_grup = gm2.group(1) if gm2 else grup_bul("")
+            gruplu[hedef_grup].append(extinf)
+            gruplu[hedef_grup].append(url)
+            gruplu[hedef_grup].append("")
+        # Sondan başa doğru ekle ki indexler kaymasın
+        sirali = sorted(gruplu.items(), key=lambda kv: grup_son_index.get(kv[0], -1), reverse=True)
+        for hedef_grup, blok in sirali:
+            idx = grup_son_index.get(hedef_grup, -1)
+            if idx != -1:
+                lines[idx:idx] = blok
+                print(f"✅ Grubun icine sona eklendi: {hedef_grup} -> {len(blok)//3} yeni")
+            else:
+                if lines and lines[-1].strip() != "":
+                    lines.append("")
+                lines.extend(blok)
+                print(f"Grup yoktu, dosya sonuna eklendi: {hedef_grup} -> {len(blok)//3} yeni")
 
     print(f"Guncellenen: {guncellenen} | Eklenen: {eklenen}")
     OUTPUT_FILE.write_text("\n".join(lines), encoding="utf-8")
