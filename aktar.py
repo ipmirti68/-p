@@ -54,22 +54,7 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": True,
     },
-    {
-        "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
-        "kaynak_grup": "YERLİ DİJİTAL",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - NETFLİX  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-    {
-        "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
-        "kaynak_grup": "TABII",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - TABİİ  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
+  
     {
         "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/cbb795920a991c5d694b5ba9740336e30d29604b/tv247tr.m3u",
         "kaynak_grup": "Belgesel",
