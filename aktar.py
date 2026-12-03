@@ -281,7 +281,7 @@ def hedefe_uyarla(rec,cfg):
         _clean = SINEMA_WANTED.get(norm_sinema(_g), _g)
         _clean = re.sub(r"\s+"," ",_clean).strip()
         if "FILM" not in _clean.upper(): _clean = f"FILM - {_clean}"
-        cfg = dict(cfg); cfg["hedef_grup"] = f"✳️◆ {_clean} ⭕"; cfg["_sinema_tvg_type"]=True
+        cfg = dict(cfg); cfg["hedef_grup"] = f"🔲◆ {_clean} ⭕"; cfg["_sinema_tvg_type"]=True
     if cfg.get("grup_onek"):
         _g = grup_bul(rec).strip()
         if _g and not ad.lower().startswith(_g.lower()): ad = f"{_g} - {ad}"
