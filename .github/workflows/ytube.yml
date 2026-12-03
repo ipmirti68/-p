@@ -24,7 +24,7 @@ jobs:
         run: pip install -U yt-dlp
 
       - name: Liste olustur
-        run: python 724y.py
+        run: python ytube.py
 
       - name: Dosyayi kontrol et
         run: |
