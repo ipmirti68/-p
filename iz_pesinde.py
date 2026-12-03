@@ -4,7 +4,7 @@ import subprocess
 import os
 
 PLAYLIST = "PLm3-FYEZRvRdkideeb2_juarKcUgUrC_X"
-BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
+BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 OUT = "dizi/I/Iz Pesinde.m3u"
 
 def get_ids():
