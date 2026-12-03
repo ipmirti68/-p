@@ -26,6 +26,15 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": False, "sinema_modu": True,
     },
+       {
+        "kaynak_url": "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/film2026.m3u",
+        "kaynak_grupr": "SineWix - Filmler",
+        "aranacak": "",
+        "hedef_grup": "🔲◆ FILM | 2026",
+        "hedef_logo": "",
+        "ek_kod": "⭕",
+        "grup_onek": False, "sinema_modu": True,
+    },
     
     {
         "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
