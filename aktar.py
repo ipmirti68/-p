@@ -126,7 +126,7 @@ AKTARIMLAR = [
     {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
         "kaynak_grup": "",
-        "aranacak": "trt1, star tv, kanal d, show tv, atv, now, kanal 7, tv 8",
+        "aranacak": "trt1, star tv, kanal d, show tv, atv, now, kanal 7, tv 8, 360 tv ",
         "hedef_grup": "🟨◆ ULUSALᵁᴴᴰ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
@@ -134,7 +134,7 @@ AKTARIMLAR = [
     {
         "kaynak_url": "https://raw.githubusercontent.com/smtv62/smtv/refs/heads/main/turkce.m3u",
         "kaynak_grup": "",
-        "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1",
+        "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1, 360 tv",
         "hedef_grup": "🟨◆ ULUSALᴴᴰ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
@@ -142,7 +142,7 @@ AKTARIMLAR = [
        {
         "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
         "kaynak_grup": "┃TR┃ ULUSAL",
-        "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1",
+        "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1, 360 tv",
         "hedef_grup": "🟨◆ ULUSAL⁸ᴷ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
