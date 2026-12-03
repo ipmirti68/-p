@@ -29,7 +29,7 @@ AKTARIMLAR = [
        {
         "kaynak_url": "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/film2026.m3u",
         "kaynak_grupr": "SineWix - Filmler",
-        "aranacak": "",
+        "aranacak": "SineWix - Filmler",
         "hedef_grup": "🔲◆ FILM | 2026",
         "hedef_logo": "",
         "ek_kod": "⭕",
