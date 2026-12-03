@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import subprocess
 import urllib.request
 import urllib.parse
 
@@ -9,9 +10,8 @@ import urllib.parse
 # ==================================================
 YAML_DOSYA = "ytube.yml"
 M3U_FILE = "mirti68.m3u"
+COOKIES = "cookies.txt"
 
-# KENDI SAGLAYICIN - alenkara öldü, buna bakacak
-# debug3'te calisan hali: android,web_embedded + cookies
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 
 SARI_KUTU = "ULUSAL"
@@ -31,7 +31,7 @@ def yml_oku(dosya):
             if satir.startswith("- ad:"):
                 if cur:
                     kaynaklar.append(cur)
-                cur = {"ad": "", "grup": "", "logo": "", "kanal_id": "", "yedek_id": ""}
+                cur = {"ad": "", "grup": "", "logo": "", "kanal_id": "", "yedek_id": "", "kanal_url": ""}
                 cur["ad"] = temizle(satir[len("- ad:"):])
                 continue
             if cur is None:
@@ -44,6 +44,8 @@ def yml_oku(dosya):
                 cur["kanal_id"] = temizle(satir[len("kanal_id:"):])
             elif satir.startswith("yedek_id:"):
                 cur["yedek_id"] = temizle(satir[len("yedek_id:"):])
+            elif satir.startswith("kanal_url:"):
+                cur["kanal_url"] = temizle(satir[len("kanal_url:"):])
     if cur:
         kaynaklar.append(cur)
     return kaynaklar
@@ -62,6 +64,95 @@ def oembed_al(video_id):
             return json.loads(r.read().decode("utf-8"))
     except Exception:
         return {}
+
+# ==================================================
+# YOUTUBE ID KONTROL - YENI
+# ==================================================
+def yt_dlp_calistir(args):
+    try:
+        r = subprocess.run(
+            ["yt-dlp"] + args,
+            capture_output=True, text=True, timeout=60
+        )
+        return r.stdout.strip(), r.stderr.strip(), r.returncode
+    except Exception as e:
+        return "", str(e), 1
+
+def video_canli_mi(video_id):
+    """ID canlı yayın mı? Canlıysa True, videoysa / ölüyse False"""
+    if not video_id:
+        return False
+    args = ["--skip-download", "--print", "%(is_live)s", f"https://www.youtube.com/watch?v={video_id}"]
+    if os.path.exists(COOKIES):
+        args = ["--cookies", COOKIES] + args
+    out, err, code = yt_dlp_calistir(args)
+    if code != 0:
+        return False
+    return out.lower() == "true"
+
+def video_var_mi(video_id):
+    if not video_id:
+        return False
+    args = ["--skip-download", "--print", "%(id)s", f"https://www.youtube.com/watch?v={video_id}"]
+    if os.path.exists(COOKIES):
+        args = ["--cookies", COOKIES] + args
+    out, err, code = yt_dlp_calistir(args)
+    return code == 0 and out == video_id
+
+def kanaldan_yeni_canli_bul(kanal_url):
+    """Kanalın canlı sekmesinden yeni canlı ID bul"""
+    if not kanal_url:
+        return ""
+    # Önce canlı sekmesi
+    for url in [kanal_url.rstrip("/") + "/live", kanal_url.rstrip("/") + "/streams"]:
+        args = ["--skip-download", "--print", "%(id)s", "--playlist-end", "1", url]
+        if os.path.exists(COOKIES):
+            args = ["--cookies", COOKIES] + args
+        out, err, code = yt_dlp_calistir(args)
+        if code == 0 and out and len(out) == 11:
+            print(f"  [CANLI BULUNDU] {url} -> {out}")
+            return out
+    return ""
+
+def dogru_idyi_bul(k):
+    ad = k.get("ad", "")
+    kanal = (k.get("kanal_id") or "").strip()
+    yedek = (k.get("yedek_id") or "").strip()
+    kanal_url = (k.get("kanal_url") or "").strip()
+
+    # 1. kanal_id canlı mı?
+    if kanal and video_canli_mi(kanal):
+        print(f"[OK] {ad} -> kanal_id canlı: {kanal}")
+        return kanal, False
+
+    # 2. yedek_id canlı mı?
+    if yedek and video_canli_mi(yedek):
+        print(f"[YEDEK] {ad} -> kanal_id ölü, yedek canlı: {yedek}")
+        # yedek artık ana olsun, eski kanal_id yedeğe düşsün
+        k["kanal_id"] = yedek
+        k["yedek_id"] = kanal
+        return yedek, True
+
+    # 3. Kanaldan yeni canlı ara
+    if kanal_url:
+        print(f"[ARA] {ad} -> ikisi de ölü, kanaldan aranıyor...")
+        yeni = kanaldan_yeni_canli_bul(kanal_url)
+        if yeni:
+            k["yedek_id"] = kanal
+            k["kanal_id"] = yeni
+            return yeni, True
+
+    # 4. Hiçbiri canlı değilse en azından var olanı kullan, listeyi boş bırakma
+    # Önce kanal_id video olarak var mı bak, yoksa yedek
+    if kanal and video_var_mi(kanal):
+        print(f"[UYARI] {ad} -> canlı değil ama video duruyor, kanal_id kullanıldı: {kanal}")
+        return kanal, False
+    if yedek and video_var_mi(yedek):
+        print(f"[UYARI] {ad} -> canlı değil ama video duruyor, yedek kullanıldı: {yedek}")
+        return yedek, False
+
+    print(f"[HATA] {ad} -> hiç ID çalışmıyor, atlanıyor")
+    return "", False
 
 # ==================================================
 # M3U AYIR
@@ -99,7 +190,7 @@ def parse_m3u(lines):
     return header, entries
 
 # ==================================================
-# YTUBE YENI YAYINLARI HAZIRLA - DUZELTILDI
+# YTUBE YENI YAYINLARI HAZIRLA
 # ==================================================
 def yeni_yayinlari_hazirla(kaynaklar):
     yeni = {}
@@ -107,20 +198,20 @@ def yeni_yayinlari_hazirla(kaynaklar):
         ad = (k.get("ad") or "").strip()
         grup = (k.get("grup") or "").strip()
         logo = (k.get("logo") or "").strip()
-        kanal = (k.get("kanal_id") or "").strip()
-        yedek = (k.get("yedek_id") or "").strip()
-        # DUZELTME: kanal_id varsa onu kullan, yedek bos olsa da atlama
-        # Eski hali sadece yedek'e bakiyordu, yedek bos olunca atliyordu
-        kullanilacak = kanal if kanal else yedek
-        if not ad or not grup or not kullanilacak:
-            print(f"[ATLA] Eksik kayit atlandi: ad={ad} grup={grup} kanal_var={bool(kanal)} yedek_var={bool(yedek)}")
+        if not ad or not grup:
             continue
+
+        kullanilacak, degisti = dogru_idyi_bul(k)
+        if not kullanilacak:
+            continue
+
         if not logo:
             oe = oembed_al(kullanilacak)
             if oe.get("thumbnail_url"):
                 logo = oe["thumbnail_url"]
                 k["logo"] = logo
                 print(f"{ad} -> logo bulundu")
+
         extinf = f'#EXTINF:-1 tvg-id="" tvg-logo="{logo}" group-title="{grup}",{ad}'
         url = f"{WORKER_BASE}{kullanilacak}"
         entry = [extinf, url]
@@ -136,6 +227,7 @@ def yml_yeniden_yaz(kaynaklar):
             f.write(f'    logo: "{k.get("logo", "")}"\n')
             f.write(f'    kanal_id: "{k.get("kanal_id", "")}"\n')
             f.write(f'    yedek_id: "{k.get("yedek_id", "")}"\n')
+            f.write(f'    kanal_url: "{k.get("kanal_url", "")}"\n')
             f.write("\n")
 
 # ==================================================
