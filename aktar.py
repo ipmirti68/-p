@@ -28,7 +28,7 @@ AKTARIMLAR = [
     },
        {
         "kaynak_url": "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/film2026.m3u",
-        "kaynak_grupr": "SineWix - Filmler",
+        "kaynak_grup": "SineWix - Filmler",
         "aranacak": "SineWix - Filmler",
         "hedef_grup": "🔲◆ FILM | 2026",
         "hedef_logo": "",
