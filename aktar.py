@@ -54,22 +54,7 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": True,
     },
-    {
-        "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
-        "kaynak_grup": "YERLİ DİJİTAL",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - NETFLİX  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
-    {
-        "kaynak_url": "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u",
-        "kaynak_grup": "TABII",
-        "aranacak": "",
-        "hedef_grup": "🟪◆ DİZİ - TABİİ  ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    },
+  
     {
         "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/cbb795920a991c5d694b5ba9740336e30d29604b/tv247tr.m3u",
         "kaynak_grup": "Belgesel",
@@ -296,7 +281,7 @@ def hedefe_uyarla(rec,cfg):
         _clean = SINEMA_WANTED.get(norm_sinema(_g), _g)
         _clean = re.sub(r"\s+"," ",_clean).strip()
         if "FILM" not in _clean.upper(): _clean = f"FILM - {_clean}"
-        cfg = dict(cfg); cfg["hedef_grup"] = f"🟪◆ {_clean} ⭕"; cfg["_sinema_tvg_type"]=True
+        cfg = dict(cfg); cfg["hedef_grup"] = f"✳️◆ {_clean} ⭕"; cfg["_sinema_tvg_type"]=True
     if cfg.get("grup_onek"):
         _g = grup_bul(rec).strip()
         if _g and not ad.lower().startswith(_g.lower()): ad = f"{_g} - {ad}"
