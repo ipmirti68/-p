@@ -1,10 +1,22 @@
 series:
+
+  - name: "TABİİ"
+    group: "✴️◆ DİZİ | NETFLİX DİZİLERİ ⭕"
+    logo: ""
+    url: "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u"
+    aranacak: "YERLİ DİJİTAL"
+
+    - name: "TABİİ"
+    group: "✴️◆ DİZİ | TABİİ DİZİLERİ ⭕"
+    logo: ""
+    url: "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u"
+    aranacak: "TABII"
+    
     - name: "İZ PEŞİNDE"
     group: "✴️◆ DİZİ | İZ PEŞİNDE ⭕"
     logo: ""
     url: "https://raw.githubusercontent.com/ipmirti68/-p/refs/heads/main/dizi/I/Iz%20Pesinde.m3u"
     aranacak: "İZ PEŞİNDE"
-
 
     - name: "HIRSIZ POLİS"
     group: "✴️◆ DİZİ | HIRSIZ POLİS ⭕"
