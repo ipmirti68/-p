@@ -1,5 +1,5 @@
 
-name: DİZİLER 2.BAHAR K.KAR E.RÜYA H.BİLGİ S.BABA Y.HİKAYESİ
+name: DİZİLER 2.BAHAR K.KAR E.RÜYA H.BİLGİ S.BABA Y.HİKAYESİ İZ PEŞİNDE IH.ALTINDA
 
 
 on:
@@ -54,13 +54,17 @@ jobs:
           yt-dlp --version
 
       # ==========================================
-      # 1 - İKİNCİ BAHAR
+      # 0 - İKİNCİ BAHAR
       # ==========================================
 
-      - name: 1 - İKİNCİ BAHAR
+      - name: 0 - İKİNCİ BAHAR
         continue-on-error: true
         timeout-minutes: 20
         run: python "2bahar.py" || echo "2bahar failed"
+
+      # ==========================================
+      # 1 - IHLAMURLAR ALTINDA
+      # ==========================================
 
       - name: 1 - IHLAMUR ALTINDA 
         continue-on-error: true
@@ -102,6 +106,17 @@ jobs:
         continue-on-error: true
         timeout-minutes: 30
         run: python hayat.py || echo "hayat failed"
+
+      # ==========================================
+      # 6 - İZ PEŞİNDE
+      # ==========================================
+
+      - name: 6 - İZ PEŞİNDE
+        continue-on-error: true
+        timeout-minutes: 30
+        run: python iz_pesinde.py || echo "hayat failed"
+
+ 
 
  
       # ==========================================
