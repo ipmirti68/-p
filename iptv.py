@@ -14,36 +14,36 @@ GROUP = "🟨◆  ULUSAL"
 # ==================================================
 
 CHANNELS = {
-    "【entity-TRT 1¦canonical_name=TRT 1】 ": {
+    "TRT 1 ": {
         "page": "",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png",
-        "keyword": "【entity-TRT 1¦canonical_name=TRT 1】",
+        "keyword": "TRT 1",
         "marker": "# MIRTI68_TRT1_AUTO",
         "direct": "https://tv-trt1.medya.trt.com.tr/master.m3u8"
     },
-    "【entity-ATV¦canonical_name=ATV】": {
+    "ATV": {
         "page": "",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/atv.png",
-        "keyword": "【entity-ATV¦canonical_name=ATV】.tr",
+        "keyword": "ATV.tr",
         "marker": "# MIRTI68_ATV_AUTO",
         "direct": "https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/trkvz/atv.m3u8"
     },
-    "【entity-SHOW¦canonical_name=Show TV】  ⭕": {
+    "SHOW ⭕": {
         "page": "https://www.showtv.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/show.png",
-        "keyword": "【entity-Show¦canonical_name=Show TV】 Tv",
+        "keyword": "【how TV",
         "marker": "# MIRTI68_SHOWTV_AUTO"
     },
-    "【entity-KANAL D¦canonical_name=KANAL D】 ⭕": {
+    "KANAL D ⭕": {
         "page": "https://www.kanald.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/kanald.png",
-        "keyword": "【entity-kanal d¦canonical_name=KANAL D】 HD.tr",
+        "keyword": "KANAL D HD.tr",
         "marker": "# MIRTI68_KANALD_AUTO"
     },
-    "【entity-STAR¦canonical_name=Star TV】  ⭕": {
+    "STAR  ⭕": {
         "page": "https://www.startv.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/star.png",
-        "keyword": "【entity-Star¦canonical_name=Star TV】 TV",
+        "keyword": "StarTV",
         "marker": "# MIRTI68_STARTV_AUTO"
     },
     "NOW ⭕": {
@@ -52,16 +52,16 @@ CHANNELS = {
         "keyword": "fox.tr",
         "marker": "# MIRTI68_NOWTV_AUTO"
     },
-    "【entity-KANAL 7¦canonical_name=KANAL D】 ⭕": {
+    "KANAL 7 ⭕": {
         "page": "https://www.kanal7.com/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/kanal7.png",
-        "keyword": "【entity-KANAL 7¦canonical_name=KANAL D】.tr",
+        "keyword": "KANAL 7.tr",
         "marker": "# MIRTI68_KANAL7_AUTO"
     },
-    "【entity-TV8¦canonical_name=TV8】 ⭕": {
+    "TV8 ⭕": {
         "page": "https://www.tv8.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tv8.png",
-        "keyword": "【entity-TV8¦canonical_name=TV8】",
+        "keyword": "TV8",
         "marker": "# MIRTI68_TV8_AUTO"
     },
     "360 ⭕": {
