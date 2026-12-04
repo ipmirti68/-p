@@ -29,11 +29,16 @@ jobs:
           ENDPOINT: ${{ secrets.ENDPOINT }}
         run: |
           python3 youtube_updater.py atv.json --folder streams
+          echo "--- KLASOR KONTROL ---"
+          ls -R streams || echo "streams klasoru yok"
+          cat streams/ulusal/atv.m3u8 | head -n 20 || echo "atv.m3u8 olusmadi"
 
       - name: Degisikligi commit et
         run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "mirti68@users.noreply.github.com"
-          git add streams/
-          git diff --cached --quiet || git commit -m "ATV guncellendi"
-          git push
+          mkdir -p streams
+          touch streams/.gitkeep
+          git add -A streams/
+          git diff --cached --quiet && echo "Degisiklik yok, commit atlaniyor" || git commit -m "ATV guncellendi"
+          git push || echo "Push edilecek bir sey yok"
