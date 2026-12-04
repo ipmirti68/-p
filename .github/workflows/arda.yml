@@ -30,7 +30,7 @@ jobs:
         run: pip install yt-dlp
 
       - name: Liste yap
-        run: python iz_pesinde.py
+        run: python ytfilim.py
 
       - name: Gönder
         run: |
