@@ -8,12 +8,12 @@ OUTPUT_FILE = "mirti68_ekstra.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 EKSTRA OTOMATIK GUNCELLEYICI - KOMPLE v2
+# MIRTI68 EKSTRA OTOMATIK GUNCELLEYICI - KOMPLE v4
 # DOSYA YOKSA OLUSTURUR
 # SADECE MARKER'LI KAYDA DOKUNUR
 # MARKER'SIZ KANALA ASLA DOKUNMAZ
 # AYNI URL'LI KANALI SILMEZ
-# MC TV jetstre.am DUZELTMESI DAHIL
+# MC TV + A2TV + BEYAZ TV DUZELTMESI DAHIL
 # ==================================================
 
 CHANNELS = {
@@ -27,14 +27,14 @@ CHANNELS = {
     "DMAX ⭕": {
         "page": "https://www.dmax.com.tr/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/dmax.png",
-        "keyword": "dmax",
+        "keyword": "DMAX",
         "domains": [],
         "marker": "# MIRTI68_EKSTRA_DMAX_AUTO"
     },
     "TLC ⭕": {
         "page": "https://www.tlctv.com.tr/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tlc.png",
-        "keyword": "tlc",
+        "keyword": " 【entity-tlc¦canonical_name=TLC】",
         "domains": [],
         "marker": "# MIRTI68_EKSTRA_TLC_AUTO"
     },
@@ -52,7 +52,7 @@ CHANNELS = {
         "domains": [],
         "marker": "# MIRTI68_EKSTRA_TYTTURK_AUTO"
     },
-    "SHOWMAX ⭕": {
+    " SHOWMAX ⭕": {
         "page": "https://www.showmax.com.tr/canliyayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/showmax.png",
         "keyword": "showmax",
@@ -69,9 +69,16 @@ CHANNELS = {
     "A2 TV ⭕": {
         "page": "https://www.atv.com.tr/a2tv/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/a2.png",
-        "keyword": "a2",
-        "domains": [],
+        "keyword": "a2tv",
+        "domains": ["daioncdn.net", "trkvz", "a2tv"],
         "marker": "# MIRTI68_EKSTRA_A2TV_AUTO"
+    },
+    "BEYAZ TV ⭕": {
+        "page": "https://m.beyaztv.com.tr/canli-yayin/",
+        "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/beyaztv.png",
+        "keyword": "beyaztv",
+        "domains": ["daioncdn.net", "beyaztv"],
+        "marker": "# MIRTI68_EKSTRA_BEYAZTV_AUTO"
     },
     "TV8 BUCUK ⭕": {
         "page": "https://img.tv8bucuk.com/tv8-5-canli-yayin",
@@ -209,7 +216,7 @@ def eski_url_bul(records, marker):
     return None
 
 # ==================================================
-# PLAYWRIGHT YAYIN BULMA - DOMAIN DESTEKLİ
+# PLAYWRIGHT YAYIN BULMA - IFRAME + DOMAIN DESTEKLİ
 # ==================================================
 
 def get_link(page_url, keyword, domains=None):
@@ -228,11 +235,15 @@ def get_link(page_url, keyword, domains=None):
             return True
         return False
 
+    def ekle(url):
+        if url and kabul_mu(url) and url not in found:
+            print(f"  [BULUNDU] {url[:150]}...")
+            found.append(url)
+
     def on_dialog(dialog):
         urls = re.findall(r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*', dialog.message)
         for u in urls:
-            if kabul_mu(u) and u not in found:
-                found.append(u)
+            ekle(u)
         try:
             dialog.accept()
         except Exception:
@@ -242,10 +253,7 @@ def get_link(page_url, keyword, domains=None):
         url = response.url
         if ".m3u8" not in url.lower():
             return
-        if kabul_mu(url):
-            if url not in found:
-                print(f"  [NETWORK] {url[:150]}...")
-                found.append(url)
+        ekle(url)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -256,29 +264,75 @@ def get_link(page_url, keyword, domains=None):
         page.on("response", on_response)
         print(f"[*] {keyword} -> {page_url}")
         try:
-            page.goto(page_url, timeout=45000, wait_until="domcontentloaded")
-            page.wait_for_timeout(7000)
+            page.goto(page_url, timeout=60000, wait_until="domcontentloaded")
+            page.wait_for_timeout(5000)
+
             try:
-                content = page.content()
-                urls = re.findall(r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*', content)
-                for url in urls:
-                    if kabul_mu(url) and url not in found:
-                        found.append(url)
-            except Exception:
-                pass
-            for selector in ["button", ".play-button", ".vjs-big-play-button", "[class*=play]", ".atv-player", ".ciner-player"]:
+                frames = page.frames
+                print(f"  [FRAME] {len(frames)} frame bulundu")
+                for fr in frames:
+                    try:
+                        content = fr.content()
+                        urls = re.findall(r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*', content)
+                        for url in urls:
+                            ekle(url)
+                        src = fr.url or ""
+                        if ".m3u8" in src:
+                            ekle(src)
+                    except Exception:
+                        continue
+            except Exception as e:
+                print(f"  [FRAME HATA] {e}")
+
+            for selector in ["video", "button", ".play-button", ".vjs-big-play-button", "[class*=play]", ".atv-player", ".ciner-player", ".player", "#player"]:
                 try:
                     page.click(selector, timeout=1200)
                     page.wait_for_timeout(1500)
                 except Exception:
                     pass
+                try:
+                    for fr in page.frames:
+                        try:
+                            fr.click(selector, timeout=800)
+                        except Exception:
+                            pass
+                except Exception:
+                    pass
+
             page.wait_for_timeout(8000)
+
+            try:
+                for fr in page.frames:
+                    try:
+                        content = fr.content()
+                        urls = re.findall(r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*', content)
+                        for url in urls:
+                            ekle(url)
+                    except Exception:
+                        continue
+            except Exception:
+                pass
+
+            try:
+                iframes = page.eval_on_selector_all("iframe", "els => els.map(e => e.src)")
+                for src in iframes:
+                    if src:
+                        print(f"  [IFRAME SRC] {src[:150]}")
+            except Exception:
+                pass
+
         except Exception as e:
             print(f"  [!] Hata: {e}")
         finally:
             browser.close()
 
-    # MC TV gibi jetstre.am linkleri icin: mc2 / mceu icereni once al
+    # Secim onceligi
+    for url in found:
+        if "beyaztv" in url.lower():
+            return url
+    for url in found:
+        if "a2tv" in url.lower():
+            return url
     for url in found:
         if "mc2" in url.lower() or "mceu" in url.lower():
             return url
