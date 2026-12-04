@@ -1,19 +1,22 @@
-name: Iz Pesinde Guncelle
+name: YTFILIM DENEME
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "iz_pesinde.py"
+  schedule:
+    - cron: "0 */6 * * *"
 
 permissions:
   contents: write
 
+concurrency:
+  group: ytfilim-deneme
+  cancel-in-progress: true
+
 jobs:
-  iz:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Repo çek
+      - name: Repoyu çek
         uses: actions/checkout@v4
 
       - name: Python kur
@@ -21,24 +24,22 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Deno kur
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
-      - name: yt-dlp kur
-        run: pip install yt-dlp
-
-      - name: Liste yap
+      - name: Film listesini güncelle
         run: python ytfilim.py
 
-      - name: Gönder
+      - name: Test dosyasını göster
+        run: |
+          echo "---- TEST DOSYASI ----"
+          ls -lh ytfilm_test.m3u
+          echo "---- YOUTUBE FILMLERI SAYISI ----"
+          grep -c "YOUTUBE FİLMLERİ" ytfilm_test.m3u || echo "Grup bulunamadı"
+          echo "---- İLK 10 FILM ----"
+          grep "YOUTUBE FİLMLERİ" ytfilm_test.m3u | head -n 10
+
+      - name: Test dosyasını repoya at
         run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "mirti68@users.noreply.github.com"
-          git add dizi/I/Iz\ Pesinde.m3u
-          git status --short
-          git diff --cached --quiet && echo "Degisiklik yok" && exit 0
-          git commit -m "Iz Pesinde guncelle"
-          git pull --rebase origin main
-          git push origin main
+          git add ytfilm_test.m3u
+          git commit -m "YTFILIM DENEME - test dosyası güncellendi" || echo "Değişiklik yok"
+          git push
