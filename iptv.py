@@ -740,6 +740,27 @@ def main():
 
             kontrol = f.read()
 
+                print("\n[DEBUG]")
+        print("son_records EXTINF:",
+              sum(1 for r in son_records for x in r if x.startswith("#EXTINF:")))
+
+        print("baslik EXTINF:",
+              sum(1 for x in baslik if x.startswith("#EXTINF:")))
+
+        print("kontrol EXTINF:",
+              kontrol.count("#EXTINF:"))
+
+        print("son_records kayıt:",
+              len(son_records))
+
+        print("İlk 5 EXTINF:")
+        for x in [x for x in kontrol.splitlines() if x.startswith("#EXTINF:")][:5]:
+            print(x)
+
+        print("Son 5 EXTINF:")
+        for x in [x for x in kontrol.splitlines() if x.startswith("#EXTINF:")][-5:]:
+            print(x)
+
         gercek_sayi = kontrol.count("#EXTINF:")
 
         if gercek_sayi != beklenen_sayi:
