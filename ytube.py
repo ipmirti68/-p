@@ -1,6 +1,7 @@
-# ytube.py - MIRTI68 YTUBE GUNCELLEME
-# Mantik: canli varsa canli, yoksa son video, yoksa yedek_id (testli)
-# Ayni ad varsa YERINDE guncelle, yoksa gruba ekle. Duplicate YOK.
+# ytube.py - MIRTI68 YTUBE GUNCELLEME v5
+# Mantik: canli varsa canli, yoksa son video, yoksa yedek_id
+# watch?v= ile olu kontrolu YOK - yt-dlp bot hatasi yuzunden hepsini olu saniyordu
+# Canli ID bulunursa direkt kullanilir, provider acilip acilmadigina bakar
 import subprocess, json, re, os, sys
 try:
     import yaml
@@ -11,13 +12,18 @@ except Exception:
 YAML_DOSYA = "ytube.yml"
 HEDEF_DOSYALAR = ["mirti68.m3u", "mirtitv68.m3u", "mirtitv.m3u"]
 WORKER_BASE = "https://mirti68.alwaysdata.net/yt1/"
+COOKIES = "cookies.txt"  # varsa kullanilir, yoksa sorun degil
 
-def yt_dlp_json(url, extra=None):
+def yt_dlp_json(url, extra=None, timeout=45):
     cmd = ["yt-dlp", "--skip-download", "--no-warnings", "--no-cache-dir", "-J", url]
+    if os.path.exists(COOKIES):
+        cmd += ["--cookies", COOKIES]
+    # Bot kontrolunu azaltmak icin client degistir
+    cmd += ["--impersonate", "chrome", "--extractor-args", "youtube:player_client=android,web"]
     if extra:
         cmd += extra
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         if out.stdout.strip():
             return json.loads(out.stdout)
     except Exception as e:
@@ -25,49 +31,36 @@ def yt_dlp_json(url, extra=None):
     return None
 
 def canli_bul(kaynak):
-    j = yt_dlp_json(f"{kaynak.rstrip('/')}/live")
-    if j and j.get("is_live"):
+    # 1. /live - en hizli
+    j = yt_dlp_json(f"{kaynak.rstrip('/')}/live", timeout=30)
+    if j and j.get("is_live") and j.get("id"):
         return j.get("id")
-    j = yt_dlp_json(f"{kaynak.rstrip('/')}/streams")
+    # 2. /streams - flat playlist ile hizli tara, timeout dusur
+    j = yt_dlp_json(f"{kaynak.rstrip('/')}/streams", ["--flat-playlist", "--playlist-end", "5"], timeout=30)
     if j and j.get("entries"):
-        for e in j["entries"]:
-            if e and e.get("is_live"):
+        for e in j["entries"] or []:
+            if e and e.get("is_live") and e.get("id"):
                 return e.get("id")
     return None
 
 def son_video_bul(kaynak):
-    j = yt_dlp_json(f"{kaynak.rstrip('/')}/videos", ["--flat-playlist", "--playlist-end", "1"])
+    j = yt_dlp_json(f"{kaynak.rstrip('/')}/videos", ["--flat-playlist", "--playlist-end", "1"], timeout=30)
     if j and j.get("entries"):
         e = j["entries"][0]
         if e and e.get("id"):
             return e["id"]
     return None
 
-def video_calisiyor_mu(video_id):
-    if not video_id or len(video_id) != 11:
-        return False
-    j = yt_dlp_json(f"https://www.youtube.com/watch?v={video_id}")
-    if not j:
-        return False
-    if j.get("is_live"):
-        return True
-    if j.get("formats"):
-        return True
-    if j.get("title"):
-        return True
-    return False
-
 def m3u_url_yap(video_id):
     return f"{WORKER_BASE}{video_id}.m3u8"
 
 def ad_al(extinf_satiri):
-    # #EXTINF:-1 ... ,AD kısmı
     if "," in extinf_satiri:
         return extinf_satiri.rsplit(",", 1)[-1].strip()
     return ""
 
 def main():
-    print("MIRTI68 - YTUBE GUNCELLEME v4 - YERINDE GUNCELLEME")
+    print("MIRTI68 - YTUBE GUNCELLEME v5 - YERINDE GUNCELLEME")
     print("=" * 55)
     with open(YAML_DOSYA, encoding="utf-8") as f:
         veri = yaml.safe_load(f) or {}
@@ -87,7 +80,6 @@ def main():
     eski_toplam = sum(1 for s in satirlar if s.startswith("#EXTINF"))
     print(f"[OK] Eski toplam kayit: {eski_toplam}")
 
-    # Yeni bulunacaklar: ad -> (grup, extinf, url)
     yeni_map = {}
     for k in kaynaklar:
         ad = str(k.get("ad", "")).strip()
@@ -103,47 +95,40 @@ def main():
         if kanal_id.startswith("UCxxx"):
             kanal_id = ""
 
+        # kanal_url varsa onu kullan, yoksa kanal_id ile kur
         kaynak = kanal_url or (f"https://www.youtube.com/channel/{kanal_id}" if kanal_id else "")
         video_id = None
         mod = ""
 
-        # 1. Canli
+        # 1. CANLI - bulursan direkt al, watch ile test etme
         if kaynak:
             _canli = canli_bul(kaynak)
-            if _canli and video_calisiyor_mu(_canli):
+            if _canli:
                 video_id = _canli
                 mod = "CANLI"
-            elif _canli:
-                print(f"[OLU-CANLI] {ad} -> canli bulundu ama acilmiyor: {_canli}")
+                print(f"[CANLI] {ad} -> {video_id}")
 
-        # 2. Son video - yedek eski ise buradan yeni ID gelir
+        # 2. SON VIDEO - canli yoksa, son video yedekten farkliysa yeni ID'dir
         if not video_id and kaynak:
             son_video = son_video_bul(kaynak)
             if son_video:
                 if son_video == yedek:
-                    if video_calisiyor_mu(son_video):
-                        video_id = son_video
-                        mod = "YEDEK"
-                        print(f"[YEDEK] {ad} -> canli yok, yedek guncel: {yedek}")
+                    video_id = son_video
+                    mod = "YEDEK"
+                    print(f"[YEDEK] {ad} -> canli yok, yedek guncel: {yedek}")
                 else:
-                    if video_calisiyor_mu(son_video):
-                        video_id = son_video
-                        mod = "YENI"
-                        print(f"[YENI] {ad} -> yedek eski ({yedek}) yeni bulundu: {son_video}")
-                    else:
-                        print(f"[OLU-SON] {ad} -> son video olu, yedege bakilacak: {son_video}")
+                    video_id = son_video
+                    mod = "YENI"
+                    print(f"[YENI] {ad} -> yedek eski ({yedek}) yeni bulundu: {son_video}")
 
-        # 3. Yedek - sadece hicbirsey bulunamazsa, testli
+        # 3. YEDEK - hicbirsey bulunamazsa yedek ID'yi kullan, olu testi yapma
         if not video_id and yedek:
-            if video_calisiyor_mu(yedek):
-                video_id = yedek
-                mod = "YEDEK"
-                print(f"[YEDEK] {ad} -> canli yok son video yok, yedek saglam: {yedek}")
-            else:
-                print(f"[OLU-YEDEK] {ad} -> yedek olu, eklenmiyor: {yedek}")
+            video_id = yedek
+            mod = "YEDEK"
+            print(f"[YEDEK] {ad} -> canli yok / son video yok, yedek kullaniliyor: {yedek}")
 
         if not video_id:
-            print(f"[HATA] {ad} -> canli yok / yedek olu / son video yok - BOS EKLENMEDI")
+            print(f"[HATA] {ad} -> canli yok / yedek yok / son video yok - BOS EKLENMEDI")
             print(f"[ATLA] {ad}")
             continue
 
@@ -153,7 +138,6 @@ def main():
         yeni_map[ad] = (grup, extinf, m3u_url_yap(video_id))
 
     # --- YERINDE GUNCELLE + YENI EKLE ---
-    # Mevcut adlari bul
     mevcut_adlar = set()
     for s in satirlar:
         if s.startswith("#EXTINF"):
@@ -166,23 +150,18 @@ def main():
     i = 0
     while i < len(satirlar):
         s = satirlar[i]
-        # EXTINF + URL ikilisi
         if s.startswith("#EXTINF") and i + 1 < len(satirlar):
             ad = ad_al(s)
             url_satiri = satirlar[i + 1]
             if ad in yeni_map:
                 grup, yeni_extinf, yeni_url = yeni_map[ad]
-                # Grup degisti ise extinf'i de guncelle, logo bos ise eski logoyu koru
                 if 'tvg-logo=""' in yeni_extinf or 'tvg-logo' not in yeni_extinf:
-                    # Eski logoyu koru
                     m_logo = re.search(r'tvg-logo="([^"]*)"', s)
                     if m_logo and m_logo.group(1):
                         yeni_extinf = yeni_extinf.replace(' group-title=', f' tvg-logo="{m_logo.group(1)}" group-title=')
                 cikti.append(yeni_extinf)
                 cikti.append(yeni_url)
                 yerinde += 1
-                # Bu grubun sonu ise, bu gruba ait yeni kanallari buraya ekle
-                # Sonraki EXTINF grubunu bul
                 sonraki_grup = None
                 for j in range(i + 2, len(satirlar)):
                     if satirlar[j].startswith("#EXTINF"):
@@ -192,7 +171,6 @@ def main():
                 grup_match = re.search(r'group-title="([^"]*)"', s)
                 bu_grup = grup_match.group(1) if grup_match else ""
                 if sonraki_grup != bu_grup:
-                    # Bu gruba eklenecek yeni kanal var mi?
                     for e_ad in list(eklenecek.keys()):
                         e_grup, e_extinf, e_url = eklenecek[e_ad]
                         if e_grup == bu_grup:
@@ -201,7 +179,6 @@ def main():
                             print(f"[YENI-EKLE] {e_ad} -> {bu_grup} icine eklendi")
                             del eklenecek[e_ad]
             else:
-                # Diger kanallara dokunma
                 cikti.append(s)
                 cikti.append(url_satiri)
             i += 2
@@ -210,13 +187,11 @@ def main():
             cikti.append(s)
             i += 1
 
-    # Hicbir grubu bulunamayan yeni kanallar sona
     for e_ad, (e_grup, e_extinf, e_url) in eklenecek.items():
         print(f"[BILGI] Grup yok, sona eklendi: {e_grup} - {e_ad}")
         cikti.append(e_extinf)
         cikti.append(e_url)
 
-    # ONCE TESTE YAZ, SONRA ANA DOSYAYA YAZ
     with open("ytube_test.m3u", "w", encoding="utf-8") as f:
         f.write("\n".join(cikti) + "\n")
     with open(hedef, "w", encoding="utf-8") as f:
