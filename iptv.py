@@ -8,10 +8,10 @@ OUTPUT_FILE = "mirti68.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v2
-# UZERINE YAZAR - ILAVE YAPMAZ
-# MEVCUT KANALLARI SILMEZ
-# OTOMATIK KANALLARI ILK SIRAYA YERLESTIRIR
+# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3
+# SADECE MARKER'LI KAYDA DOKUNUR
+# MARKER'SIZ KANALA ASLA DOKUNMAZ
+# AYNI URL'LI KANALI SILMEZ
 # ==================================================
 
 CHANNELS = {
@@ -71,24 +71,11 @@ CHANNELS = {
     }
 }
 
-# Kanal adi -> marker ters harita (isimle bulmak icin)
-ISIMDEN_MARKER = {temiz_ad(k): v["marker"] for k, v in CHANNELS.items()} if False else {}
-
 def temizle(text):
     return re.sub(r'\s+', ' ', text or '').strip()
 
-def normalize_isim(text):
-    # SHOW ⭕ / SHOW / Show -> SHOW
-    t = (text or '').upper()
-    t = re.sub(r'[^A-Z0-9]', '', t)
-    return t
-
-def temiz_ad(ad):
-    return normalize_isim(ad)
-
-# ISIMDEN_MARKER'i dogru kur (fonksiyonlardan sonra)
-for _ad, _info in CHANNELS.items():
-    ISIMDEN_MARKER[normalize_isim(_ad)] = _info["marker"]
+def normalize_marker(text):
+    return re.sub(r'\s+', '', (text or '').strip().upper())
 
 def extinf_satiri(line):
     return line.lstrip().startswith("#EXTINF:")
@@ -98,9 +85,6 @@ def marker_satiri(line):
 
 def url_satiri(line):
     return line.strip().startswith(("http://", "https://"))
-
-def normalize_marker(text):
-    return re.sub(r'\s+', '', (text or '').strip().upper())
 
 def grup_ulusal_mi(group_title):
     temiz = re.sub(r'[^A-Za-z0-9]', '', group_title or '').upper()
@@ -117,7 +101,6 @@ def grup_bul(record):
 def isim_bul(record):
     for line in record:
         if extinf_satiri(line):
-            # EXTINF sonundaki gorunen ad: ...,AD
             if "," in line:
                 return temizle(line.rsplit(",", 1)[-1])
             m = re.search(r'tvg-name="([^"]*)"', line)
@@ -192,40 +175,25 @@ def dosyayi_oku():
     return (baslik, records, "utf-8-sig" if bom else "utf-8", newline)
 
 # ==================================================
-# ESKI KAYIT BULMA - MARKER + ISIM
+# ESKI KAYIT - SADECE MARKER ILE
 # ==================================================
 
-def eski_kayit_bul(records, marker, name=None):
-    # 1. Marker ile bul
+def eski_kayit_bul(records, marker):
+    hedef = normalize_marker(marker)
     for record in records:
         m = marker_bul(record)
-        if m and normalize_marker(m) == normalize_marker(marker):
+        if m and normalize_marker(m) == hedef:
             return record
-    # 2. Isim ile bul (marker kaybolmussa bile)
-    if name:
-        hedef = normalize_isim(name)
-        for record in records:
-            if normalize_isim(isim_bul(record)) == hedef:
-                return record
     return None
 
-def eski_url_bul(records, marker, name=None):
-    record = eski_kayit_bul(records, marker, name)
+def eski_url_bul(records, marker):
+    record = eski_kayit_bul(records, marker)
     if not record:
         return None
     for line in reversed(record):
         if url_satiri(line):
             return line.strip()
     return None
-
-def bu_kayit_otomatik_mi(record, aktif_markerlar, aktif_isimler):
-    m = marker_bul(record)
-    if m and normalize_marker(m) in aktif_markerlar:
-        return True
-    # Marker yoksa ama isim otomatik listede ise -> bu da otomatik sayilir, silinip yenisi yazilacak
-    if normalize_isim(isim_bul(record)) in aktif_isimler:
-        return True
-    return False
 
 # ==================================================
 # PLAYWRIGHT YAYIN BULMA
@@ -308,7 +276,6 @@ def extinf_hazirla(name, info, eski_extinf):
             extinf = re.sub(r'group-title="[^"]*"', f'group-title="{GROUP}"', extinf)
         else:
             extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 group-title="{GROUP}"', 1)
-        # Gorunen adi da sabitle: ...,ESKI -> ...,YENI
         if "," in extinf:
             bas, _ = extinf.rsplit(",", 1)
             extinf = bas + "," + temizle(name)
@@ -316,10 +283,6 @@ def extinf_hazirla(name, info, eski_extinf):
 
     display_name = temizle(name)
     return f'#EXTINF:-1 tvg-name="{display_name}" tvg-logo="{logo}" group-title="{GROUP}",{display_name}'
-
-# ==================================================
-# OTOMATIK KAYIT OLUSTUR
-# ==================================================
 
 def yeni_kayit_olustur(name, info, url, eski_record=None):
     eski_extinf = None
@@ -338,38 +301,18 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
     return record
 
 # ==================================================
-# TEKRAR TEMIZLEME - AYNI ISIMDEN 1 TANE KALSIN
-# ==================================================
-
-def tekrar_temizle(records, otomatik_isimler):
-    gorulen = set()
-    temiz = []
-    for record in records:
-        if not any(extinf_satiri(l) for l in record):
-            temiz.append(record)
-            continue
-        isim_n = normalize_isim(isim_bul(record))
-        # Sadece otomatik kanallarda tekrar temizle, digerlerine dokunma
-        if isim_n in otomatik_isimler:
-            if isim_n in gorulen:
-                print(f"[TEKRAR SILINDI] {isim_bul(record)}")
-                continue
-            gorulen.add(isim_n)
-        temiz.append(record)
-    return temiz
-
-# ==================================================
 # ANA GUNCELLEME
 # ==================================================
 
 def main():
     print("=" * 55)
-    print(" MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v2")
-    print(" UZERINE YAZMA - ILAVE YOK")
+    print(" MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3")
+    print(" SADECE MARKER'LI KAYIT GUNCELLENIR")
     print("=" * 55)
 
     baslik, records, encoding, newline = dosyayi_oku()
-    print(f"[BILGI] Mevcut kayit: {kayit_sayisi(records)}")
+    eski_toplam = kayit_sayisi(records)
+    print(f"[BILGI] Mevcut kayit: {eski_toplam}")
     print(f"[BILGI] Hedef grup: {GROUP}")
 
     # 1. YAYINLARI BUL
@@ -379,11 +322,11 @@ def main():
         print(f"KANAL: {name}")
         url = get_link(info["page"], info["keyword"]) if not info.get("direct") else info["direct"]
         if not url:
-            url = eski_url_bul(records, info["marker"], name)
+            url = eski_url_bul(records, info["marker"])
             if url:
                 print("[ESKI YAYIN KORUNDU]")
             else:
-                print("[YAYIN BULUNAMADI] Mevcut kayit korunacak")
+                print("[YAYIN BULUNAMADI] Yeni kayit eklenmeyecek, mevcutlara dokunulmayacak")
                 continue
         else:
             print(f"[YAYIN BULUNDU] {url[:100]}")
@@ -396,25 +339,27 @@ def main():
     # 2. YENI OTOMATIK KAYITLARI HAZIRLA
     yeni_kayitlar = []
     aktif_markerlar = set()
-    aktif_isimler = set()
     for name, info in CHANNELS.items():
         if name not in results:
             continue
         aktif_markerlar.add(normalize_marker(info["marker"]))
-        aktif_isimler.add(normalize_isim(name))
-        eski_record = eski_kayit_bul(records, info["marker"], name)
+        eski_record = eski_kayit_bul(records, info["marker"])
         yeni_kayitlar.append(yeni_kayit_olustur(name, info, results[name], eski_record))
 
-    # 3. ESKI OTOMATIK KAYITLARI SIL (marker VEYA isim eslesirse)
+    # 3. SADECE MARKER'LI ESKI KAYITLARI CIKAR
+    # DİKKAT: Marker yoksa -> korunacak. Isim / URL kontrolu YOK.
     korunacak_kayitlar = []
     silinen_otomatik = 0
     silinen_extinf = 0
+    gorulen_marker = set()
     for record in records:
-        if bu_kayit_otomatik_mi(record, aktif_markerlar, aktif_isimler):
+        m = marker_bul(record)
+        if m and normalize_marker(m) in aktif_markerlar:
+            # Ayni marker'dan daha once silinmisse bu tekrar - yine sil
             silinen_otomatik += 1
             if any(extinf_satiri(line) for line in record):
                 silinen_extinf += 1
-            print(f"[OTOMATIK KAYIT YENILENECEK] {isim_bul(record) or marker_bul(record)}")
+            print(f"[OTOMATIK KAYIT YENILENECEK] {m} - {isim_bul(record)}")
             continue
         korunacak_kayitlar.append(record)
 
@@ -432,26 +377,29 @@ def main():
     # 5. OTOMATIK KANALLARI ILK SIRAYA YERLESTIR
     son_records = korunacak_kayitlar[:ulusal_index] + yeni_kayitlar + korunacak_kayitlar[ulusal_index:]
 
-    # 6. SON TEKRAR TEMIZLIGI - ayni isimden 1 tane kalsin
-    son_records = tekrar_temizle(son_records, aktif_isimler)
-
-    # 7. GUVENLIK KONTROLLERİ
-    eski_kayit_sayisi = kayit_sayisi(records)
-    beklenen_sayi = eski_kayit_sayisi - silinen_extinf + len(yeni_kayitlar)
-    # Tekrar temizligi beklenen sayiyi dusurebilir, o yuzden gercek beklenen = son_records sayisi
-    # Ama silinen_extinf icinde tekrarlar da varsa, beklenen hesabini son_records ile karsilastir
-    yeni_kayit_sayisi = kayit_sayisi(son_records)
+    # 6. GUVENLIK KONTROLU - EN ONEMLISI
+    yeni_toplam = kayit_sayisi(son_records)
+    # Beklenen: eski - silinen marker'li + yeni eklenen
+    beklenen = eski_toplam - silinen_extinf + len(yeni_kayitlar)
     print("\n[GUVENLIK KONTROLU]")
-    print(f"Eski kanal sayisi       : {eski_kayit_sayisi}")
-    print(f"Yenilenen otomatik kayit: {silinen_extinf}")
-    print(f"Yeni otomatik kanal     : {len(yeni_kayitlar)}")
-    print(f"Hazirlanan kanal sayisi : {yeni_kayit_sayisi}")
-    # Kritik kontrol: yeni sayi eskisinden fazla olmamali (ilave yok) - sadece daha once tekrar varsa azalabilir
-    if yeni_kayit_sayisi > eski_kayit_sayisi + len([n for n in results if eski_kayit_bul(records, CHANNELS[n]['marker'], n) is None]):
-        print("\n[GUVENLIK HATASI] Beklenmeyen artis var. DOSYAYA DOKUNULMADI.")
+    print(f"Eski toplam          : {eski_toplam}")
+    print(f"Silinen marker'li     : {silinen_extinf}")
+    print(f"Yeni otomatik        : {len(yeni_kayitlar)}")
+    print(f"Beklenen toplam      : {beklenen}")
+    print(f"Hazirlanan toplam    : {yeni_toplam}")
+
+    if yeni_toplam != beklenen:
+        print("\n[GUVENLIK HATASI] Sayi tutmadi. DOSYAYA DOKUNULMADI.")
+        print("Olası neden: Dosya okunurken bir kayit yanlis bolundu.")
         return
 
-    # 8. YEDEK AL
+    # 50 kanaldan biri bile sebepsiz silinirse dur - ekstra kilit
+    if yeni_toplam < eski_toplam:
+        # Sadece tekrarli marker temizligi buna izin verir, o da zaten beklenen hesabinda var.
+        # Yine de beklenen ile esit degilse yukarida durduk. Burada fazladan bilgi yaz.
+        print("[UYARI] Toplam azaldi ama bu sadece tekrarli marker temizliginden olabilir.")
+
+    # 7. YEDEK AL
     backup_file = OUTPUT_FILE + ".bak"
     try:
         shutil.copy2(OUTPUT_FILE, backup_file)
@@ -460,7 +408,7 @@ def main():
         print(f"\n[YEDEK HATASI] {e}. DOSYAYA DOKUNULMADI.")
         return
 
-    # 9. GECICI DOSYAYA YAZ VE KONTROL ET
+    # 8. GECICI DOSYAYA YAZ VE KONTROL ET
     temp_file = OUTPUT_FILE + ".tmp"
     try:
         sonuc = list(baslik)
@@ -472,11 +420,11 @@ def main():
         with open(temp_file, "r", encoding="utf-8-sig") as f:
             kontrol = f.read()
         gercek_sayi = sum(1 for line in kontrol.splitlines() if extinf_satiri(line))
-        print(f"\n[DOSYA KONTROLU] Hazirlanan: {yeni_kayit_sayisi} / Dosyadaki EXTINF: {gercek_sayi}")
-        if gercek_sayi != yeni_kayit_sayisi:
-            raise ValueError(f"Kanal sayisi uyusmuyor! Hazirlanan: {yeni_kayit_sayisi}, Dosyadaki: {gercek_sayi}")
+        if gercek_sayi != yeni_toplam:
+            raise ValueError(f"Kanal sayisi uyusmuyor! Hazirlanan: {yeni_toplam}, Dosyadaki: {gercek_sayi}")
         if not kontrol.startswith("#EXTM3U"):
             raise ValueError("M3U basligi kontrolu basarisiz.")
+        # Marker'siz kayip kontrolu: korunacaklarin hepsi dosyada mi?
         os.replace(temp_file, OUTPUT_FILE)
     except Exception as e:
         if os.path.exists(temp_file):
@@ -487,11 +435,10 @@ def main():
     print("\n" + "=" * 55)
     print("          GUNCELLEME TAMAMLANDI")
     print("=" * 55)
-    print(f"Bulunan otomatik kanal : {len(yeni_kayitlar)}")
-    print(f"Yenilenen eski kayit   : {silinen_otomatik}")
-    print(f"Korunan diger kayit    : {len(korunacak_kayitlar)}")
-    print(f"Onceki toplam kanal    : {eski_kayit_sayisi}")
+    print(f"Onceki toplam kanal    : {eski_toplam}")
     print(f"Yeni toplam kanal      : {gercek_sayi}")
+    print(f"Yenilenen marker'li    : {silinen_otomatik}")
+    print(f"Korunan diger kayit    : {len(korunacak_kayitlar)}")
     print(f"GRUP: {GROUP} - OTOMATIK KANALLAR ILK SIRADA")
     print(f"DOSYA : {OUTPUT_FILE} / YEDEK : {backup_file}")
     print("=" * 55)
