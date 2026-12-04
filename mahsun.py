@@ -301,6 +301,101 @@ def insert_new_channel(lines, group, entry, channel_id):
         existing_group = parse_extinf_group(lines[start])
         if existing_group == group:
             matching_blocks.append((start, end))
+# ==================================================
+# GUVENLI M3U GUNCELLEME SISTEMI
+# ==================================================
+
+def parse_blocks(lines):
+    starts = [i for i, line in enumerate(lines) if line.startswith("#EXTINF:")]
+    blocks = []
+    for pos, start in enumerate(starts):
+        if pos + 1 < len(starts):
+            end = starts[pos + 1]
+        else:
+            end = len(lines)
+        blocks.append((start, end))
+    return blocks
+
+def parse_extinf_group(line):
+    match = re.search(r'group-title="([^"]*)"', line)
+    return match.group(1) if match else None
+
+def ensure_tvg_rec(extinf_line, rec_value="3"):
+    # Zaten tvg-rec varsa degerini 3 yap
+    if 'tvg-rec="' in extinf_line:
+        return re.sub(r'tvg-rec="[^"]*"', f'tvg-rec="{rec_value}"', extinf_line)
+    # Yoksa group-title sonrasina ekle
+    if 'group-title="' in extinf_line:
+        return re.sub(
+            r'(group-title="[^"]*")',
+            rf'\1 tvg-rec="{rec_value}"',
+            extinf_line,
+            count=1
+        )
+    # group-title da yoksa tvg-logo sonrasina ekle
+    if 'tvg-logo="' in extinf_line:
+        return re.sub(
+            r'(tvg-logo="[^"]*")',
+            rf'\1 tvg-rec="{rec_value}"',
+            extinf_line,
+            count=1
+        )
+    # Hicbiri yoksa #EXTINF:-1 sonrasina ekle
+    return re.sub(
+        r'(#EXTINF:-?\d+)',
+        rf'\1 tvg-rec="{rec_value}"',
+        extinf_line,
+        count=1
+    )
+
+def find_managed_block(lines, channel_id):
+    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
+    for start, end in parse_blocks(lines):
+        block = lines[start:end]
+        if marker in block:
+            return start, end
+    return None
+
+def update_managed_block(lines, start, end, channel_id, entry, active_site):
+    new_entry = entry.splitlines()
+    new_extinf = ensure_tvg_rec(new_entry[0], "3")
+    new_url = new_entry[-1]
+    block = lines[start:end]
+    block[0] = new_extinf
+    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
+    if marker not in block:
+        block.insert(1, marker)
+    referrer = f"#EXTVLCOPT:http-referrer={active_site}/"
+    referrer_found = False
+    for i, line in enumerate(block):
+        if line.startswith("#EXTVLCOPT:http-referrer="):
+            block[i] = referrer
+            referrer_found = True
+            break
+    if not referrer_found:
+        block.insert(2, referrer)
+    url_found = False
+    for i, line in enumerate(block):
+        if line.startswith(("http://", "https://")):
+            block[i] = new_url
+            url_found = True
+            break
+    if not url_found:
+        block.append(new_url)
+    lines[start:end] = block
+
+def insert_new_channel(lines, group, entry, channel_id):
+    new_block = entry.splitlines()
+    # Yeni kanalda da EXTINF satirina tvg-rec="3" ekle
+    new_block[0] = ensure_tvg_rec(new_block[0], "3")
+    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
+    new_block.insert(1, marker)
+    blocks = parse_blocks(lines)
+    matching_blocks = []
+    for start, end in blocks:
+        existing_group = parse_extinf_group(lines[start])
+        if existing_group == group:
+            matching_blocks.append((start, end))
     if matching_blocks:
         # GRUBUN EN BASINA EKLE
         insert_position = matching_blocks[0][0]
@@ -416,6 +511,7 @@ def main():
     print("EPG BASLIGI KORUNDU")
     print("MEVCUT KANALLAR SILINMEDI")
     print("SADECE KENDI KANALLARI GUNCELLENDI")
+    print("TVG-REC=3 EKLENDI")
     print("----------------------------------------")
     print(f"Dosya: {OUTPUT_FILENAME}")
     print(f"Yedek: {backup}")
