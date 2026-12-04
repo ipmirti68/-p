@@ -6,7 +6,7 @@ import codecs
 import shutil
 
 OUTPUT_FILE = "mirti68.m3u"
-GROUP_DEFAULT = "🟨◆  ULUSAL"
+GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
 # MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI
