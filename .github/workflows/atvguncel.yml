@@ -1,0 +1,39 @@
+name: ATV Guncelle
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  atv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo'yu cek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bagimliliklari kur
+        run: |
+          pip install requests curl_cffi
+
+      - name: ATV'yi guncelle
+        env:
+          ENDPOINT: ${{ secrets.ENDPOINT }}
+        run: |
+          python3 youtube_updater.py atv.json --folder streams
+
+      - name: Degisikligi commit et
+        run: |
+          git config user.name "MIRTI68 Bot"
+          git config user.email "mirti68@users.noreply.github.com"
+          git add streams/
+          git diff --cached --quiet || git commit -m "ATV guncellendi"
+          git push
