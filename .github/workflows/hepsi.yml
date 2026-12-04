@@ -74,7 +74,7 @@ jobs:
       - name: 5 - MAHSUN
         continue-on-error: true
         timeout-minutes: 10
-        run: python mahsun. || echo "mahsun failed"
+        run: python mahsun.py || echo "mahsun failed"
 
       # 6 - GOLLER
       - name: 6 - GOLLER
