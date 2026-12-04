@@ -8,66 +8,76 @@ OUTPUT_FILE = "mirti68_ekstra.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 EKSTRA OTOMATIK GUNCELLEYICI - KOMPLE
+# MIRTI68 EKSTRA OTOMATIK GUNCELLEYICI - KOMPLE v2
 # DOSYA YOKSA OLUSTURUR
 # SADECE MARKER'LI KAYDA DOKUNUR
 # MARKER'SIZ KANALA ASLA DOKUNMAZ
 # AYNI URL'LI KANALI SILMEZ
+# MC TV jetstre.am DUZELTMESI DAHIL
 # ==================================================
 
 CHANNELS = {
     "MC TV ⭕": {
         "page": "https://mctv.live/",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mctv.png",
-        "keyword": "mctv",
+        "keyword": "mceu",
+        "domains": ["jetstre.am", "mceu", "mc2"],
         "marker": "# MIRTI68_EKSTRA_MCTV_AUTO"
     },
-    "【entity-DMAX¦canonical_name=DMAX】 ⭕": {
+    "DMAX ⭕": {
         "page": "https://www.dmax.com.tr/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/dmax.png",
-        "keyword": "【entity-dmax¦canonical_name=DMAX】",
+        "keyword": "dmax",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_DMAX_AUTO"
     },
-    "【entity-TLC¦canonical_name=TLC】 ⭕": {
+    "TLC ⭕": {
         "page": "https://www.tlctv.com.tr/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tlc.png",
-        "keyword": "【entity-tlc¦canonical_name=TLC】",
+        "keyword": "tlc",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_TLC_AUTO"
     },
     "BI KANAL ⭕": {
         "page": "https://www.bikanal.com/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bikanal.png",
         "keyword": "bikanal",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_BIKANAL_AUTO"
     },
     "TYT TURK ⭕": {
         "page": "https://tytturk.com/",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tytturk.png",
         "keyword": "tyt",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_TYTTURK_AUTO"
     },
-    "【entity-SHOWMAX¦canonical_name=SHOWMAX】 ⭕": {
+    "SHOWMAX ⭕": {
         "page": "https://www.showmax.com.tr/canliyayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/showmax.png",
-        "keyword": "【entity-showmax¦canonical_name=SHOWMAX】",
+        "keyword": "showmax",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_SHOWMAX_AUTO"
     },
     "GZT TV ⭕": {
         "page": "https://gzttv.tr/",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/gzt.png",
         "keyword": "gzt",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_GZTTV_AUTO"
     },
     "A2 TV ⭕": {
         "page": "https://www.atv.com.tr/a2tv/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/a2.png",
         "keyword": "a2",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_A2TV_AUTO"
     },
     "TV8 BUCUK ⭕": {
         "page": "https://img.tv8bucuk.com/tv8-5-canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tv8bucuk.png",
         "keyword": "tv8",
+        "domains": [],
         "marker": "# MIRTI68_EKSTRA_TV8BUCUK_AUTO"
     },
 }
@@ -199,16 +209,30 @@ def eski_url_bul(records, marker):
     return None
 
 # ==================================================
-# PLAYWRIGHT YAYIN BULMA
+# PLAYWRIGHT YAYIN BULMA - DOMAIN DESTEKLİ
 # ==================================================
 
-def get_link(page_url, keyword):
+def get_link(page_url, keyword, domains=None):
+    domains = domains or []
+    domains_lower = [d.lower() for d in domains]
     found = []
     keyword_lower = keyword.lower()
 
+    def kabul_mu(url):
+        u = url.lower()
+        if keyword_lower in u:
+            return True
+        if "daioncdn.net" in u or "ercdn.net" in u:
+            return True
+        if any(d in u for d in domains_lower):
+            return True
+        return False
+
     def on_dialog(dialog):
         urls = re.findall(r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*', dialog.message)
-        found.extend(urls)
+        for u in urls:
+            if kabul_mu(u) and u not in found:
+                found.append(u)
         try:
             dialog.accept()
         except Exception:
@@ -218,9 +242,9 @@ def get_link(page_url, keyword):
         url = response.url
         if ".m3u8" not in url.lower():
             return
-        if keyword_lower in url.lower() or "daioncdn.net" in url.lower() or "ercdn.net" in url.lower():
+        if kabul_mu(url):
             if url not in found:
-                print(f"  [NETWORK] {url[:120]}...")
+                print(f"  [NETWORK] {url[:150]}...")
                 found.append(url)
 
     with sync_playwright() as p:
@@ -238,9 +262,8 @@ def get_link(page_url, keyword):
                 content = page.content()
                 urls = re.findall(r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*', content)
                 for url in urls:
-                    if keyword_lower in url.lower() or "daioncdn.net" in url.lower() or "ercdn.net" in url.lower():
-                        if url not in found:
-                            found.append(url)
+                    if kabul_mu(url) and url not in found:
+                        found.append(url)
             except Exception:
                 pass
             for selector in ["button", ".play-button", ".vjs-big-play-button", "[class*=play]", ".atv-player", ".ciner-player"]:
@@ -255,6 +278,10 @@ def get_link(page_url, keyword):
         finally:
             browser.close()
 
+    # MC TV gibi jetstre.am linkleri icin: mc2 / mceu icereni once al
+    for url in found:
+        if "mc2" in url.lower() or "mceu" in url.lower():
+            return url
     for url in found:
         if keyword_lower in url.lower() and "daioncdn.net" in url.lower():
             return url
@@ -324,7 +351,7 @@ def main():
     for name, info in CHANNELS.items():
         print("\n" + "-" * 45)
         print(f"KANAL: {name}")
-        url = get_link(info["page"], info["keyword"]) if not info.get("direct") else info["direct"]
+        url = get_link(info["page"], info["keyword"], info.get("domains")) if not info.get("direct") else info["direct"]
         if not url:
             url = eski_url_bul(records, info["marker"])
             if url:
@@ -372,7 +399,6 @@ def main():
             break
 
     # 5. OTOMATIK KANALLARI YERLESTIR
-    # ULUSAL varsa ilk sirasina, yoksa dosyanin sonuna (ilk calistirmada boyle olur)
     if ulusal_index is None:
         print("\n[BILGI] ULUSAL grubu bulunamadi, kanallar sona eklenecek.")
         son_records = korunacak_kayitlar + yeni_kayitlar
