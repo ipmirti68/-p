@@ -51,80 +51,16 @@ https://bikanal-live.ercdn.net/bikanal/bikanal.m3u8
 https://tytturk-live.ercdn.net/tytturk/tytturk_1080p.m3u8
 #EXTINF:-1 tvg-id="ShowMax.tr" tvg-name="Show Max" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/showmax.png" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",SHOW MAX
 https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showmax/showmax.m3u8
-#EXTINF:-1 tvg-id="GZT.tr" tvg-name="GZT" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyvbcqb6qnbFkxrHKHtrtTt7zCrbUkNiTv8EZXIs5EIg&s=10" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",GZT
-https://gzttv-live.lg.mncdn.com/gzttv-live/gzttv/chunklist_w1287509379.m3u8
-#EXTINF:-1 tvg-id="FlashHaber.tr" tvg-name="Flash Haber" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQs9tnIk5LjdUyeHB15zaFgYj6l_VhRxuTHK85qLEdh6A&s=10" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",FLASH
-https://b01c02nl.mediatriple.net/videoonlylive/mtyycglqauzjhlive/broadcast_67c053c48829f.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="TRTGenc.tr" tvg-name="TRT Genç" tvg-logo="https://izmottvsc22.tvplus.com.tr:33207/CPS/images/universal/film/logo/202601/20260115/35/1205459746305eb9b42e_op_0_XL.png" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",TRT GENÇ
-https://tv-trtgenc.medya.trt.com.tr/master_1080.m3u8
-#EXTINF:-1 tvg-id="TRTKurdi.tr" tvg-name="TRT Kurdi" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-kurdi-tr.png" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",TRT KÜRDİ
-https://tv-trtkurdi.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-id="TRTAvaz.tr" tvg-name="TRT Avaz" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-avaz-tr.png" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",TRT AVAZ
-https://tv-trtavaz.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-id="TRT2.tr" tvg-name="TRT 2" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT87MQBnV_QZqdXqTPwMNsvtECICY_SC5Oqp2yiaB6cjQ&s=10" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",【entity-TRT¦canonical_name=TRT 1】 2
-https://tv-trt2.medya.trt.com.tr/master_720.m3u8
-#EXTINF:-1 tvg-id="TRTTurk.tr" tvg-name="【entity-TRT Türk¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-turk-tr.png" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",【entity-TRT TÜRK¦canonical_name=TRT 1】
-https://tv-trtturk.medya.trt.com.tr/master_720.m3u8
-#EXTINF:-1 tvg-id="BeyazTV.tr" tvg-name="Beyaz TV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/beyaz.png" group-title="🟨◆  ULUSAL" catchup="default" catchup-days="1",BEYAZ
-https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8
-#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="【entity-TRT 1 HD¦canonical_name=TRT 1】" tvg-logo="https://i.ibb.co/jPM5WHsv/42.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-TRT 1 HD¦canonical_name=TRT 1】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475358
-#EXTINF:-1 tvg-id="【entity-ATV¦canonical_name=ATV】.tr" tvg-name="【entity-ATV HD¦canonical_name=ATV】" tvg-logo="https://i.ibb.co/0j51Lhgc/45.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-ATV HD¦canonical_name=ATV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475360
-#EXTINF:-1 tvg-id="【entity-ATV¦canonical_name=ATV】.tr" tvg-name="【entity-ATV FHD¦canonical_name=ATV】" tvg-logo="https://i.ibb.co/3mGNDCh4/10.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-ATV FHD¦canonical_name=ATV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475361
-#EXTINF:-1 tvg-id="KanalD.tr" tvg-name="【entity-Kanal D HD¦canonical_name=KANAL D】" tvg-logo="https://i.ibb.co/jPzDwCKk/48.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-Kanal D HD¦canonical_name=KANAL D】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475362
-#EXTINF:-1 tvg-id="KanalD.tr" tvg-name="【entity-Kanal D FHD¦canonical_name=KANAL D】" tvg-logo="https://i.ibb.co/q3f9pRYh/16.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-Kanal D FHD¦canonical_name=KANAL D】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475363
-#EXTINF:-1 tvg-id="ShowTV.tr" tvg-name="【entity-SHOW TV HD¦canonical_name=Show TV】" tvg-logo="https://i.ibb.co/4nBLQkms/47.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-SHOW TV HD¦canonical_name=Show TV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475364
-#EXTINF:-1 tvg-id="ShowTV.tr" tvg-name="【entity-SHOW¦canonical_name=Show TV】 TV FHD" tvg-logo="https://i.ibb.co/CpzGjd0K/14.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-SHOW¦canonical_name=Show TV】 TV FHD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475365
-#EXTINF:-1 tvg-id="StarTV.tr" tvg-name="【entity-Star TV HD¦canonical_name=Star TV】" tvg-logo="https://i.ibb.co/zWjWgykz/46.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-Star TV HD¦canonical_name=Star TV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475366
-#EXTINF:-1 tvg-id="StarTV.tr" tvg-name="【entity-Star TV FHD¦canonical_name=Star TV】" tvg-logo="https://i.ibb.co/nNYF303D/12.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-Star TV FHD¦canonical_name=Star TV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475367
-#EXTINF:-1 tvg-id="NOW.tr" tvg-name="NOW HD" tvg-logo="https://i.ibb.co/q30WGxwm/49.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",NOW HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475368
-#EXTINF:-1 tvg-id="NOW.tr" tvg-name="NOW FHD" tvg-logo="https://i.ibb.co/fVcR2p4M/18.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",NOW FHD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475369
-#EXTINF:-1 tvg-id="TV8.tr" tvg-name="【entity-TV8 HD¦canonical_name=ATV】" tvg-logo="https://i.ibb.co/39L3kdsN/UoqzPGz.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-TV8 HD¦canonical_name=ATV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475370
-#EXTINF:-1 tvg-id="TV8.tr" tvg-name="【entity-TV8 FHD¦canonical_name=ATV】" tvg-logo="https://i.ibb.co/N6d8Z6c7/YdVkcjF.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-TV8 FHD¦canonical_name=ATV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475371
-#EXTINF:-1 tvg-id="TV8.5.tr" tvg-name="TV 8.5 HD" tvg-logo="https://i.ibb.co/BpDKVdG/22.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",TV 8.5 HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475372
-#EXTINF:-1 tvg-id="TV8.5.tr" tvg-name="TV 8.5 FHD" tvg-logo="https://i.ibb.co/gb9rVqL1/22.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",TV 8.5 FHD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475373
-#EXTINF:-1 tvg-id="BeyazTV.tr" tvg-name="Beyaz TV HD" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/beyaz-tv-tr.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",Beyaz TV HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475374
-#EXTINF:-1 tvg-id="TV360.tr" tvg-name="360 TV HD" tvg-logo="https://i.ibb.co/GQ7tf1Gv/53.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",360 TV HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475376
-#EXTINF:-1 tvg-id="A2.tr" tvg-name="A2 HD" tvg-logo="https://i.ibb.co/wj2wXdc/30.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",A2 HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475378
-#EXTINF:-1 tvg-id="TV2.tr" tvg-name="TEVE 2 HD" tvg-logo="https://static.epg.best/tr/TV2.tr.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",TEVE 2 HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475380
-#EXTINF:-1 tvg-id="Kanal7.tr" tvg-name="Kanal 7 HD" tvg-logo="https://i.ibb.co/NgfvVRfL/24.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-Kanal 7¦canonical_name=KANAL D】 HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475382
-#EXTINF:-1 tvg-id="TV2.tr" tvg-name="【entity-TV2 HD¦canonical_name=ATV】" tvg-logo="https://static.mytuner.mobi/media/countries/dk.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-TV2 HD¦canonical_name=ATV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475384
-#EXTINF:-1 tvg-id="TabiiTV.tr" tvg-name="Tabii TV HD" tvg-logo="https://i.ibb.co/kV2DTDkW/tabiitv.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",Tabii TV HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475386
-#EXTINF:-1 tvg-id="TRT4K.tr" tvg-name="【entity-TRT 4K HD¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-4k-tr.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-TRT 4K HD¦canonical_name=TRT 1】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475389
-#EXTINF:-1 tvg-id="ShowTurk.tr" tvg-name="【entity-SHOW TURK HD¦canonical_name=Show TV】" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/show-turk-tr.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-SHOW TURK HD¦canonical_name=Show TV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475400
-#EXTINF:-1 tvg-id="ShowMax.tr" tvg-name="【entity-Showmax HD¦canonical_name=Show TV】" tvg-logo="https://i.ibb.co/nN2R06Lh/38.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-Showmax HD¦canonical_name=Show TV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475410
-#EXTINF:-1 tvg-id="KanalDEuro.tr" tvg-name="【entity-Kanal D EURO HD¦canonical_name=KANAL D】" tvg-logo="https://i.ibb.co/0jCZh7kG/48.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-Kanal D EURO HD¦canonical_name=KANAL D】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475423
-#EXTINF:-1 tvg-id="ShowTVEuro.tr" tvg-name="【entity-SHOW TV EURO HD¦canonical_name=Show TV】" tvg-logo="https://i.ibb.co/QjpDxPqW/40.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-SHOW TV EURO HD¦canonical_name=Show TV】
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475424
-#EXTINF:-1 tvg-id="ATVEuro.tr" tvg-name="【entity-ATV¦canonical_name=ATV】 EURO HD" tvg-logo="https://i.ibb.co/4n59MQCC/58.png" group-title="🟨◆ ULUSALᴴᴰ" catchup="default" catchup-days="1",【entity-ATV¦canonical_name=ATV】 EURO HD
-http://1066.7382164.xyz:80/Mesut1973/Mutlu73/475425
+#EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"
 
+#EXTINF:-1 tvg-id="【entity-TRT1¦canonical_name=TRT1】.tr" tvg-name="【entity-TRT¦canonical_name=TRT】 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="🟨◆  ULUSAL" catchup="shift" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?utc={utc}&lutc={lutc}",TRT1 DENEME 1 - SHIFT
+https://tv-trt1.medya.trt.com.tr/master.m3u8
 
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="🟨◆  ULUSAL" catchup="append" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?utcstart={utc}&utcend={lutc}",TRT1 DENEME 2 - APPEND
+https://tv-trt1.medya.trt.com.tr/master.m3u8
+
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="🟨◆  ULUSAL" catchup="flussonic" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?from={utc}&to={lutc}",TRT1 DENEME 3 - FLUSSONIC
+https://tv-trt1.medya.trt.com.tr/master.m3u8
 
 #EXTINF:-1 tvg-name="STAR.tr" group-title="🟨◆ ULUSALᵁᴴᴰ",EUROSTAR
 http://31.43.191.125:8080/VIP01361740328055349/dd5808c9dede/140972
