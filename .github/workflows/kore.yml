@@ -1,9 +1,7 @@
-
 name: iptv1RI
 
 on:
   workflow_dispatch:
-
   schedule:
     - cron: "0 */6 * * *"
 
@@ -11,12 +9,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: asyawatch-kore
-  cancel-in-progress: false
+  group: iptv1RI
+  cancel-in-progress: true
 
 jobs:
   kore-dizileri:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
 
     steps:
       - name: Depoyu indir
@@ -38,15 +37,13 @@ jobs:
 
       - name: Kore Dizilerini Çalıştır
         run: |
-          python iptv1.py
+          timeout 600 python iptv1.py || echo "Script 10dk'da bitmedi, zorla kapatildi"
 
       - name: Değişiklikleri Kaydet
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git add -A
-
           if ! git diff --cached --quiet; then
             git commit -m "Kore dizileri otomatik güncellendi"
             git push
