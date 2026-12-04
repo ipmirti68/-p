@@ -94,6 +94,18 @@ def temizle(text):
     return re.sub(r'\s+', ' ', text or '').strip()
 
 
+def extinf_satiri(line):
+    return line.lstrip().startswith("#EXTINF:")
+
+
+def marker_satiri(line):
+    return line.strip().startswith("# MIRTI68_")
+
+
+def url_satiri(line):
+    return line.strip().startswith(("http://", "https://"))
+
+
 def grup_ulusal_mi(group_title):
     temiz = re.sub(
         r'[^A-Za-z0-9]',
@@ -106,7 +118,7 @@ def grup_ulusal_mi(group_title):
 
 def grup_bul(record):
     for line in record:
-        if line.startswith("#EXTINF:"):
+        if extinf_satiri(line):
             match = re.search(
                 r'group-title="([^"]*)"',
                 line
@@ -120,7 +132,7 @@ def grup_bul(record):
 
 def marker_bul(record):
     for line in record:
-        if line.strip().startswith("# MIRTI68_"):
+        if marker_satiri(line):
             return line.strip()
 
     return None
@@ -129,13 +141,12 @@ def marker_bul(record):
 def kayit_sayisi(records):
     return sum(
         1 for record in records
-        if any(line.startswith("#EXTINF:") for line in record)
+        if any(extinf_satiri(line) for line in record)
     )
 
 
 # ==================================================
 # DOSYA OKUMA
-# MARKER VE EXTINF AYNI KAYITTA TUTULUR
 # ==================================================
 
 def dosyayi_oku():
@@ -149,18 +160,15 @@ def dosyayi_oku():
         raw = f.read()
 
     bom = raw.startswith(codecs.BOM_UTF8)
-
     metin = raw.decode("utf-8-sig")
 
     newline = "\r\n" if "\r\n" in metin else "\n"
-
     satirlar = metin.splitlines()
 
     ilk_kayit = next(
         (
             i for i, line in enumerate(satirlar)
-            if line.startswith("#EXTINF:")
-            or line.strip().startswith("# MIRTI68_")
+            if extinf_satiri(line) or marker_satiri(line)
         ),
         len(satirlar)
     )
@@ -173,21 +181,17 @@ def dosyayi_oku():
 
     for line in govde:
 
-        is_marker = line.strip().startswith("# MIRTI68_")
-        is_extinf = line.startswith("#EXTINF:")
+        is_marker = marker_satiri(line)
+        is_extinf = extinf_satiri(line)
 
         if is_marker:
 
-            # Önceki kayıtta EXTINF ve yayın adresi varsa
-            # yeni marker yeni kaydın başlangıcıdır.
             onceki_yayin_var = any(
-                x.startswith(("http://", "https://"))
-                for x in current
+                url_satiri(x) for x in current
             )
 
             onceki_extinf_var = any(
-                x.startswith("#EXTINF:")
-                for x in current
+                extinf_satiri(x) for x in current
             )
 
             if current and onceki_extinf_var and onceki_yayin_var:
@@ -199,10 +203,8 @@ def dosyayi_oku():
 
         if is_extinf:
 
-            # Önceki kayıtta EXTINF varsa yeni kayıt başlar.
             onceki_extinf_var = any(
-                x.startswith("#EXTINF:")
-                for x in current
+                extinf_satiri(x) for x in current
             )
 
             if current and onceki_extinf_var:
@@ -217,8 +219,7 @@ def dosyayi_oku():
     if current:
         records.append(current)
 
-    # Başlık kontrolü
-    if not any(x.startswith("#EXTM3U") for x in baslik):
+    if not any(x.lstrip().startswith("#EXTM3U") for x in baslik):
         raise ValueError("M3U başlığı bulunamadı!")
 
     return (
@@ -236,7 +237,6 @@ def dosyayi_oku():
 def eski_kayit_bul(records, marker):
 
     for record in records:
-
         if marker_bul(record) == marker:
             return record
 
@@ -251,8 +251,7 @@ def eski_url_bul(records, marker):
         return None
 
     for line in reversed(record):
-
-        if line.startswith(("http://", "https://")):
+        if url_satiri(line):
             return line.strip()
 
     return None
@@ -265,7 +264,6 @@ def eski_url_bul(records, marker):
 def get_link(page_url, keyword):
 
     found = []
-
     keyword_lower = keyword.lower()
 
     def on_dialog(dialog):
@@ -360,7 +358,6 @@ def get_link(page_url, keyword):
                 try:
                     page.click(selector, timeout=1200)
                     page.wait_for_timeout(1500)
-
                 except Exception:
                     pass
 
@@ -401,7 +398,7 @@ def extinf_hazirla(name, info, eski_extinf):
 
     if eski_extinf:
 
-        extinf = eski_extinf
+        extinf = eski_extinf.strip()
 
         if 'tvg-logo="' in extinf:
 
@@ -452,12 +449,7 @@ def extinf_hazirla(name, info, eski_extinf):
 # OTOMATIK KAYIT OLUSTUR
 # ==================================================
 
-def yeni_kayit_olustur(
-    name,
-    info,
-    url,
-    eski_record=None
-):
+def yeni_kayit_olustur(name, info, url, eski_record=None):
 
     eski_extinf = None
     extra_options = []
@@ -466,7 +458,7 @@ def yeni_kayit_olustur(
 
         for line in eski_record:
 
-            if line.startswith("#EXTINF:"):
+            if extinf_satiri(line):
                 eski_extinf = line
 
             elif line.startswith(
@@ -524,7 +516,6 @@ def main():
         if info.get("direct"):
 
             url = info["direct"]
-
             print(f"[SABIT YAYIN] {url}")
 
         else:
@@ -534,7 +525,6 @@ def main():
                 info["keyword"]
             )
 
-        # Yeni yayın bulunamazsa eski otomatik adresi koru.
         if not url:
 
             url = eski_url_bul(
@@ -544,7 +534,6 @@ def main():
 
             if url:
                 print("[ESKI YAYIN KORUNDU]")
-
             else:
                 print("[YAYIN BULUNAMADI] Mevcut kayıt korunacak")
                 continue
@@ -565,7 +554,6 @@ def main():
     # ==================================================
 
     yeni_kayitlar = []
-
     aktif_markerlar = set()
 
     for name, info in CHANNELS.items():
@@ -574,7 +562,6 @@ def main():
             continue
 
         marker = info["marker"]
-
         aktif_markerlar.add(marker)
 
         eski_record = eski_kayit_bul(
@@ -608,11 +595,10 @@ def main():
 
             silinen_otomatik += 1
 
-            if any(line.startswith("#EXTINF:") for line in record):
+            if any(extinf_satiri(line) for line in record):
                 silinen_extinf += 1
 
             print(f"[OTOMATIK KAYIT YENILENECEK] {marker}")
-
             continue
 
         korunacak_kayitlar.append(record)
@@ -628,7 +614,6 @@ def main():
         group = grup_bul(record)
 
         if grup_ulusal_mi(group):
-
             ulusal_index = i
             break
 
@@ -636,21 +621,19 @@ def main():
     # 5. OTOMATIK KANALLARI ILK SIRAYA YERLESTIR
     # ==================================================
 
-    if ulusal_index is not None:
-
-        son_records = (
-            korunacak_kayitlar[:ulusal_index]
-            + yeni_kayitlar
-            + korunacak_kayitlar[ulusal_index:]
-        )
-
-        print("\n[OK] Otomatik kanallar ULUSAL grubunun ilk sırasına eklendi.")
-
-    else:
+    if ulusal_index is None:
 
         print("\n[UYARI] ULUSAL grubu bulunamadı.")
         print("Mevcut dosya korunacak.")
         return
+
+    son_records = (
+        korunacak_kayitlar[:ulusal_index]
+        + yeni_kayitlar
+        + korunacak_kayitlar[ulusal_index:]
+    )
+
+    print("\n[OK] Otomatik kanallar ULUSAL grubunun ilk sırasına eklendi.")
 
     # ==================================================
     # 6. GUVENLIK KONTROLLERİ
@@ -740,28 +723,16 @@ def main():
 
             kontrol = f.read()
 
-                print("\n[DEBUG]")
-        print("son_records EXTINF:",
-              sum(1 for r in son_records for x in r if x.startswith("#EXTINF:")))
+        kontrol_satirlari = kontrol.splitlines()
 
-        print("baslik EXTINF:",
-              sum(1 for x in baslik if x.startswith("#EXTINF:")))
+        gercek_sayi = sum(
+            1 for line in kontrol_satirlari
+            if extinf_satiri(line)
+        )
 
-        print("kontrol EXTINF:",
-              kontrol.count("#EXTINF:"))
-
-        print("son_records kayıt:",
-              len(son_records))
-
-        print("İlk 5 EXTINF:")
-        for x in [x for x in kontrol.splitlines() if x.startswith("#EXTINF:")][:5]:
-            print(x)
-
-        print("Son 5 EXTINF:")
-        for x in [x for x in kontrol.splitlines() if x.startswith("#EXTINF:")][-5:]:
-            print(x)
-
-        gercek_sayi = kontrol.count("#EXTINF:")
+        print("\n[DOSYA KONTROLU]")
+        print(f"Hazırlanan kayıt : {yeni_kayit_sayisi}")
+        print(f"Dosyadaki EXTINF : {gercek_sayi}")
 
         if gercek_sayi != beklenen_sayi:
 
