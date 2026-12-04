@@ -1,10 +1,9 @@
 # ============================================================
-# MIRTI68 YOUTUBE GUNCELLEME v7.2
-# CANLI > CANLI KONTROL EDILMIS YEDEK
+# MIRTI68 YOUTUBE GUNCELLEME v7.3
+# CANLI > YEDEK (YEDEK CANLI OLMAK ZORUNDA DEGIL)
 # SON VIDEO YOK / STREAMS YOK / SADECE /live
-# CANLI YOKSA EKLEME / VARSA SILME / MEVCUT SATIRA DOKUNMA
 # GRUP ADINA DOKUNMA - M3U'DEKI GRUP KORUNUR
-# YAML GIRINTI BOZUKSA BILE MANUEL OKUR - WORKFLOW PATLAMAZ
+# YAML GIRINTI BOZUKSA BILE MANUEL OKUR
 # ============================================================
 
 import subprocess
@@ -47,7 +46,6 @@ def grup_norm(s):
     s = re.sub(r"[^a-z0-9çğıöşü]", "", s)
     return s
 
-# --- BURASI v7.1'DE YOK, v7.2'NIN CAN ALICI YERI ---
 def deger_temizle(v):
     v = str(v or "").strip()
     if v.startswith("- "):
@@ -97,7 +95,6 @@ def yaml_oku(path):
         veri = yaml_manuel_oku(path)
         print("[YAML OK] manuel okundu:", len(veri["kaynaklar"]))
         return veri
-# --- BURAYA KADAR YENI ---
 
 def yt_dlp_json(url, client="web_embedded", extra=None, timeout=TIMEOUT):
     cmd = ["yt-dlp", "--ignore-errors", "--no-warnings", "--no-cache-dir", "--skip-download", "--dump-single-json", "--no-simulate"]
@@ -137,15 +134,16 @@ def canli_durum(j):
     durum = str(j.get("live_status") or "").lower()
     return j.get("is_live") is True or durum == "is_live"
 
-def video_canli_mi(video_id):
+# --- YENI: YEDEK ICIN CANLI SARTI YOK, VIDEO VAR MI BAK ---
+def video_var_mi(video_id):
     if not gecerli_id(video_id):
         return False
     for client in CLIENTS:
         j = yt_dlp_json("https://www.youtube.com/watch?v=" + video_id, client=client, timeout=35)
-        if canli_durum(j):
-            print(f"[YEDEK CANLI ONAYLANDI] {video_id} client={client}")
+        if j and j.get("id") == video_id:
+            print(f"[YEDEK VAR] {video_id} client={client} live_status={j.get('live_status')}")
             return True
-    print(f"[YEDEK CANLI DEGIL] {video_id} - kullanilmiyor")
+    print(f"[YEDEK YOK / SILINMIS] {video_id}")
     return False
 
 def canli_bul(kaynak):
@@ -196,17 +194,19 @@ def kanal_isle(k):
     kaynak = kaynak_hazirla(kanal_url, kanal_id)
     video_id = None
     mod = ""
+    # 1. CANLI
     if kaynak:
         video_id = canli_bul(kaynak)
         if video_id:
             mod = "CANLI"
+    # 2. YEDEK - CANLI OLMAK ZORUNDA DEGIL, VIDEO VARSA YETER
     if not video_id and gecerli_id(yedek):
         print(f"[YEDEK KONTROL] {ad} -> {yedek}")
-        if video_canli_mi(yedek):
+        if video_var_mi(yedek):
             video_id = yedek
             mod = "YEDEK"
     if not video_id:
-        print(f"[ATLA - CANLI YOK] {ad} - eklenmedi, mevcut satir degistirilmedi")
+        print(f"[ATLA - CANLI / YEDEK YOK] {ad} - eklenmedi, mevcut satir degistirilmedi")
         return None
     print(f"[{mod}] {ad} -> {video_id} (yedek: {yedek or '-'})")
     return ad, grup, logo, m3u_url_yap(video_id)
@@ -289,8 +289,8 @@ def m3u_guncelle(satirlar, yeni_map):
 
 def main():
     print("=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME v7.2")
-    print("CANLI > CANLI KONTROL EDILMIS YEDEK")
+    print("MIRTI68 YOUTUBE GUNCELLEME v7.3")
+    print("CANLI > YEDEK (YEDEK CANLI OLMAK ZORUNDA DEGIL)")
     print("GRUP ADINA DOKUNMA - M3U GRUBU KORUNUR")
     print("=" * 60)
     if not os.path.exists(YAML_DOSYA):
@@ -335,12 +335,12 @@ def main():
     with open(hedef, "w", encoding="utf-8") as f:
         f.write("\n".join(cikti) + "\n")
     print("\n" + "=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.2")
+    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.3")
     print("=" * 60)
-    print("[OK] Canli bulunan:", len(yeni_map))
+    print("[OK] Canli / Yedek bulunan:", len(yeni_map))
     print("[OK] Yerinde guncellenen:", yerinde)
     print("[OK] Yeni eklenen:", max(0, len(yeni_map) - yerinde))
-    print("[OK] Atlanan (canli yok):", hata_sayisi)
+    print("[OK] Atlanan:", hata_sayisi)
     print("[OK] Eski toplam:", eski_toplam)
     print("[OK] Ana dosya:", hedef)
     print("[OK] Yedek:", yedek_dosya)
