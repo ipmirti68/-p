@@ -1,4 +1,3 @@
-
 from playwright.sync_api import sync_playwright
 import re
 import os
@@ -15,36 +14,36 @@ GROUP = "🟨◆  ULUSAL"
 # ==================================================
 
 CHANNELS = {
-    "TRT 1 ": {
+    "【entity-TRT 1¦canonical_name=TRT 1】 ": {
         "page": "",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png",
-        "keyword": "TRT 1",
+        "keyword": "【entity-TRT 1¦canonical_name=TRT 1】",
         "marker": "# MIRTI68_TRT1_AUTO",
         "direct": "https://tv-trt1.medya.trt.com.tr/master.m3u8"
     },
-    "ATV": {
+    "【entity-ATV¦canonical_name=ATV】": {
         "page": "",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/atv.png",
-        "keyword": "ATV.tr",
+        "keyword": "【entity-ATV¦canonical_name=ATV】.tr",
         "marker": "# MIRTI68_ATV_AUTO",
         "direct": "https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/trkvz/atv.m3u8"
     },
-    "SHOW  ⭕": {
+    "【entity-SHOW¦canonical_name=Show TV】  ⭕": {
         "page": "https://www.showtv.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/show.png",
-        "keyword": "Show Tv",
+        "keyword": "【entity-Show¦canonical_name=Show TV】 Tv",
         "marker": "# MIRTI68_SHOWTV_AUTO"
     },
-    "KANAL D ⭕": {
+    "【entity-KANAL D¦canonical_name=KANAL D】 ⭕": {
         "page": "https://www.kanald.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/kanald.png",
-        "keyword": "kanal d HD.tr",
+        "keyword": "【entity-kanal d¦canonical_name=KANAL D】 HD.tr",
         "marker": "# MIRTI68_KANALD_AUTO"
     },
-    "STAR  ⭕": {
+    "【entity-STAR¦canonical_name=Star TV】  ⭕": {
         "page": "https://www.startv.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/star.png",
-        "keyword": "Star TV",
+        "keyword": "【entity-Star¦canonical_name=Star TV】 TV",
         "marker": "# MIRTI68_STARTV_AUTO"
     },
     "NOW ⭕": {
@@ -53,16 +52,16 @@ CHANNELS = {
         "keyword": "fox.tr",
         "marker": "# MIRTI68_NOWTV_AUTO"
     },
-    "KANAL 7 ⭕": {
+    "【entity-KANAL 7¦canonical_name=KANAL D】 ⭕": {
         "page": "https://www.kanal7.com/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/kanal7.png",
-        "keyword": "KANAL 7.tr",
+        "keyword": "【entity-KANAL 7¦canonical_name=KANAL D】.tr",
         "marker": "# MIRTI68_KANAL7_AUTO"
     },
-    "TV8 ⭕": {
+    "【entity-TV8¦canonical_name=TV8】 ⭕": {
         "page": "https://www.tv8.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tv8.png",
-        "keyword": "TV8",
+        "keyword": "【entity-TV8¦canonical_name=TV8】",
         "marker": "# MIRTI68_TV8_AUTO"
     },
     "360 ⭕": {
@@ -85,7 +84,6 @@ CHANNELS = {
     }
 }
 
-
 # ==================================================
 # YARDIMCI FONKSIYONLAR
 # ==================================================
@@ -93,18 +91,14 @@ CHANNELS = {
 def temizle(text):
     return re.sub(r'\s+', ' ', text or '').strip()
 
-
 def extinf_satiri(line):
     return line.lstrip().startswith("#EXTINF:")
-
 
 def marker_satiri(line):
     return line.strip().startswith("# MIRTI68_")
 
-
 def url_satiri(line):
     return line.strip().startswith(("http://", "https://"))
-
 
 def grup_ulusal_mi(group_title):
     temiz = re.sub(
@@ -112,9 +106,7 @@ def grup_ulusal_mi(group_title):
         '',
         group_title or ''
     ).upper()
-
     return "ULUSAL" in temiz
-
 
 def grup_bul(record):
     for line in record:
@@ -123,20 +115,15 @@ def grup_bul(record):
                 r'group-title="([^"]*)"',
                 line
             )
-
             if match:
                 return match.group(1)
-
     return ""
-
 
 def marker_bul(record):
     for line in record:
         if marker_satiri(line):
             return line.strip()
-
     return None
-
 
 def kayit_sayisi(records):
     return sum(
@@ -144,13 +131,11 @@ def kayit_sayisi(records):
         if any(extinf_satiri(line) for line in record)
     )
 
-
 # ==================================================
 # DOSYA OKUMA
 # ==================================================
 
 def dosyayi_oku():
-
     if not os.path.exists(OUTPUT_FILE):
         raise FileNotFoundError(
             f"{OUTPUT_FILE} bulunamadı!"
@@ -180,37 +165,29 @@ def dosyayi_oku():
     current = []
 
     for line in govde:
-
         is_marker = marker_satiri(line)
         is_extinf = extinf_satiri(line)
 
         if is_marker:
-
             onceki_yayin_var = any(
                 url_satiri(x) for x in current
             )
-
             onceki_extinf_var = any(
                 extinf_satiri(x) for x in current
             )
-
             if current and onceki_extinf_var and onceki_yayin_var:
                 records.append(current)
                 current = []
-
             current.append(line)
             continue
 
         if is_extinf:
-
             onceki_extinf_var = any(
                 extinf_satiri(x) for x in current
             )
-
             if current and onceki_extinf_var:
                 records.append(current)
                 current = []
-
             current.append(line)
             continue
 
@@ -229,120 +206,89 @@ def dosyayi_oku():
         newline
     )
 
-
 # ==================================================
 # ESKI OTOMATIK KANALLARI BUL
 # ==================================================
 
 def eski_kayit_bul(records, marker):
-
     for record in records:
         if marker_bul(record) == marker:
             return record
-
     return None
 
-
 def eski_url_bul(records, marker):
-
     record = eski_kayit_bul(records, marker)
-
     if not record:
         return None
-
     for line in reversed(record):
         if url_satiri(line):
             return line.strip()
-
     return None
-
 
 # ==================================================
 # PLAYWRIGHT YAYIN BULMA
 # ==================================================
 
 def get_link(page_url, keyword):
-
     found = []
     keyword_lower = keyword.lower()
 
     def on_dialog(dialog):
-
         urls = re.findall(
             r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*',
             dialog.message
         )
-
         found.extend(urls)
-
         try:
             dialog.accept()
         except Exception:
             pass
 
     def on_response(response):
-
         url = response.url
-
         if ".m3u8" not in url.lower():
             return
-
         if (
             keyword_lower in url.lower()
             or "daioncdn.net" in url.lower()
             or "ercdn.net" in url.lower()
         ):
-
             if url not in found:
                 print(f"  [NETWORK] {url[:120]}...")
                 found.append(url)
 
     with sync_playwright() as p:
-
         browser = p.chromium.launch(headless=True)
-
         page = browser.new_page(
             user_agent=(
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                 "AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36"
             )
         )
-
         page.on("dialog", on_dialog)
         page.on("response", on_response)
-
         print(f"[*] {keyword} -> {page_url}")
-
         try:
-
             page.goto(
                 page_url,
                 timeout=45000,
                 wait_until="domcontentloaded"
             )
-
             page.wait_for_timeout(7000)
-
             try:
-
                 content = page.content()
-
                 urls = re.findall(
                     r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*',
                     content
                 )
-
                 for url in urls:
-
                     if (
                         keyword_lower in url.lower()
                         or "daioncdn.net" in url.lower()
                         or "ercdn.net" in url.lower()
                     ):
-
                         if url not in found:
                             found.append(url)
-
             except Exception:
                 pass
 
@@ -354,7 +300,6 @@ def get_link(page_url, keyword):
                 ".atv-player",
                 ".ciner-player"
             ]:
-
                 try:
                     page.click(selector, timeout=1200)
                     page.wait_for_timeout(1500)
@@ -362,15 +307,12 @@ def get_link(page_url, keyword):
                     pass
 
             page.wait_for_timeout(8000)
-
         except Exception as e:
             print(f"  [!] Hata: {e}")
-
         finally:
             browser.close()
 
     for url in found:
-
         if (
             keyword_lower in url.lower()
             and "daioncdn.net" in url.lower()
@@ -378,7 +320,6 @@ def get_link(page_url, keyword):
             return url
 
     for url in found:
-
         if (
             "daioncdn.net" in url.lower()
             or "ercdn.net" in url.lower()
@@ -387,55 +328,41 @@ def get_link(page_url, keyword):
 
     return found[0] if found else None
 
-
 # ==================================================
 # EXTINF GUNCELLE
 # ==================================================
 
 def extinf_hazirla(name, info, eski_extinf):
-
     logo = info["logo"]
-
     if eski_extinf:
-
         extinf = eski_extinf.strip()
-
         if 'tvg-logo="' in extinf:
-
             extinf = re.sub(
                 r'tvg-logo="[^"]*"',
                 lambda m: f'tvg-logo="{logo}"',
                 extinf
             )
-
         else:
-
             extinf = extinf.replace(
                 "#EXTINF:-1",
                 f'#EXTINF:-1 tvg-logo="{logo}"',
                 1
             )
-
         if 'group-title="' in extinf:
-
             extinf = re.sub(
                 r'group-title="[^"]*"',
                 lambda m: f'group-title="{GROUP}"',
                 extinf
             )
-
         else:
-
             extinf = extinf.replace(
                 "#EXTINF:-1",
                 f'#EXTINF:-1 group-title="{GROUP}"',
                 1
             )
-
         return extinf
 
     display_name = temizle(name)
-
     return (
         f'#EXTINF:-1 '
         f'tvg-name="{display_name}" '
@@ -444,23 +371,17 @@ def extinf_hazirla(name, info, eski_extinf):
         f'{display_name}'
     )
 
-
 # ==================================================
 # OTOMATIK KAYIT OLUSTUR
 # ==================================================
 
 def yeni_kayit_olustur(name, info, url, eski_record=None):
-
     eski_extinf = None
     extra_options = []
-
     if eski_record:
-
         for line in eski_record:
-
             if extinf_satiri(line):
                 eski_extinf = line
-
             elif line.startswith(
                 ("#EXTVLCOPT:", "#KODIPROP:")
             ):
@@ -471,24 +392,19 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
         info,
         eski_extinf
     )
-
     record = [
         info["marker"],
         extinf
     ]
-
     record.extend(extra_options)
     record.append(url)
-
     return record
-
 
 # ==================================================
 # ANA GUNCELLEME
 # ==================================================
 
 def main():
-
     print("=" * 55)
     print(" MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI")
     print(" ILK SIRAYA EKLEME - GUVENLI SURUM")
@@ -507,44 +423,34 @@ def main():
     results = {}
 
     for name, info in CHANNELS.items():
-
         print("\n" + "-" * 45)
         print(f"KANAL: {name}")
-
         url = None
-
         if info.get("direct"):
-
             url = info["direct"]
             print(f"[SABIT YAYIN] {url}")
-
         else:
-
             url = get_link(
                 info["page"],
                 info["keyword"]
             )
 
         if not url:
-
             url = eski_url_bul(
                 records,
                 info["marker"]
             )
-
             if url:
                 print("[ESKI YAYIN KORUNDU]")
             else:
                 print("[YAYIN BULUNAMADI] Mevcut kayıt korunacak")
                 continue
-
         else:
             print(f"[YAYIN BULUNDU] {url[:100]}")
 
         results[name] = url
 
     if not results:
-
         print("\nHICBIR YAYIN BULUNAMADI.")
         print("DOSYAYA DOKUNULMADI.")
         return
@@ -557,25 +463,20 @@ def main():
     aktif_markerlar = set()
 
     for name, info in CHANNELS.items():
-
         if name not in results:
             continue
-
         marker = info["marker"]
         aktif_markerlar.add(marker)
-
         eski_record = eski_kayit_bul(
             records,
             marker
         )
-
         yeni_record = yeni_kayit_olustur(
             name,
             info,
             results[name],
             eski_record
         )
-
         yeni_kayitlar.append(yeni_record)
 
     # ==================================================
@@ -583,24 +484,17 @@ def main():
     # ==================================================
 
     korunacak_kayitlar = []
-
     silinen_otomatik = 0
     silinen_extinf = 0
 
     for record in records:
-
         marker = marker_bul(record)
-
         if marker and marker in aktif_markerlar:
-
             silinen_otomatik += 1
-
             if any(extinf_satiri(line) for line in record):
                 silinen_extinf += 1
-
             print(f"[OTOMATIK KAYIT YENILENECEK] {marker}")
             continue
-
         korunacak_kayitlar.append(record)
 
     # ==================================================
@@ -610,9 +504,7 @@ def main():
     ulusal_index = None
 
     for i, record in enumerate(korunacak_kayitlar):
-
         group = grup_bul(record)
-
         if grup_ulusal_mi(group):
             ulusal_index = i
             break
@@ -622,7 +514,6 @@ def main():
     # ==================================================
 
     if ulusal_index is None:
-
         print("\n[UYARI] ULUSAL grubu bulunamadı.")
         print("Mevcut dosya korunacak.")
         return
@@ -640,13 +531,11 @@ def main():
     # ==================================================
 
     eski_kayit_sayisi = kayit_sayisi(records)
-
     beklenen_sayi = (
         eski_kayit_sayisi
         - silinen_extinf
         + len(yeni_kayitlar)
     )
-
     yeni_kayit_sayisi = kayit_sayisi(son_records)
 
     print("\n[GUVENLIK KONTROLU]")
@@ -657,14 +546,12 @@ def main():
     print(f"Hazırlanan kanal sayısı : {yeni_kayit_sayisi}")
 
     if yeni_kayit_sayisi != beklenen_sayi:
-
         print("\n[GUVENLIK HATASI]")
         print("Kanal sayısı kontrolü başarısız.")
         print("DOSYAYA DOKUNULMADI.")
         return
 
     if len(korunacak_kayitlar) != len(records) - silinen_otomatik:
-
         print("\n[GUVENLIK HATASI]")
         print("Korunan kayıt sayısı kontrolü başarısız.")
         print("DOSYAYA DOKUNULMADI.")
@@ -675,18 +562,13 @@ def main():
     # ==================================================
 
     backup_file = OUTPUT_FILE + ".bak"
-
     try:
-
         shutil.copy2(
             OUTPUT_FILE,
             backup_file
         )
-
         print(f"\n[YEDEK ALINDI] {backup_file}")
-
     except Exception as e:
-
         print(f"\n[YEDEK HATASI] {e}")
         print("DOSYAYA DOKUNULMADI.")
         return
@@ -696,23 +578,17 @@ def main():
     # ==================================================
 
     temp_file = OUTPUT_FILE + ".tmp"
-
     try:
-
         sonuc = list(baslik)
-
         for record in son_records:
             sonuc.extend(record)
-
         yeni_metin = newline.join(sonuc) + newline
-
         with open(
             temp_file,
             "w",
             encoding=encoding,
             newline=""
         ) as f:
-
             f.write(yeni_metin)
 
         with open(
@@ -720,11 +596,9 @@ def main():
             "r",
             encoding="utf-8-sig"
         ) as f:
-
             kontrol = f.read()
 
         kontrol_satirlari = kontrol.splitlines()
-
         gercek_sayi = sum(
             1 for line in kontrol_satirlari
             if extinf_satiri(line)
@@ -735,7 +609,6 @@ def main():
         print(f"Dosyadaki EXTINF : {gercek_sayi}")
 
         if gercek_sayi != beklenen_sayi:
-
             raise ValueError(
                 f"Kanal sayısı uyuşmuyor! "
                 f"Beklenen: {beklenen_sayi}, "
@@ -750,12 +623,9 @@ def main():
             temp_file,
             OUTPUT_FILE
         )
-
     except Exception as e:
-
         if os.path.exists(temp_file):
             os.remove(temp_file)
-
         print(f"\n[DOSYA YAZMA HATASI] {e}")
         print("Orijinal dosya korunuyor.")
         return
@@ -767,13 +637,11 @@ def main():
     print("\n" + "=" * 55)
     print("          GUNCELLEME TAMAMLANDI")
     print("=" * 55)
-
     print(f"Bulunan otomatik kanal : {len(yeni_kayitlar)}")
     print(f"Yenilenen eski kayıt   : {silinen_otomatik}")
     print(f"Korunan diğer kayıt    : {len(korunacak_kayitlar)}")
     print(f"Önceki toplam kanal    : {eski_kayit_sayisi}")
     print(f"Yeni toplam kanal      : {gercek_sayi}")
-
     print("-" * 55)
     print(f"GRUP: {GROUP}")
     print("OTOMATIK KANALLAR ILK SIRADA")
@@ -783,12 +651,9 @@ def main():
     print("DIGER GRUPLARA DOKUNULMADI")
     print("YEDEK DOSYASI OLUSTURULDU")
     print("-" * 55)
-
     print(f"DOSYA : {OUTPUT_FILE}")
     print(f"YEDEK : {backup_file}")
-
     print("=" * 55)
-
 
 if __name__ == "__main__":
     main()
