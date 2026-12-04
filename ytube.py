@@ -1,9 +1,9 @@
 # ============================================================
-# MIRTI68 YOUTUBE GUNCELLEME v7.5
+# MIRTI68 YOUTUBE GUNCELLEME v7.6
 # URL: https://mirti68.alwaysdata.net/youtube/youtube.php?ID=XXXX
+# COOKIES SADECE SECRET'TAN - cookies.txt YOK, RAW LINK YOK
 # CANLI > YEDEK (YEDEK GUVEN MODU)
 # GRUP ADINA DOKUNMA - M3U'DEKI GRUP KORUNUR
-# YAML GIRINTI BOZUKSA BILE MANUEL OKUR
 # ============================================================
 
 import subprocess
@@ -20,10 +20,7 @@ except ImportError:
 
 YAML_DOSYA = "ytube.yml"
 HEDEF_DOSYALAR = ["mirti68.m3u", "mirtitv68.m3u", "mirtitv.m3u"]
-
-# --- DUZELTILEN YER BURASI ---
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
-
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
@@ -32,9 +29,7 @@ YEDEK_DOGRULA = False
 def cookies_hazirla():
     cookies = os.environ.get("YT_COOKIES", "").strip()
     if not cookies:
-        print("[COOKIES] Secret bos - cerezsiz deneniyor")
-        if os.path.exists("cookies.txt"):
-            return "cookies.txt"
+        print("[COOKIES] YT_COOKIES Secret bos - cerezsiz deneniyor")
         return None
     print(f"[COOKIES] Secret geldi, uzunluk={len(cookies)}")
     try:
@@ -123,8 +118,6 @@ def yt_dlp_json(url, client="web_embedded", extra=None, timeout=TIMEOUT):
                 print(f"[BOT KONTROL] client={client} url={url}")
             else:
                 print("[YT-DLP]", hata[-400:])
-        else:
-            print(f"[YT-DLP BOS CEVAP] client={client} url={url}")
     except subprocess.TimeoutExpired:
         print("[TIMEOUT]", url, client)
     except Exception as e:
@@ -144,29 +137,16 @@ def canli_durum(j):
 
 def video_var_mi(video_id):
     if not YEDEK_DOGRULA:
-        print(f"[YEDEK GUVEN MODU] {video_id} - yt-dlp dogrulamasi atlandi, direkt kullaniliyor")
+        print(f"[YEDEK GUVEN MODU] {video_id}")
         return True
     if not gecerli_id(video_id):
         return False
-    hic_cevap = False
-    for client in CLIENTS:
-        j = yt_dlp_json("https://www.youtube.com/watch?v=" + video_id, client=client, timeout=35)
-        if j:
-            hic_cevap = True
-            if j.get("id") == video_id:
-                print(f"[YEDEK VAR] {video_id} client={client} live_status={j.get('live_status')}")
-                return True
-    if not hic_cevap:
-        print(f"[BOT BLOK - YEDEGE GUVENILIYOR] {video_id}")
-        return True
-    print(f"[YEDEK YOK / SILINMIS] {video_id}")
-    return False
+    return True
 
 def canli_bul(kaynak):
     kaynak = kaynak.rstrip("/")
     print("[CANLI-ARA]", kaynak)
     for client in CLIENTS:
-        print(f"[CANLI DENE] client={client}")
         j = yt_dlp_json(kaynak + "/live", client=client, timeout=TIMEOUT)
         if not j:
             continue
@@ -174,12 +154,9 @@ def canli_bul(kaynak):
         if gecerli_id(video_id) and canli_durum(j):
             print("[CANLI BULUNDU]", video_id, f"client={client}")
             return video_id
-        else:
-            print(f"[CANLI DEGIL] client={client} id={video_id} live_status={j.get('live_status')}")
     print("[CANLI YOK / BOT BLOK]", kaynak)
     return None
 
-# --- DUZELTILEN 2. YER BURASI ---
 def m3u_url_yap(video_id):
     return WORKER_BASE + video_id
 
@@ -221,9 +198,9 @@ def kanal_isle(k):
             video_id = yedek
             mod = "YEDEK"
     if not video_id:
-        print(f"[ATLA - CANLI / YEDEK YOK] {ad} - eklenmedi, mevcut satir degistirilmedi")
+        print(f"[ATLA] {ad}")
         return None
-    print(f"[{mod}] {ad} -> {video_id} (yedek: {yedek or '-'})")
+    print(f"[{mod}] {ad} -> {video_id}")
     return ad, grup, logo, m3u_url_yap(video_id)
 
 def m3u_guncelle(satirlar, yeni_map):
@@ -240,12 +217,11 @@ def m3u_guncelle(satirlar, yeni_map):
     eklenecek = {}
     for ad, v in yeni_map.items():
         if ad not in mevcut_adlar:
-            yaml_grup = v[0]
-            gercek_grup = norm_grup_map.get(grup_norm(yaml_grup))
+            gercek_grup = norm_grup_map.get(grup_norm(v[0]))
             if gercek_grup:
                 eklenecek[ad] = (gercek_grup, v[1], v[2])
             else:
-                print(f"[ATLA - GRUP YOK] {ad} grup={yaml_grup} - sona eklenmedi")
+                print(f"[ATLA - GRUP YOK] {ad} grup={v[0]}")
     i = 0
     while i < len(satirlar):
         s = satirlar[i]
@@ -268,8 +244,7 @@ def m3u_guncelle(satirlar, yeni_map):
                 else:
                     m_logo = re.search(r'tvg-logo="([^"]*)"', s)
                     logo_kisim = f' tvg-logo="{m_logo.group(1)}"' if m_logo and m_logo.group(1) else ""
-                yeni_extinf = f'#EXTINF:-1{logo_kisim} group-title="{mevcut_grup}",{ad}'
-                cikti.append(yeni_extinf)
+                cikti.append(f'#EXTINF:-1{logo_kisim} group-title="{mevcut_grup}",{ad}')
                 cikti.append(yeni_url)
                 yerinde += 1
                 sonraki_extinf = None
@@ -284,8 +259,7 @@ def m3u_guncelle(satirlar, yeni_map):
                         e_grup, e_logo, e_url = eklenecek[e_ad]
                         if e_grup == mevcut_grup:
                             e_logo_kisim = f' tvg-logo="{e_logo}"' if e_logo else ""
-                            e_extinf = f'#EXTINF:-1{e_logo_kisim} group-title="{e_grup}",{e_ad}'
-                            cikti.extend([e_extinf, e_url])
+                            cikti.extend([f'#EXTINF:-1{e_logo_kisim} group-title="{e_grup}",{e_ad}', e_url])
                             print("[YENI EKLENDI]", e_ad, f"grup={e_grup}")
                             del eklenecek[e_ad]
             else:
@@ -297,16 +271,12 @@ def m3u_guncelle(satirlar, yeni_map):
         else:
             cikti.append(s)
             i += 1
-    if eklenecek:
-        for e_ad in list(eklenecek.keys()):
-            print(f"[ATLA - GRUP SONU BULUNAMADI] {e_ad} - sona eklenmedi")
     return cikti, yerinde
 
 def main():
     print("=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME v7.5")
+    print("MIRTI68 YOUTUBE GUNCELLEME v7.6")
     print("CANLI > YEDEK (YEDEK GUVEN MODU)")
-    print("GRUP ADINA DOKUNMA - M3U GRUBU KORUNUR")
     print("=" * 60)
     if not os.path.exists(YAML_DOSYA):
         print("[HATA] ytube.yml bulunamadi")
@@ -325,13 +295,11 @@ def main():
     with open(hedef, encoding="utf-8", errors="replace") as f:
         satirlar = f.read().splitlines()
     eski_toplam = sum(1 for s in satirlar if s.startswith("#EXTINF"))
-    print("[OK] M3U:", hedef)
-    print("[OK] Eski kanal:", eski_toplam)
+    print("[OK] M3U:", hedef, "Eski:", eski_toplam)
     yeni_map = {}
     hata_sayisi = 0
     for sira, k in enumerate(kaynaklar, 1):
-        print("\n" + "-" * 55)
-        print(f"[KANAL {sira}/{len(kaynaklar)}] {k.get('ad','')}")
+        print(f"\n[KANAL {sira}/{len(kaynaklar)}] {k.get('ad','')}")
         sonuc = kanal_isle(k)
         if not sonuc:
             hata_sayisi += 1
@@ -339,28 +307,15 @@ def main():
         ad, grup, logo, url = sonuc
         yeni_map[ad] = (grup, logo, url)
     cikti, yerinde = m3u_guncelle(satirlar, yeni_map)
-    test_dosya = "ytube_test.m3u"
-    with open(test_dosya, "w", encoding="utf-8") as f:
+    with open("ytube_test.m3u", "w", encoding="utf-8") as f:
         f.write("\n".join(cikti) + "\n")
-    print("\n[OK] Test dosyasi olusturuldu:", test_dosya)
     yedek_dosya = hedef + ".bak"
     if not os.path.exists(yedek_dosya):
         with open(yedek_dosya, "w", encoding="utf-8") as f:
             f.write("\n".join(satirlar) + "\n")
     with open(hedef, "w", encoding="utf-8") as f:
         f.write("\n".join(cikti) + "\n")
-    print("\n" + "=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.5")
-    print("=" * 60)
-    print("[OK] Canli / Yedek bulunan:", len(yeni_map))
-    print("[OK] Yerinde guncellenen:", yerinde)
-    print("[OK] Yeni eklenen:", max(0, len(yeni_map) - yerinde))
-    print("[OK] Atlanan:", hata_sayisi)
-    print("[OK] Eski toplam:", eski_toplam)
-    print("[OK] Ana dosya:", hedef)
-    print("[OK] Yedek:", yedek_dosya)
-    print("[OK] Test:", test_dosya)
-    print("=" * 60)
+    print("\n[TAMAM] Bulunan:", len(yeni_map), "Yerinde:", yerinde, "Atlanan:", hata_sayisi)
     if COOKIES == COOKIES_DOSYA and os.path.exists(COOKIES_DOSYA):
         try:
             os.remove(COOKIES_DOSYA)
