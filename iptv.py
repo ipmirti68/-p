@@ -8,7 +8,7 @@ OUTPUT_FILE = "mirti68.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3
+# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3 + TEST 3 + TVG-REC 3
 # SADECE MARKER'LI KAYDA DOKUNUR
 # MARKER'SIZ KANALA ASLA DOKUNMAZ
 # AYNI URL'LI KANALI SILMEZ
@@ -118,35 +118,45 @@ def kayit_sayisi(records):
     return sum(1 for record in records if any(extinf_satiri(line) for line in record))
 
 # ==================================================
+# TEST 3 + TVG-REC 3
+# ==================================================
+def catchup_ekle(extinf, url):
+    extinf = re.sub(r'\s+catchup="[^"]*"', '', extinf)
+    extinf = re.sub(r'\s+catchup-days="[^"]*"', '', extinf)
+    extinf = re.sub(r'\s+catchup-source="[^"]*"', '', extinf)
+    extinf = re.sub(r'\s+timeshift="[^"]*"', '', extinf)
+    extinf = re.sub(r'\s+tvg-rec="[^"]*"', '', extinf)
+    baz = url.split("?")[0] if url else ""
+    catchup_source = f"{baz}?from={{utc}}&to={{lutc}}" if baz else ""
+    catchup_attr = f' catchup="flussonic" catchup-days="1" catchup-source="{catchup_source}" tvg-rec="3"'
+    if "," in extinf:
+        bas, son = extinf.rsplit(",", 1)
+        return bas + catchup_attr + "," + son
+    return extinf + catchup_attr
+
+# ==================================================
 # DOSYA OKUMA
 # ==================================================
-
 def dosyayi_oku():
     if not os.path.exists(OUTPUT_FILE):
         raise FileNotFoundError(f"{OUTPUT_FILE} bulunamadi!")
-
     with open(OUTPUT_FILE, "rb") as f:
         raw = f.read()
-
     bom = raw.startswith(codecs.BOM_UTF8)
     metin = raw.decode("utf-8-sig")
     newline = "\r\n" if "\r\n" in metin else "\n"
     satirlar = metin.splitlines()
-
     ilk_kayit = next(
         (i for i, line in enumerate(satirlar) if extinf_satiri(line) or marker_satiri(line)),
         len(satirlar)
     )
     baslik = satirlar[:ilk_kayit]
     govde = satirlar[ilk_kayit:]
-
     records = []
     current = []
-
     for line in govde:
         is_marker = marker_satiri(line)
         is_extinf = extinf_satiri(line)
-
         if is_marker:
             onceki_yayin_var = any(url_satiri(x) for x in current)
             onceki_extinf_var = any(extinf_satiri(x) for x in current)
@@ -155,7 +165,6 @@ def dosyayi_oku():
                 current = []
             current.append(line)
             continue
-
         if is_extinf:
             onceki_extinf_var = any(extinf_satiri(x) for x in current)
             if current and onceki_extinf_var:
@@ -163,21 +172,16 @@ def dosyayi_oku():
                 current = []
             current.append(line)
             continue
-
         current.append(line)
-
     if current:
         records.append(current)
-
     if not any(x.lstrip().startswith("#EXTM3U") for x in baslik):
         raise ValueError("M3U basligi bulunamadi!")
-
     return (baslik, records, "utf-8-sig" if bom else "utf-8", newline)
 
 # ==================================================
 # ESKI KAYIT - SADECE MARKER ILE
 # ==================================================
-
 def eski_kayit_bul(records, marker):
     hedef = normalize_marker(marker)
     for record in records:
@@ -198,11 +202,9 @@ def eski_url_bul(records, marker):
 # ==================================================
 # PLAYWRIGHT YAYIN BULMA
 # ==================================================
-
 def get_link(page_url, keyword):
     found = []
     keyword_lower = keyword.lower()
-
     def on_dialog(dialog):
         urls = re.findall(r'https?://[^\s\'"<>]+\.m3u8[^\s\'"<>]*', dialog.message)
         found.extend(urls)
@@ -210,7 +212,6 @@ def get_link(page_url, keyword):
             dialog.accept()
         except Exception:
             pass
-
     def on_response(response):
         url = response.url
         if ".m3u8" not in url.lower():
@@ -219,7 +220,6 @@ def get_link(page_url, keyword):
             if url not in found:
                 print(f"  [NETWORK] {url[:120]}...")
                 found.append(url)
-
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(
@@ -251,7 +251,6 @@ def get_link(page_url, keyword):
             print(f"  [!] Hata: {e}")
         finally:
             browser.close()
-
     for url in found:
         if keyword_lower in url.lower() and "daioncdn.net" in url.lower():
             return url
@@ -261,10 +260,9 @@ def get_link(page_url, keyword):
     return found[0] if found else None
 
 # ==================================================
-# EXTINF GUNCELLE
+# EXTINF GUNCELLE - TEST 3 + TVG-REC 3
 # ==================================================
-
-def extinf_hazirla(name, info, eski_extinf):
+def extinf_hazirla(name, info, eski_extinf, url):
     logo = info["logo"]
     if eski_extinf:
         extinf = eski_extinf.strip()
@@ -279,10 +277,10 @@ def extinf_hazirla(name, info, eski_extinf):
         if "," in extinf:
             bas, _ = extinf.rsplit(",", 1)
             extinf = bas + "," + temizle(name)
-        return extinf
-
+        return catchup_ekle(extinf, url)
     display_name = temizle(name)
-    return f'#EXTINF:-1 tvg-name="{display_name}" tvg-logo="{logo}" group-title="{GROUP}",{display_name}'
+    extinf = f'#EXTINF:-1 tvg-name="{display_name}" tvg-logo="{logo}" group-title="{GROUP}",{display_name}'
+    return catchup_ekle(extinf, url)
 
 def yeni_kayit_olustur(name, info, url, eski_record=None):
     eski_extinf = None
@@ -293,8 +291,7 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
                 eski_extinf = line
             elif line.startswith(("#EXTVLCOPT:", "#KODIPROP:")):
                 extra_options.append(line)
-
-    extinf = extinf_hazirla(name, info, eski_extinf)
+    extinf = extinf_hazirla(name, info, eski_extinf, url)
     record = [info["marker"], extinf]
     record.extend(extra_options)
     record.append(url)
@@ -303,19 +300,15 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
 # ==================================================
 # ANA GUNCELLEME
 # ==================================================
-
 def main():
     print("=" * 55)
-    print(" MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3")
+    print(" MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3 + TEST 3 + TVG-REC 3")
     print(" SADECE MARKER'LI KAYIT GUNCELLENIR")
     print("=" * 55)
-
     baslik, records, encoding, newline = dosyayi_oku()
     eski_toplam = kayit_sayisi(records)
     print(f"[BILGI] Mevcut kayit: {eski_toplam}")
     print(f"[BILGI] Hedef grup: {GROUP}")
-
-    # 1. YAYINLARI BUL
     results = {}
     for name, info in CHANNELS.items():
         print("\n" + "-" * 45)
@@ -331,12 +324,9 @@ def main():
         else:
             print(f"[YAYIN BULUNDU] {url[:100]}")
         results[name] = url
-
     if not results:
         print("\nHICBIR YAYIN BULUNAMADI. DOSYAYA DOKUNULMADI.")
         return
-
-    # 2. YENI OTOMATIK KAYITLARI HAZIRLA
     yeni_kayitlar = []
     aktif_markerlar = set()
     for name, info in CHANNELS.items():
@@ -345,41 +335,28 @@ def main():
         aktif_markerlar.add(normalize_marker(info["marker"]))
         eski_record = eski_kayit_bul(records, info["marker"])
         yeni_kayitlar.append(yeni_kayit_olustur(name, info, results[name], eski_record))
-
-    # 3. SADECE MARKER'LI ESKI KAYITLARI CIKAR
-    # DİKKAT: Marker yoksa -> korunacak. Isim / URL kontrolu YOK.
     korunacak_kayitlar = []
     silinen_otomatik = 0
     silinen_extinf = 0
-    gorulen_marker = set()
     for record in records:
         m = marker_bul(record)
         if m and normalize_marker(m) in aktif_markerlar:
-            # Ayni marker'dan daha once silinmisse bu tekrar - yine sil
             silinen_otomatik += 1
             if any(extinf_satiri(line) for line in record):
                 silinen_extinf += 1
             print(f"[OTOMATIK KAYIT YENILENECEK] {m} - {isim_bul(record)}")
             continue
         korunacak_kayitlar.append(record)
-
-    # 4. ILK ULUSAL KAYDIN YERINI BUL
     ulusal_index = None
     for i, record in enumerate(korunacak_kayitlar):
         if grup_ulusal_mi(grup_bul(record)):
             ulusal_index = i
             break
-
     if ulusal_index is None:
         print("\n[UYARI] ULUSAL grubu bulunamadi. DOSYAYA DOKUNULMADI.")
         return
-
-    # 5. OTOMATIK KANALLARI ILK SIRAYA YERLESTIR
     son_records = korunacak_kayitlar[:ulusal_index] + yeni_kayitlar + korunacak_kayitlar[ulusal_index:]
-
-    # 6. GUVENLIK KONTROLU - EN ONEMLISI
     yeni_toplam = kayit_sayisi(son_records)
-    # Beklenen: eski - silinen marker'li + yeni eklenen
     beklenen = eski_toplam - silinen_extinf + len(yeni_kayitlar)
     print("\n[GUVENLIK KONTROLU]")
     print(f"Eski toplam          : {eski_toplam}")
@@ -387,19 +364,9 @@ def main():
     print(f"Yeni otomatik        : {len(yeni_kayitlar)}")
     print(f"Beklenen toplam      : {beklenen}")
     print(f"Hazirlanan toplam    : {yeni_toplam}")
-
     if yeni_toplam != beklenen:
         print("\n[GUVENLIK HATASI] Sayi tutmadi. DOSYAYA DOKUNULMADI.")
-        print("Olası neden: Dosya okunurken bir kayit yanlis bolundu.")
         return
-
-    # 50 kanaldan biri bile sebepsiz silinirse dur - ekstra kilit
-    if yeni_toplam < eski_toplam:
-        # Sadece tekrarli marker temizligi buna izin verir, o da zaten beklenen hesabinda var.
-        # Yine de beklenen ile esit degilse yukarida durduk. Burada fazladan bilgi yaz.
-        print("[UYARI] Toplam azaldi ama bu sadece tekrarli marker temizliginden olabilir.")
-
-    # 7. YEDEK AL
     backup_file = OUTPUT_FILE + ".bak"
     try:
         shutil.copy2(OUTPUT_FILE, backup_file)
@@ -407,8 +374,6 @@ def main():
     except Exception as e:
         print(f"\n[YEDEK HATASI] {e}. DOSYAYA DOKUNULMADI.")
         return
-
-    # 8. GECICI DOSYAYA YAZ VE KONTROL ET
     temp_file = OUTPUT_FILE + ".tmp"
     try:
         sonuc = list(baslik)
@@ -424,16 +389,14 @@ def main():
             raise ValueError(f"Kanal sayisi uyusmuyor! Hazirlanan: {yeni_toplam}, Dosyadaki: {gercek_sayi}")
         if not kontrol.startswith("#EXTM3U"):
             raise ValueError("M3U basligi kontrolu basarisiz.")
-        # Marker'siz kayip kontrolu: korunacaklarin hepsi dosyada mi?
         os.replace(temp_file, OUTPUT_FILE)
     except Exception as e:
         if os.path.exists(temp_file):
             os.remove(temp_file)
         print(f"\n[DOSYA YAZMA HATASI] {e}. Orijinal dosya korunuyor.")
         return
-
     print("\n" + "=" * 55)
-    print("          GUNCELLEME TAMAMLANDI")
+    print("          GUNCELLEME TAMAMLANDI - TEST 3 + TVG-REC 3")
     print("=" * 55)
     print(f"Onceki toplam kanal    : {eski_toplam}")
     print(f"Yeni toplam kanal      : {gercek_sayi}")
