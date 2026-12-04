@@ -197,6 +197,8 @@ AKTARIMLAR = [
     },
 ]
 
+
+
 def normalize(s):
     s = (s or "").lower().strip()
     cevir = {"ı":"i","İ":"i","i":"i","ö":"o","Ö":"o","ü":"u","Ü":"u","ç":"c","Ç":"c","ğ":"g","Ğ":"g","ş":"s","Ş":"s"}
@@ -205,11 +207,11 @@ def normalize(s):
     s = re.sub(r"\s+"," ",s).strip()
     return s
 
-SINEMA_WANTED_RAW = ["IMDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"]
+SINEMA_WANTED_RAW = ["【entity-IMDb¦canonical_name=IMDb】 Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"]
 def norm_sinema(s):
     return re.sub(r'[^a-z0-9çğıöşü]+','',(s or "").lower())
 SINEMA_WANTED = {norm_sinema(x): x for x in SINEMA_WANTED_RAW}
-SINEMA_EXCLUDED = ["adam sandler","clint eastwood","sylvester stallone","jackie chan","nicolas cage","steven seagal","jason statham","seri","dizi","series","sezon","season","episode","bölüm","bolum","s01e","s02e","s03e"]
+SINEMA_EXCLUDED = ["【entity-adam sandler¦canonical_name=adam sandler】","clint eastwood","【entity-sylvester stallone¦canonical_name=sylvester stallone】","【entity-jackie chan¦canonical_name=jackie chan】","nicolas cage","【entity-steven seagal¦canonical_name=steven seagal】","【entity-jason statham¦canonical_name=jason statham】","seri","dizi","series","sezon","season","episode","bölüm","bolum","s01e","s02e","s03e"]
 def sinema_excluded(text):
     t = " " + re.sub(r'[^a-z0-9çğıöşü]+',' ',(text or "").lower()) + " "
     compact = (text or "").lower().replace(" ","")
@@ -288,6 +290,23 @@ def oku_m3u(p):
     if cur: records.append(cur)
     return baslik, records, newline, "utf-8"
 
+# --- FİLM DETAY + EPG TEMİZLEME ---
+def epg_ismi_temizle(ad):
+    a = (ad or "").replace("⭕","").replace("3️⃣","").replace("4️⃣","").strip()
+    if " - " in a:
+        p = a.split(" - ")
+        if any(x in p[0].lower() for x in ["sinewix","film","sinema"]):
+            a = " - ".join(p[1:])
+    a = re.sub(r"\(.*?\)|\[.*?\]", "", a)
+    a = re.sub(r"\b(19|20)\d{2}\b", "", a)
+    a = re.sub(r"\b(480p|720p|1080p|2160p|4k|hd|fhd|uhd|web-dl|webrip|bluray|brrip|cam|ts|tr|dub|altyazi|dublaj|turkce)\b", "", a, flags=re.I)
+    a = re.sub(r"[-_.]+", " ", a)
+    a = re.sub(r"\s+", " ", a).strip()
+    return a.title() if a.isupper() or a.islower() else a
+
+def film_tvg_id(ad):
+    return re.sub(r"[^a-z0-9]+", ".", normalize(ad)).strip(".")
+
 def hedefe_uyarla(rec,cfg):
     yeni_rec = list(rec)
     idx = next((i for i,x in enumerate(yeni_rec) if x.startswith("#EXTINF:")), None)
@@ -314,7 +333,19 @@ def hedefe_uyarla(rec,cfg):
     if logo: oz["tvg-logo"]=logo
     ek = (cfg.get("ek_kod") or "").strip()
     if ek and "=" not in ek and not ad.endswith(ek) and ek not in ad: ad = f"{ad} {ek}"
-    if "tvg-name" in oz: oz["tvg-name"]=ad
+    # --- FİLM İSE: EPG + TVG-REC 3 ---
+    is_film = bool(cfg.get("sinema_modu")) or ("FILM" in (cfg.get("hedef_grup") or "").upper()) or ("SİNEMA" in (cfg.get("hedef_grup") or "").upper())
+    if is_film:
+        t = epg_ismi_temizle(ad)
+        if t:
+            ad = f"{t} {ek}".strip() if ek not in t else t
+            oz["tvg-name"] = t
+            oz["tvg-id"] = film_tvg_id(t)
+            oz["tvg-rec"] = "3"
+            oz["catchup"] = "default"
+            oz["catchup-days"] = "3"
+    elif "tvg-name" in oz:
+        oz["tvg-name"] = ad
     if cfg.get("_sinema_tvg_type"): oz["tvg-type"]="movie"
     oz_str = " ".join(f'{k}="{v}"' for k,v in oz.items())
     yeni_rec[idx] = f"#EXTINF:{sure} {oz_str},{ad}"
@@ -328,9 +359,7 @@ def aranacak_parcala(raw):
     s = (raw or "").strip()
     if not s: return []
     s_low = s.lower()
-    # TR: on eki varsa at, Mahsun tarafinda "TR:beIN Sports" -> "beIN Sports"
     s_low = re.sub(r"\btr\s*:\s*", "", s_low)
-    # kanal 7. tv 8 -> kanal 7, tv 8
     s_low = s_low.replace("kanal 7. tv", "kanal 7, tv")
     s_low = s_low.replace("kanal 7.tv", "kanal 7, tv")
     for ik in ["kanal d","kanal 7","show tv","star tv","beyaz tv","tv 8","tv 8.5","a2 tv","trt 1","bein sports","bein sport","s sport"]:
@@ -344,7 +373,6 @@ def aranacak_parcala(raw):
         p = normalize(p.strip().replace("_"," "))
         if p:
             p = p.replace("sports","sport")
-            # aranacak tarafinda da tr: kalmissa temizle
             p = re.sub(r"^tr[:\s]+","",p).strip()
             if p: out.append(p)
     return out
@@ -387,8 +415,6 @@ def kaynak_sec(records,cfg):
                 ana_nospace = ana.replace(" ","")
                 if kok == ana or kok_nospace == ana_nospace:
                     ok=True; break
-                # Kelime bazli: " star " in " star tv ", " bein sport " in " bein sport 1 "
-                # " bein sport " in " s sport 1 " YOK -> S Sport giremez
                 if f" {ana} " in f" {kok} ":
                     ok=True; break
             if not ok: continue
@@ -415,12 +441,10 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
         if son is not None: yeni[son:son]=ek
         else: yeni.extend(ek)
     return yeni
-def benzer_bitis(hedef_records, bas):
-    idx=[i for i,r in enumerate(hedef_records) if grup_baslangici(grup_bul(r))==bas and grup_bul(r)]
-    return max(idx) if idx else None
 
-def sari_bitis(hedef_records):
-    idx = [i for i, r in enumerate(hedef_records) if grup_bul(r).startswith("🟨")]
+# DÜZELTME: benzer_bitis kaldırıldı, tam grup aranıyor
+def tam_grup_bitis(hedef_records, hedef_grup):
+    idx=[i for i,r in enumerate(hedef_records) if grup_bul(r)==hedef_grup]
     return max(idx) if idx else None
 
 def sari_bitis(hedef_records):
@@ -473,72 +497,32 @@ def main():
             yeni = [r for r in secilen if _url(r) not in mevcut]
             print(f"  [BİLGİ] Sinema: {len(secilen)} bulundu, {len(yeni)} yeni, {len(secilen)-len(yeni)} zaten var")
             hedef_records.extend(yeni); eklenen_toplam += len(yeni); print(f"  [YAZILDI] Kaynak grupları aynen eklendi: {len(yeni)} kanal"); basarili += 1; continue
-        
+
         # ==========================================
         # MIRTI68 - AKILLI GRUP YERLEŞTİRME
         # ==========================================
-
         hedef_buyuk = hedef_grup.upper()
 
         # 1. ULUSAL grupları ULUSAL bölümünün başına
         if "ULUSAL" in hedef_buyuk:
-            ulusal_baslangic = next(
-                (
-                    i for i, r in enumerate(hedef_records)
-                    if "ULUSAL" in (grup_bul(r) or "").upper()
-                ),
-                None
-            )
-
+            ulusal_baslangic = next((i for i, r in enumerate(hedef_records) if "ULUSAL" in (grup_bul(r) or "").upper()), None)
             if ulusal_baslangic is not None:
-                hedef_records = (
-                    hedef_records[:ulusal_baslangic]
-                    + secilen
-                    + hedef_records[ulusal_baslangic:]
-                )
-                print(
-                    f"  [YAZILDI] ULUSAL bölümünün başına eklendi: "
-                    f"{hedef_grup}"
-                )
+                hedef_records = hedef_records[:ulusal_baslangic] + secilen + hedef_records[ulusal_baslangic:]
+                print(f"  [YAZILDI] ULUSAL bölümünün başına eklendi: {hedef_grup}")
             else:
                 hedef_records.extend(secilen)
-                print(
-                    f"  [YAZILDI] İlk ULUSAL grubu oluşturuldu: "
-                    f"{hedef_grup}"
-                )
+                print(f"  [YAZILDI] İlk ULUSAL grubu oluşturuldu: {hedef_grup}")
 
-        # 2. Diğer grupları benzer grubun altına ekle
+        # 2. Diğer gruplar: benzer gruba GÖMME, yeni grup aç
         else:
-            baslangic = grup_baslangici(hedef_grup)
-            print(f"  [DEBUG] Hedef başlangıç: '{baslangic}'")
-
-            son = benzer_bitis(hedef_records, baslangic)
-
-            if son is not None:
-                hedef_records = (
-                    hedef_records[:son + 1]
-                    + secilen
-                    + hedef_records[son + 1:]
-                )
-                print(
-                    f"  [YAZILDI] Benzer grubun altına eklendi: "
-                    f"{baslangic}"
-                )
-
+            print(f"  [DEBUG] Hedef grup tam adı: '{hedef_grup}'")
+            sari = sari_bitis(hedef_records)
+            if sari is not None:
+                hedef_records = hedef_records[:sari + 1] + secilen + hedef_records[sari + 1:]
+                print(f"  [YAZILDI] YENİ GRUP OLUŞTURULDU: {hedef_grup}")
             else:
-                sari = sari_bitis(hedef_records)
-
-                if sari is not None:
-                    hedef_records = (
-                        hedef_records[:sari + 1]
-                        + secilen
-                        + hedef_records[sari + 1:]
-                    )
-                    print("  [YAZILDI] Sari kutunun altina eklendi")
-
-                else:
-                    hedef_records.extend(secilen)
-                    print("  [YAZILDI] Yeni grup en sona eklendi.")
+                hedef_records.extend(secilen)
+                print(f"  [YAZILDI] YENİ GRUP en sona eklendi: {hedef_grup}")
 
         eklenen_toplam += len(secilen)
         basarili += 1
@@ -558,4 +542,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-        
