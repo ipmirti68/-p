@@ -1,8 +1,9 @@
 # ============================================================
-# MIRTI68 YOUTUBE GUNCELLEME v7
+# MIRTI68 YOUTUBE GUNCELLEME v7.1
 # CANLI > CANLI KONTROL EDILMIS YEDEK
 # SON VIDEO YOK / STREAMS YOK / SADECE /live
 # CANLI YOKSA EKLEME / VARSA SILME / MEVCUT SATIRA DOKUNMA
+# GRUP ADINA DOKUNMA - M3U'DEKI GRUP KORUNUR
 # MEVCUT M3U GRUPLARINI VE SIRALAMASINI KORUR
 # ============================================================
 
@@ -28,13 +29,8 @@ HEDEF_DOSYALAR = [
 
 WORKER_BASE = "https://mirti68.alwaysdata.net/yt1/"
 
-# Cerez dosyasi degil, Secret'tan okunur
-# Workflow: env YT_COOKIES = ${{ secrets.YT_COOKIES }}
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
-
 TIMEOUT = 45
-
-# Bot dogrulamasini en cok atlatan sira
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
 
 # ============================================================
@@ -44,7 +40,6 @@ CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
 def cookies_hazirla():
     cookies = os.environ.get("YT_COOKIES", "").strip()
     if not cookies:
-        # Eski davranis: localde cookies.txt varsa kullan, yoksa cerezsiz devam
         if os.path.exists("cookies.txt"):
             return "cookies.txt"
         return None
@@ -59,7 +54,18 @@ def cookies_hazirla():
 COOKIES = cookies_hazirla()
 
 # ============================================================
-# YOUTUBE YT-DLP JSON - CLIENT PARAMETRELI
+# GRUP NORMALIZE - BOSLUK / EMOJI / SEMBOL FARKINI YOK SAY
+# ============================================================
+
+def grup_norm(s):
+    s = str(s or "")
+    s = s.lower()
+    # Sadece harf + rakam birak, bosluk emoji sembol sil
+    s = re.sub(r"[^a-z0-9çğıöşü]", "", s)
+    return s
+
+# ============================================================
+# YOUTUBE YT-DLP JSON
 # ============================================================
 
 def yt_dlp_json(url, client="web_embedded", extra=None, timeout=TIMEOUT):
@@ -72,20 +78,12 @@ def yt_dlp_json(url, client="web_embedded", extra=None, timeout=TIMEOUT):
         "--dump-single-json",
         "--no-simulate"
     ]
-
     if COOKIES and os.path.exists(COOKIES):
         cmd += ["--cookies", COOKIES]
-
-    cmd += [
-        "--extractor-args",
-        f"youtube:player_client={client}"
-    ]
-
+    cmd += ["--extractor-args", f"youtube:player_client={client}"]
     if extra:
         cmd += extra
-
     cmd.append(url)
-
     try:
         sonuc = subprocess.run(
             cmd,
@@ -102,7 +100,6 @@ def yt_dlp_json(url, client="web_embedded", extra=None, timeout=TIMEOUT):
                 print("[JSON HATA]", url)
         hata = sonuc.stderr.strip()
         if hata:
-            # Bot hatasini kisa goster
             if "Sign in to confirm" in hata or "bot" in hata.lower():
                 print(f"[BOT KONTROL] client={client} url={url}")
             else:
@@ -113,31 +110,16 @@ def yt_dlp_json(url, client="web_embedded", extra=None, timeout=TIMEOUT):
         print("[HATA]", url, str(e))
     return None
 
-# ============================================================
-# VIDEO ID KONTROL
-# ============================================================
-
 def gecerli_id(video_id):
     if not video_id:
         return False
     return bool(re.fullmatch(r"[A-Za-z0-9_-]{11}", str(video_id)))
 
-# ============================================================
-# CANLI DURUMU
-# ============================================================
-
 def canli_durum(j):
     if not isinstance(j, dict):
         return False
     durum = str(j.get("live_status") or "").lower()
-    return (
-        j.get("is_live") is True
-        or durum == "is_live"
-    )
-
-# ============================================================
-# TEK VIDEO CANLI MI? - YEDEK ICIN
-# ============================================================
+    return j.get("is_live") is True or durum == "is_live"
 
 def video_canli_mi(video_id):
     if not gecerli_id(video_id):
@@ -154,22 +136,12 @@ def video_canli_mi(video_id):
     print(f"[YEDEK CANLI DEGIL] {video_id} - kullanilmiyor")
     return False
 
-# ============================================================
-# CANLI YAYIN BUL - SADECE /live
-# ============================================================
-
 def canli_bul(kaynak):
     kaynak = kaynak.rstrip("/")
     print("[CANLI-ARA]", kaynak)
-
-    # SADECE /live, /streams YOK
     for client in CLIENTS:
         print(f"[CANLI DENE] client={client}")
-        j = yt_dlp_json(
-            kaynak + "/live",
-            client=client,
-            timeout=TIMEOUT
-        )
+        j = yt_dlp_json(kaynak + "/live", client=client, timeout=TIMEOUT)
         if not j:
             continue
         video_id = j.get("id")
@@ -178,29 +150,16 @@ def canli_bul(kaynak):
             return video_id
         else:
             print(f"[CANLI DEGIL] client={client} id={video_id} live_status={j.get('live_status')}")
-
     print("[CANLI YOK]", kaynak)
     return None
 
-# ============================================================
-# M3U URL
-# ============================================================
-
 def m3u_url_yap(video_id):
     return WORKER_BASE.rstrip("/") + "/" + video_id + ".m3u8"
-
-# ============================================================
-# M3U KANAL ADI
-# ============================================================
 
 def ad_al(extinf_satiri):
     if "," in extinf_satiri:
         return extinf_satiri.rsplit(",", 1)[-1].strip()
     return ""
-
-# ============================================================
-# KANAL KAYNAGI
-# ============================================================
 
 def kaynak_hazirla(kanal_url, kanal_id):
     if kanal_url:
@@ -210,7 +169,7 @@ def kaynak_hazirla(kanal_url, kanal_id):
     return ""
 
 # ============================================================
-# KANAL ISLE - v7 MANTIGI
+# KANAL ISLE - v7 MANTIGI, GRUP KORUNUR
 # ============================================================
 
 def kanal_isle(k):
@@ -221,12 +180,10 @@ def kanal_isle(k):
     kanal_url = str(k.get("kanal_url", "") or "").strip()
     yedek = str(k.get("yedek_id", "") or "").strip()
 
-    # Video ID yanlislikla kanal_id alanina yazilmissa
     if gecerli_id(kanal_id) and not kanal_id.startswith("UC"):
         if not yedek:
             yedek = kanal_id
         kanal_id = ""
-
     if kanal_id.startswith("UCxxx"):
         kanal_id = ""
 
@@ -234,59 +191,56 @@ def kanal_isle(k):
     video_id = None
     mod = ""
 
-    # 1. CANLI - SADECE /live
     if kaynak:
         video_id = canli_bul(kaynak)
         if video_id:
             mod = "CANLI"
 
-    # 2. YEDEK - SADECE CANLIYSA KULLAN
     if not video_id and gecerli_id(yedek):
         print(f"[YEDEK KONTROL] {ad} -> {yedek}")
         if video_canli_mi(yedek):
             video_id = yedek
             mod = "YEDEK"
 
-    # 3. CANLI YOKSA EKLEME / GUNCELLEME
     if not video_id:
         print(f"[ATLA - CANLI YOK] {ad} - eklenmedi, mevcut satir degistirilmedi")
         return None
 
     print(f"[{mod}] {ad} -> {video_id} (yedek: {yedek or '-'})")
-
-    logo_kisim = f' tvg-logo="{logo}"' if logo else ""
-    extinf = f'#EXTINF:-1{logo_kisim} group-title="{grup}",{ad}'
-    return ad, grup, extinf, m3u_url_yap(video_id)
+    # Grup burada sadece eslestirme icin tutulur, EXTINF'e yazilmaz
+    return ad, grup, logo, m3u_url_yap(video_id)
 
 # ============================================================
-# M3U GUNCELLEME - YERINDE, SONA EKLEME YOK
+# M3U GUNCELLEME - YERINDE, GRUP DEGISTIRME YOK
 # ============================================================
 
 def m3u_guncelle(satirlar, yeni_map):
     mevcut_adlar = set()
     mevcut_gruplar = set()
+    # norm -> M3U'deki gercek grup yazisi
+    norm_grup_map = {}
     for s in satirlar:
         if s.startswith("#EXTINF"):
             mevcut_adlar.add(ad_al(s))
             m = re.search(r'group-title="([^"]*)"', s)
             if m:
                 mevcut_gruplar.add(m.group(1))
+                norm_grup_map.setdefault(grup_norm(m.group(1)), m.group(1))
 
     cikti = []
     yerinde = 0
-    atlanan_yeni = []
-
-    # Sadece mevcut grupta olan yeni kanallar eklenecek
-    # Grubu dosyada olmayan yeni kanal sona eklenmeyecek, atlanacak
     eklenecek = {}
+
     for ad, v in yeni_map.items():
         if ad not in mevcut_adlar:
-            grup = v[0]
-            if grup in mevcut_gruplar:
-                eklenecek[ad] = v
+            yaml_grup = v[0]
+            # YAML'deki grup ile M3U'deki grubu norm ile eslestir
+            # Bosluk / emoji farki olsa bile bulur
+            gercek_grup = norm_grup_map.get(grup_norm(yaml_grup))
+            if gercek_grup:
+                eklenecek[ad] = (gercek_grup, v[1], v[2])
             else:
-                print(f"[ATLA - GRUP YOK] {ad} grup={grup} - sona eklenmedi")
-                atlanan_yeni.append(ad)
+                print(f"[ATLA - GRUP YOK] {ad} grup={yaml_grup} - sona eklenmedi")
 
     i = 0
     while i < len(satirlar):
@@ -303,38 +257,38 @@ def m3u_guncelle(satirlar, yeni_map):
             eski_url = satirlar[url_index]
 
             if ad in yeni_map:
-                grup, yeni_extinf, yeni_url = yeni_map[ad]
-                # Eski logoyu koru, YAML'de logo yoksa
-                if "tvg-logo=" not in yeni_extinf:
+                yaml_grup, yaml_logo, yeni_url = yeni_map[ad]
+                # MEVCUT GRUBU KORU - YAML grubunu yazma
+                m_grup = re.search(r'group-title="([^"]*)"', s)
+                mevcut_grup = m_grup.group(1) if m_grup else yaml_grup
+                # Logo: YAML'de varsa YAML, yoksa eski logo
+                if yaml_logo:
+                    logo_kisim = f' tvg-logo="{yaml_logo}"'
+                else:
                     m_logo = re.search(r'tvg-logo="([^"]*)"', s)
-                    if m_logo and m_logo.group(1):
-                        yeni_extinf = yeni_extinf.replace(
-                            " group-title=",
-                            f' tvg-logo="{m_logo.group(1)}" group-title='
-                        )
+                    logo_kisim = f' tvg-logo="{m_logo.group(1)}"' if m_logo and m_logo.group(1) else ""
+                yeni_extinf = f'#EXTINF:-1{logo_kisim} group-title="{mevcut_grup}",{ad}'
                 cikti.append(yeni_extinf)
                 cikti.append(yeni_url)
                 yerinde += 1
 
-                # Grup sonuna yeni kayit ekle - sadece grup dosyada varsa
                 sonraki_extinf = None
                 for j in range(url_index + 1, len(satirlar)):
                     if satirlar[j].startswith("#EXTINF"):
                         sonraki_extinf = satirlar[j]
                         break
-                mevcut_grup = re.search(r'group-title="([^"]*)"', s)
-                sonraki_grup = re.search(r'group-title="([^"]*)"', sonraki_extinf or "")
-                bu_grup = mevcut_grup.group(1) if mevcut_grup else ""
-                diger_grup = sonraki_grup.group(1) if sonraki_grup else ""
-                if diger_grup != bu_grup:
+                sonraki_grup_m = re.search(r'group-title="([^"]*)"', sonraki_extinf or "")
+                diger_grup = sonraki_grup_m.group(1) if sonraki_grup_m else ""
+                if diger_grup != mevcut_grup:
                     for e_ad in list(eklenecek.keys()):
-                        e_grup, e_extinf, e_url = eklenecek[e_ad]
-                        if e_grup == bu_grup:
+                        e_grup, e_logo, e_url = eklenecek[e_ad]
+                        if e_grup == mevcut_grup:
+                            e_logo_kisim = f' tvg-logo="{e_logo}"' if e_logo else ""
+                            e_extinf = f'#EXTINF:-1{e_logo_kisim} group-title="{e_grup}",{e_ad}'
                             cikti.extend([e_extinf, e_url])
                             print("[YENI EKLENDI]", e_ad, f"grup={e_grup}")
                             del eklenecek[e_ad]
             else:
-                # Canli bulunamayan mevcut kanal - ESKI SATIRI KORU
                 cikti.append(s)
                 for ara in satirlar[i + 1:url_index]:
                     cikti.append(ara)
@@ -345,7 +299,6 @@ def m3u_guncelle(satirlar, yeni_map):
             cikti.append(s)
             i += 1
 
-    # SONA EKLENDI KALDIRILDI - kalan eklenecek varsa atla
     if eklenecek:
         for e_ad in list(eklenecek.keys()):
             print(f"[ATLA - GRUP SONU BULUNAMADI] {e_ad} - sona eklenmedi")
@@ -358,9 +311,9 @@ def m3u_guncelle(satirlar, yeni_map):
 
 def main():
     print("=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME v7")
+    print("MIRTI68 YOUTUBE GUNCELLEME v7.1")
     print("CANLI > CANLI KONTROL EDILMIS YEDEK")
-    print("SON VIDEO YOK / STREAMS YOK")
+    print("GRUP ADINA DOKUNMA - M3U GRUBU KORUNUR")
     print("=" * 60)
 
     if not os.path.exists(YAML_DOSYA):
@@ -399,8 +352,8 @@ def main():
         if not sonuc:
             hata_sayisi += 1
             continue
-        ad, grup, extinf, url = sonuc
-        yeni_map[ad] = (grup, extinf, url)
+        ad, grup, logo, url = sonuc
+        yeni_map[ad] = (grup, logo, url)
 
     cikti, yerinde = m3u_guncelle(satirlar, yeni_map)
 
@@ -418,7 +371,7 @@ def main():
         f.write("\n".join(cikti) + "\n")
 
     print("\n" + "=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7")
+    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.1")
     print("=" * 60)
     print("[OK] Canli bulunan:", len(yeni_map))
     print("[OK] Yerinde guncellenen:", yerinde)
@@ -430,7 +383,6 @@ def main():
     print("[OK] Test:", test_dosya)
     print("=" * 60)
 
-    # Secret cookies dosyasini temizle
     if COOKIES == COOKIES_DOSYA and os.path.exists(COOKIES_DOSYA):
         try:
             os.remove(COOKIES_DOSYA)
