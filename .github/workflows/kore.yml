@@ -26,7 +26,8 @@ jobs:
 
       - name: Bagimlilik kur
         run: |
-          pip install requests
+          pip install requests playwright
+          playwright install --with-deps chromium
 
       - name: iptv1.py calistir
         run: |
