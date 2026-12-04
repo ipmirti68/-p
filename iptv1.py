@@ -8,11 +8,11 @@ OUTPUT_FILE = "mirti68_ekstra.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 EKSTRA OTOMATIK GUNCELLEYICI
+# MIRTI68 EKSTRA OTOMATIK GUNCELLEYICI - KOMPLE
+# DOSYA YOKSA OLUSTURUR
 # SADECE MARKER'LI KAYDA DOKUNUR
 # MARKER'SIZ KANALA ASLA DOKUNMAZ
 # AYNI URL'LI KANALI SILMEZ
-# ULUSAL LISTESINDEN BAGIMSIZ - AYRI DOSYA
 # ==================================================
 
 CHANNELS = {
@@ -22,16 +22,16 @@ CHANNELS = {
         "keyword": "mctv",
         "marker": "# MIRTI68_EKSTRA_MCTV_AUTO"
     },
-    "DMAX ⭕": {
+    "【entity-DMAX¦canonical_name=DMAX】 ⭕": {
         "page": "https://www.dmax.com.tr/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/dmax.png",
-        "keyword": "dmax",
+        "keyword": "【entity-dmax¦canonical_name=DMAX】",
         "marker": "# MIRTI68_EKSTRA_DMAX_AUTO"
     },
-    "TLC ⭕": {
+    "【entity-TLC¦canonical_name=TLC】 ⭕": {
         "page": "https://www.tlctv.com.tr/canli-izle",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tlc.png",
-        "keyword": "tlc",
+        "keyword": "【entity-tlc¦canonical_name=TLC】",
         "marker": "# MIRTI68_EKSTRA_TLC_AUTO"
     },
     "BI KANAL ⭕": {
@@ -46,10 +46,10 @@ CHANNELS = {
         "keyword": "tyt",
         "marker": "# MIRTI68_EKSTRA_TYTTURK_AUTO"
     },
-    "SHOWMAX ⭕": {
+    "【entity-SHOWMAX¦canonical_name=SHOWMAX】 ⭕": {
         "page": "https://www.showmax.com.tr/canliyayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/showmax.png",
-        "keyword": "showmax",
+        "keyword": "【entity-showmax¦canonical_name=SHOWMAX】",
         "marker": "# MIRTI68_EKSTRA_SHOWMAX_AUTO"
     },
     "GZT TV ⭕": {
@@ -119,12 +119,14 @@ def kayit_sayisi(records):
     return sum(1 for record in records if any(extinf_satiri(line) for line in record))
 
 # ==================================================
-# DOSYA OKUMA
+# DOSYA OKUMA - YOKSA OLUSTURUR
 # ==================================================
 
 def dosyayi_oku():
     if not os.path.exists(OUTPUT_FILE):
-        raise FileNotFoundError(f"{OUTPUT_FILE} bulunamadi!")
+        print(f"[BILGI] {OUTPUT_FILE} yok, yeni olusturulacak.")
+        baslik = ['#EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"']
+        return (baslik, [], "utf-8", "\n")
 
     with open(OUTPUT_FILE, "rb") as f:
         raw = f.read()
@@ -369,12 +371,13 @@ def main():
             ulusal_index = i
             break
 
+    # 5. OTOMATIK KANALLARI YERLESTIR
+    # ULUSAL varsa ilk sirasina, yoksa dosyanin sonuna (ilk calistirmada boyle olur)
     if ulusal_index is None:
-        print("\n[UYARI] ULUSAL grubu bulunamadi. DOSYAYA DOKUNULMADI.")
-        return
-
-    # 5. OTOMATIK KANALLARI ILK SIRAYA YERLESTIR
-    son_records = korunacak_kayitlar[:ulusal_index] + yeni_kayitlar + korunacak_kayitlar[ulusal_index:]
+        print("\n[BILGI] ULUSAL grubu bulunamadi, kanallar sona eklenecek.")
+        son_records = korunacak_kayitlar + yeni_kayitlar
+    else:
+        son_records = korunacak_kayitlar[:ulusal_index] + yeni_kayitlar + korunacak_kayitlar[ulusal_index:]
 
     # 6. GUVENLIK KONTROLU
     yeni_toplam = kayit_sayisi(son_records)
@@ -390,14 +393,17 @@ def main():
         print("\n[GUVENLIK HATASI] Sayi tutmadi. DOSYAYA DOKUNULMADI.")
         return
 
-    # 7. YEDEK AL
+    # 7. YEDEK AL - dosya ilk kez olusuyorsa yedek yok, devam et
     backup_file = OUTPUT_FILE + ".bak"
-    try:
-        shutil.copy2(OUTPUT_FILE, backup_file)
-        print(f"\n[YEDEK ALINDI] {backup_file}")
-    except Exception as e:
-        print(f"\n[YEDEK HATASI] {e}. DOSYAYA DOKUNULMADI.")
-        return
+    if os.path.exists(OUTPUT_FILE):
+        try:
+            shutil.copy2(OUTPUT_FILE, backup_file)
+            print(f"\n[YEDEK ALINDI] {backup_file}")
+        except Exception as e:
+            print(f"\n[YEDEK HATASI] {e}. DOSYAYA DOKUNULMADI.")
+            return
+    else:
+        print(f"\n[BILGI] Ilk olusturma, yedek alinmadi.")
 
     # 8. GECICI DOSYAYA YAZ VE KONTROL ET
     temp_file = OUTPUT_FILE + ".tmp"
