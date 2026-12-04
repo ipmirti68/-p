@@ -14,20 +14,7 @@ GROUP = "🟨◆  ULUSAL"
 # ==================================================
 
 CHANNELS = {
-    "TRT 1 ": {
-        "page": "",
-        "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png",
-        "keyword": "TRT 1",
-        "marker": "# MIRTI68_TRT1_AUTO",
-        "direct": "https://tv-trt1.medya.trt.com.tr/master.m3u8"
-    },
-    "ATV": {
-        "page": "",
-        "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/atv.png",
-        "keyword": "ATV.tr",
-        "marker": "# MIRTI68_ATV_AUTO",
-        "direct": "https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/trkvz/atv.m3u8"
-    },
+   
     "SHOW ⭕": {
         "page": "https://www.showtv.com.tr/canli-yayin",
         "logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/show.png",
