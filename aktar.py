@@ -26,7 +26,7 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": False, "sinema_modu": True,
     },
-       {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/film2026.m3u",
         "kaynak_grup": "SineWix - Filmler",
         "aranacak": "SineWix - Filmler",
@@ -34,8 +34,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
         "grup_onek": True,
-    },
-    
+    },    
     {
         "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
         "kaynak_grup": "Sinema / Dizi",
@@ -44,6 +43,22 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
         "grup_onek": True,
+    },
+    {
+        "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
+        "kaynak_grup": "┃TR┃ BEIN PLATFORM",
+        "aranacak": "",
+        "hedef_grup": "⬛◆  SİNEMA  🎬",
+        "hedef_logo": "",
+        "ek_kod": "⭕",
+    },
+    {
+        "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
+        "kaynak_grup": "┃TR┃ SINEMA PLATFORM",
+        "aranacak": "",
+        "hedef_grup": "⬛◆  SİNEMA  🎬",
+        "hedef_logo": "",
+        "ek_kod": "⭕",
     },
     {
         "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
@@ -62,8 +77,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
         "grup_onek": True,
-    },
-  
+    },  
     {
         "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/cbb795920a991c5d694b5ba9740336e30d29604b/tv247tr.m3u",
         "kaynak_grup": "Belgesel",
@@ -146,8 +160,7 @@ AKTARIMLAR = [
         "hedef_grup": "🟨◆ ULUSAL⁸ᴷ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
-    },
-    
+    },    
     {
         "kaynak_url": "https://raw.githubusercontent.com/mzabidin80/OTT_Navigator_Indonesia_Korea_China_Movies.m3u/refs/heads/main/OTT_Navigator_V2_Indonesia_Korea_China_Movies_Knowledge.m3u",
         "kaynak_gruplar": ["🇰🇷 Korea | Drama","🇰🇷 Korea | Education","🇰🇷 Korea | Knowledge","🇰🇷 Korea | Movies","🇰🇷 Korea | Music"],
