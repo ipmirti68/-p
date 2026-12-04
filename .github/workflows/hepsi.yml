@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
+    # --- EKLENEN YER: COOKIES SADECE SECRET'TAN ---
+    env:
+      YT_COOKIES: ${{ secrets.YT_COOKIES }}
+
     steps:
       - uses: actions/checkout@v5
         with:
@@ -56,8 +60,10 @@ jobs:
       - name: 2 - YTUBE ALENKARA
         continue-on-error: true
         timeout-minutes: 10
+        env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: python ytube.py || echo "ytube failed"
-        
+
       # 3 - DİZİLER
       - name: 3 - DİZİLER YAML
         continue-on-error: true
