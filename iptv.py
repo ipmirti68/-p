@@ -6,7 +6,7 @@ import codecs
 import shutil
 
 OUTPUT_FILE = "mirti68.m3u"
-GROUP = "🟨◆  ULUSAL" 
+GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
 # MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI
@@ -85,6 +85,7 @@ CHANNELS = {
     }
 }
 
+
 # ==================================================
 # YARDIMCI FONKSIYONLAR
 # ==================================================
@@ -119,20 +120,30 @@ def grup_bul(record):
 
 def marker_bul(record):
     for line in record:
-        if line.startswith("# MIRTI68_"):
+        if line.strip().startswith("# MIRTI68_"):
             return line.strip()
 
     return None
 
 
+def kayit_sayisi(records):
+    return sum(
+        1 for record in records
+        if any(line.startswith("#EXTINF:") for line in record)
+    )
+
+
 # ==================================================
 # DOSYA OKUMA
+# MARKER VE EXTINF AYNI KAYITTA TUTULUR
 # ==================================================
 
 def dosyayi_oku():
 
     if not os.path.exists(OUTPUT_FILE):
-        return ["#EXTM3U"], [], "utf-8", "\n", False
+        raise FileNotFoundError(
+            f"{OUTPUT_FILE} bulunamadı!"
+        )
 
     with open(OUTPUT_FILE, "rb") as f:
         raw = f.read()
@@ -149,7 +160,7 @@ def dosyayi_oku():
         (
             i for i, line in enumerate(satirlar)
             if line.startswith("#EXTINF:")
-            or line.startswith("# MIRTI68_")
+            or line.strip().startswith("# MIRTI68_")
         ),
         len(satirlar)
     )
@@ -162,33 +173,59 @@ def dosyayi_oku():
 
     for line in govde:
 
-        is_marker = line.startswith("# MIRTI68_")
+        is_marker = line.strip().startswith("# MIRTI68_")
         is_extinf = line.startswith("#EXTINF:")
 
-        if is_marker or is_extinf:
+        if is_marker:
 
-            if current and any(
+            # Önceki kayıtta EXTINF ve yayın adresi varsa
+            # yeni marker yeni kaydın başlangıcıdır.
+            onceki_yayin_var = any(
+                x.startswith(("http://", "https://"))
+                for x in current
+            )
+
+            onceki_extinf_var = any(
                 x.startswith("#EXTINF:")
                 for x in current
-            ):
+            )
+
+            if current and onceki_extinf_var and onceki_yayin_var:
                 records.append(current)
                 current = []
 
-            elif is_marker and current:
+            current.append(line)
+            continue
+
+        if is_extinf:
+
+            # Önceki kayıtta EXTINF varsa yeni kayıt başlar.
+            onceki_extinf_var = any(
+                x.startswith("#EXTINF:")
+                for x in current
+            )
+
+            if current and onceki_extinf_var:
                 records.append(current)
                 current = []
+
+            current.append(line)
+            continue
 
         current.append(line)
 
     if current:
         records.append(current)
 
+    # Başlık kontrolü
+    if not any(x.startswith("#EXTM3U") for x in baslik):
+        raise ValueError("M3U başlığı bulunamadı!")
+
     return (
         baslik,
         records,
         "utf-8-sig" if bom else "utf-8",
-        newline,
-        bom
+        newline
     )
 
 
@@ -221,21 +258,6 @@ def eski_url_bul(records, marker):
     return None
 
 
-def eski_extinf_bul(records, marker):
-
-    record = eski_kayit_bul(records, marker)
-
-    if not record:
-        return None
-
-    for line in record:
-
-        if line.startswith("#EXTINF:"):
-            return line
-
-    return None
-
-
 # ==================================================
 # PLAYWRIGHT YAYIN BULMA
 # ==================================================
@@ -264,24 +286,28 @@ def get_link(page_url, keyword):
 
         url = response.url
 
-        if ".m3u8" in url.lower():
+        if ".m3u8" not in url.lower():
+            return
 
-            if (
-                keyword_lower in url.lower()
-                or "daioncdn.net" in url.lower()
-                or "ercdn.net" in url.lower()
-            ):
+        if (
+            keyword_lower in url.lower()
+            or "daioncdn.net" in url.lower()
+            or "ercdn.net" in url.lower()
+        ):
 
-                if url not in found:
-                    print(f"  [NETWORK] {url[:120]}...")
-                    found.append(url)
+            if url not in found:
+                print(f"  [NETWORK] {url[:120]}...")
+                found.append(url)
 
     with sync_playwright() as p:
 
         browser = p.chromium.launch(headless=True)
 
         page = browser.new_page(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0 Safari/537.36"
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36"
+            )
         )
 
         page.on("dialog", on_dialog)
@@ -343,7 +369,8 @@ def get_link(page_url, keyword):
         except Exception as e:
             print(f"  [!] Hata: {e}")
 
-        browser.close()
+        finally:
+            browser.close()
 
     for url in found:
 
@@ -368,7 +395,7 @@ def get_link(page_url, keyword):
 # EXTINF GUNCELLE
 # ==================================================
 
-def extinf_hazirla(name, info, eski_extinf, group):
+def extinf_hazirla(name, info, eski_extinf):
 
     logo = info["logo"]
 
@@ -396,7 +423,7 @@ def extinf_hazirla(name, info, eski_extinf, group):
 
             extinf = re.sub(
                 r'group-title="[^"]*"',
-                lambda m: f'group-title="{group}"',
+                lambda m: f'group-title="{GROUP}"',
                 extinf
             )
 
@@ -404,7 +431,7 @@ def extinf_hazirla(name, info, eski_extinf, group):
 
             extinf = extinf.replace(
                 "#EXTINF:-1",
-                f'#EXTINF:-1 group-title="{group}"',
+                f'#EXTINF:-1 group-title="{GROUP}"',
                 1
             )
 
@@ -416,7 +443,7 @@ def extinf_hazirla(name, info, eski_extinf, group):
         f'#EXTINF:-1 '
         f'tvg-name="{display_name}" '
         f'tvg-logo="{logo}" '
-        f'group-title="{group}",'
+        f'group-title="{GROUP}",'
         f'{display_name}'
     )
 
@@ -429,7 +456,6 @@ def yeni_kayit_olustur(
     name,
     info,
     url,
-    group,
     eski_record=None
 ):
 
@@ -451,8 +477,7 @@ def yeni_kayit_olustur(
     extinf = extinf_hazirla(
         name,
         info,
-        eski_extinf,
-        group
+        eski_extinf
     )
 
     record = [
@@ -477,23 +502,9 @@ def main():
     print(" ILK SIRAYA EKLEME - GUVENLI SURUM")
     print("=" * 55)
 
-    baslik, records, encoding, newline, bom = dosyayi_oku()
+    baslik, records, encoding, newline = dosyayi_oku()
 
-    print(f"[BILGI] Mevcut kayit: {len(records)}")
-
-    # Mevcut ULUSAL grup adini bul.
-    mevcut_ulusal_grup = None
-
-    for record in records:
-
-        group = grup_bul(record)
-
-        if grup_ulusal_mi(group):
-            mevcut_ulusal_grup = group
-            break
-
-    GROUP = mevcut_ulusal_grup or GROUP_DEFAULT
-
+    print(f"[BILGI] Mevcut kayit: {kayit_sayisi(records)}")
     print(f"[BILGI] Hedef grup: {GROUP}")
     print("[BILGI] Ekleme yeri: ULUSAL grubunun ILK SIRASI")
 
@@ -523,7 +534,7 @@ def main():
                 info["keyword"]
             )
 
-        # Yeni yayın bulunamazsa eski yayın adresini koru.
+        # Yeni yayın bulunamazsa eski otomatik adresi koru.
         if not url:
 
             url = eski_url_bul(
@@ -575,20 +586,19 @@ def main():
             name,
             info,
             results[name],
-            GROUP,
             eski_record
         )
 
         yeni_kayitlar.append(yeni_record)
 
     # ==================================================
-    # 3. SADECE KENDI ESKI OTOMATIK KAYITLARINI CIKAR
-    # DIGER KANALLARA KESINLIKLE DOKUNMA
+    # 3. SADECE KENDI OTOMATIK KAYITLARINI YENILE
     # ==================================================
 
     korunacak_kayitlar = []
 
     silinen_otomatik = 0
+    silinen_extinf = 0
 
     for record in records:
 
@@ -598,12 +608,13 @@ def main():
 
             silinen_otomatik += 1
 
-            print(f"[ESKI OTOMATIK KAYIT YENILENECEK] {marker}")
+            if any(line.startswith("#EXTINF:") for line in record):
+                silinen_extinf += 1
+
+            print(f"[OTOMATIK KAYIT YENILENECEK] {marker}")
 
             continue
 
-        # İşaretlenmemiş ULUSAL kayıtları dahil
-        # diğer bütün kayıtlar aynen korunur.
         korunacak_kayitlar.append(record)
 
     # ==================================================
@@ -637,53 +648,43 @@ def main():
 
     else:
 
-        son_records = yeni_kayitlar + korunacak_kayitlar
-
-        print("\n[OK] ULUSAL grubu bulunamadı, yeni kayıtlar listenin başına eklendi.")
+        print("\n[UYARI] ULUSAL grubu bulunamadı.")
+        print("Mevcut dosya korunacak.")
+        return
 
     # ==================================================
     # 6. GUVENLIK KONTROLLERİ
     # ==================================================
 
-    eski_kayit_sayisi = sum(
-        1 for record in records
-        if any(line.startswith("#EXTINF:") for line in record)
-    )
-
-    yeni_kayit_sayisi = sum(
-        1 for record in son_records
-        if any(line.startswith("#EXTINF:") for line in record)
-    )
+    eski_kayit_sayisi = kayit_sayisi(records)
 
     beklenen_sayi = (
         eski_kayit_sayisi
-        - silinen_otomatik
+        - silinen_extinf
         + len(yeni_kayitlar)
     )
+
+    yeni_kayit_sayisi = kayit_sayisi(son_records)
+
+    print("\n[GUVENLIK KONTROLU]")
+    print(f"Eski kanal sayısı       : {eski_kayit_sayisi}")
+    print(f"Yenilenen otomatik kayıt: {silinen_extinf}")
+    print(f"Yeni otomatik kanal     : {len(yeni_kayitlar)}")
+    print(f"Beklenen kanal sayısı   : {beklenen_sayi}")
+    print(f"Hazırlanan kanal sayısı : {yeni_kayit_sayisi}")
 
     if yeni_kayit_sayisi != beklenen_sayi:
 
         print("\n[GUVENLIK HATASI]")
         print("Kanal sayısı kontrolü başarısız.")
-        print("Dosyaya dokunulmadı.")
+        print("DOSYAYA DOKUNULMADI.")
         return
 
-    # Korunması gereken kayıtlardaki sayısal bütünlük.
     if len(korunacak_kayitlar) != len(records) - silinen_otomatik:
 
         print("\n[GUVENLIK HATASI]")
-        print("Mevcut kayıt sayısı beklenenden farklı.")
-        print("Dosyaya dokunulmadı.")
-        return
-
-    if not any(
-        line.startswith("#EXTM3U")
-        for line in baslik
-    ):
-
-        print("\n[GUVENLIK HATASI]")
-        print("M3U başlığı bulunamadı.")
-        print("Dosyaya dokunulmadı.")
+        print("Korunan kayıt sayısı kontrolü başarısız.")
+        print("DOSYAYA DOKUNULMADI.")
         return
 
     # ==================================================
@@ -692,25 +693,23 @@ def main():
 
     backup_file = OUTPUT_FILE + ".bak"
 
-    if os.path.exists(OUTPUT_FILE):
+    try:
 
-        try:
+        shutil.copy2(
+            OUTPUT_FILE,
+            backup_file
+        )
 
-            shutil.copy2(
-                OUTPUT_FILE,
-                backup_file
-            )
+        print(f"\n[YEDEK ALINDI] {backup_file}")
 
-            print(f"\n[YEDEK ALINDI] {backup_file}")
+    except Exception as e:
 
-        except Exception as e:
-
-            print(f"\n[YEDEK HATASI] {e}")
-            print("DOSYAYA DOKUNULMADI.")
-            return
+        print(f"\n[YEDEK HATASI] {e}")
+        print("DOSYAYA DOKUNULMADI.")
+        return
 
     # ==================================================
-    # 8. GECICI DOSYAYA YAZ
+    # 8. GECICI DOSYAYA YAZ VE KONTROL ET
     # ==================================================
 
     temp_file = OUTPUT_FILE + ".tmp"
@@ -733,7 +732,6 @@ def main():
 
             f.write(yeni_metin)
 
-        # Yazılan dosyayı tekrar kontrol et.
         with open(
             temp_file,
             "r",
@@ -742,13 +740,20 @@ def main():
 
             kontrol = f.read()
 
-        if "#EXTM3U" not in kontrol:
-            raise ValueError("M3U başlığı kayboldu.")
+        gercek_sayi = kontrol.count("#EXTINF:")
 
-        if kontrol.count("#EXTINF:") != beklenen_sayi:
-            raise ValueError("Kanal sayısı kontrolü başarısız.")
+        if gercek_sayi != beklenen_sayi:
 
-        # Güvenli dosya değişimi.
+            raise ValueError(
+                f"Kanal sayısı uyuşmuyor! "
+                f"Beklenen: {beklenen_sayi}, "
+                f"Dosyadaki: {gercek_sayi}"
+            )
+
+        if not kontrol.startswith("#EXTM3U"):
+            raise ValueError("M3U başlığı kontrolü başarısız.")
+
+        # Dosya ancak bütün kontroller geçerse değiştirilir.
         os.replace(
             temp_file,
             OUTPUT_FILE
@@ -772,19 +777,18 @@ def main():
     print("=" * 55)
 
     print(f"Bulunan otomatik kanal : {len(yeni_kayitlar)}")
-    print(f"Eski otomatik kayıt    : {silinen_otomatik}")
+    print(f"Yenilenen eski kayıt   : {silinen_otomatik}")
     print(f"Korunan diğer kayıt    : {len(korunacak_kayitlar)}")
     print(f"Önceki toplam kanal    : {eski_kayit_sayisi}")
-    print(f"Yeni toplam kanal      : {yeni_kayit_sayisi}")
+    print(f"Yeni toplam kanal      : {gercek_sayi}")
 
     print("-" * 55)
+    print(f"GRUP: {GROUP}")
     print("OTOMATIK KANALLAR ILK SIRADA")
     print("MEVCUT ULUSAL KANALLAR KORUNDU")
     print("INFO KAYDI KORUNDU")
     print("EPG BASLIGI KORUNDU")
-    print("SPOR GRUPLARINA DOKUNULMADI")
-    print("FILM VE DIZI GRUPLARINA DOKUNULMADI")
-    print("DIGER KANALLAR SILINMEDI")
+    print("DIGER GRUPLARA DOKUNULMADI")
     print("YEDEK DOSYASI OLUSTURULDU")
     print("-" * 55)
 
