@@ -6,7 +6,6 @@ import concurrent.futures
 KAYNAK_URL = "https://raw.githubusercontent.com/lawyer524406/autoplayturk/refs/heads/main/output/yerlikarisik.m3u"
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 HEDEF_GRUP = "🎬◆ YOUTUBE FİLMLERİ ⭕"
-GIRIS_DOSYA = "mirti68.m3u"
 TEST_DOSYA = "ytfilm_test.m3u"
 OLU_DOSYA = "ytfilm_olu.txt"
 
