@@ -1,23 +1,24 @@
 
 
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"
+#EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"
 
-#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="【entity-TRT 1¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="shift" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?utc={utc}&lutc={lutc}",TRT1 TEST 1 SHIFT
+#EXTINF:-1 tvg-id="【entity-TRT1¦canonical_name=TRT1】.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="shift" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?utc={utc}&lutc={lutc}",【entity-TRT1¦canonical_name=TRT1】 TEST 1 SHIFT
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 
-#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="【entity-TRT 1¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="append" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?utcstart={utc}&utcend={lutc}",TRT1 TEST 2 APPEND
+#EXTINF:-1 tvg-id="【entity-TRT1¦canonical_name=TRT1】.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="append" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?utcstart={utc}&utcend={lutc}",TRT1 TEST 2 APPEND
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 
-#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="【entity-TRT 1¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="flussonic" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?from={utc}&to={lutc}",TRT1 TEST 3 FLUSSONIC
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="flussonic" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?from={utc}&to={lutc}",TRT1 TEST 3 FLUSSONIC
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 
-#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="【entity-TRT 1¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="default" catchup-days="1",TRT1 TEST 4 DEFAULT
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="default" catchup-days="1",TRT1 TEST 4 DEFAULT
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 
-#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="【entity-TRT 1¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="xc" catchup-days="1",TRT1 TEST 5 XC
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="xc" catchup-days="1",TRT1 TEST 5 XC
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 
-#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="【entity-TRT 1¦canonical_name=TRT 1】" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="shift" catchup-days="1" timeshift="1",TRT1 TEST 6 SHIFT TIMESHIFT
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="shift" catchup-days="1" timeshift="1",TRT1 TEST 6 SHIFT TIMESHIFT
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 
 #EXTINF:-1 tvg-id="trt1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="append" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?start={utc}&end={lutc}",TRT1 TEST 7 APPEND START END
@@ -32,7 +33,23 @@ https://tv-trt1.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST",TRT1 TEST 10 DUZ - KONTROL
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" tvg-shift="-0" catchup="shift" catchup-days="1" timeshift="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?catchup={catchup}",TRT1 TEST 11 CATCHUP PARAM
+https://tv-trt1.medya.trt.com.tr/master.m3u8
 
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="append" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?timestamp={timestamp}",TRT1 TEST 12 TIMESTAMP
+https://tv-trt1.medya.trt.com.tr/master.m3u8
+
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="shift" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?dvr=1&utc={utc}&lutc={lutc}",TRT1 TEST 13 DVR 1
+https://tv-trt1.medya.trt.com.tr/master.m3u8
+
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="shift" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?archive=1&start={utc}&end={lutc}",TRT1 TEST 14 ARCHIVE 1
+https://tv-trt1.medya.trt.com.tr/master.m3u8
+
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" tvg-shift="0" catchup="flussonic" catchup-days="1" timeshift="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?t={utc}",TRT1 TEST 15 T PARAM
+https://tv-trt1.medya.trt.com.tr/master.m3u8
+
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/trt1.png" group-title="TEST" catchup="append" catchup-days="1" catchup-source="https://tv-trt1.medya.trt.com.tr/master.m3u8?offset={offset}&lutc={lutc}",TRT1 TEST 16 OFFSET
+https://tv-trt1.medya.trt.com.tr/master.m3u8
 
 
 
