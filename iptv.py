@@ -8,10 +8,9 @@ OUTPUT_FILE = "mirti68.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3 + TEST 3 + TVG-REC 3
-# SADECE MARKER'LI KAYDA DOKUNUR
-# MARKER'SIZ KANALA ASLA DOKUNMAZ
-# AYNI URL'LI KANALI SILMEZ
+# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v4
+# HICBIR KANALI SILMEZ - SADECE USTE ILAVE EDER
+# TEST 3 + TVG-REC 3
 # ==================================================
 
 CHANNELS = {
@@ -179,9 +178,6 @@ def dosyayi_oku():
         raise ValueError("M3U basligi bulunamadi!")
     return (baslik, records, "utf-8-sig" if bom else "utf-8", newline)
 
-# ==================================================
-# ESKI KAYIT - SADECE MARKER ILE
-# ==================================================
 def eski_kayit_bul(records, marker):
     hedef = normalize_marker(marker)
     for record in records:
@@ -298,17 +294,18 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
     return record
 
 # ==================================================
-# ANA GUNCELLEME
+# ANA GUNCELLEME - SILME YOK, SADECE USTE EKLE
 # ==================================================
 def main():
     print("=" * 55)
-    print(" MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v3 + TEST 3 + TVG-REC 3")
-    print(" SADECE MARKER'LI KAYIT GUNCELLENIR")
+    print(" MIRTI68 ULUSAL v4 - SILME YOK, USTE ILAVE")
+    print(" TEST 3 + TVG-REC 3")
     print("=" * 55)
     baslik, records, encoding, newline = dosyayi_oku()
     eski_toplam = kayit_sayisi(records)
     print(f"[BILGI] Mevcut kayit: {eski_toplam}")
     print(f"[BILGI] Hedef grup: {GROUP}")
+
     results = {}
     for name, info in CHANNELS.items():
         print("\n" + "-" * 45)
@@ -317,56 +314,54 @@ def main():
         if not url:
             url = eski_url_bul(records, info["marker"])
             if url:
-                print("[ESKI YAYIN KORUNDU]")
+                print("[ESKI YAYIN KORUNDU - YINE DE USTE EKLENECEK]")
             else:
-                print("[YAYIN BULUNAMADI] Yeni kayit eklenmeyecek, mevcutlara dokunulmayacak")
+                print("[YAYIN BULUNAMADI] Eklenmeyecek, mevcutlara dokunulmayacak")
                 continue
         else:
             print(f"[YAYIN BULUNDU] {url[:100]}")
         results[name] = url
+
     if not results:
         print("\nHICBIR YAYIN BULUNAMADI. DOSYAYA DOKUNULMADI.")
         return
+
+    # YENI KAYITLARI HAZIRLA - ESKILERI SILME
     yeni_kayitlar = []
-    aktif_markerlar = set()
     for name, info in CHANNELS.items():
         if name not in results:
             continue
-        aktif_markerlar.add(normalize_marker(info["marker"]))
         eski_record = eski_kayit_bul(records, info["marker"])
         yeni_kayitlar.append(yeni_kayit_olustur(name, info, results[name], eski_record))
-    korunacak_kayitlar = []
-    silinen_otomatik = 0
-    silinen_extinf = 0
-    for record in records:
-        m = marker_bul(record)
-        if m and normalize_marker(m) in aktif_markerlar:
-            silinen_otomatik += 1
-            if any(extinf_satiri(line) for line in record):
-                silinen_extinf += 1
-            print(f"[OTOMATIK KAYIT YENILENECEK] {m} - {isim_bul(record)}")
-            continue
-        korunacak_kayitlar.append(record)
+        print(f"[ILAVE EDILECEK] {name} - eski kayit korundu")
+
+    # ILK ULUSAL KAYDIN YERINI BUL
     ulusal_index = None
-    for i, record in enumerate(korunacak_kayitlar):
+    for i, record in enumerate(records):
         if grup_ulusal_mi(grup_bul(record)):
             ulusal_index = i
             break
+
     if ulusal_index is None:
         print("\n[UYARI] ULUSAL grubu bulunamadi. DOSYAYA DOKUNULMADI.")
         return
-    son_records = korunacak_kayitlar[:ulusal_index] + yeni_kayitlar + korunacak_kayitlar[ulusal_index:]
+
+    # SADECE USTE EKLE - HICBIRINI SILME
+    son_records = records[:ulusal_index] + yeni_kayitlar + records[ulusal_index:]
+
+    # GUVENLIK KONTROLU - YENI TOPLAM = ESKI + YENI OLMALI
     yeni_toplam = kayit_sayisi(son_records)
-    beklenen = eski_toplam - silinen_extinf + len(yeni_kayitlar)
-    print("\n[GUVENLIK KONTROLU]")
+    beklenen = eski_toplam + len(yeni_kayitlar)
+    print("\n[GUVENLIK KONTROLU - SILME YOK]")
     print(f"Eski toplam          : {eski_toplam}")
-    print(f"Silinen marker'li     : {silinen_extinf}")
-    print(f"Yeni otomatik        : {len(yeni_kayitlar)}")
+    print(f"Uste eklenen         : {len(yeni_kayitlar)}")
     print(f"Beklenen toplam      : {beklenen}")
     print(f"Hazirlanan toplam    : {yeni_toplam}")
+
     if yeni_toplam != beklenen:
         print("\n[GUVENLIK HATASI] Sayi tutmadi. DOSYAYA DOKUNULMADI.")
         return
+
     backup_file = OUTPUT_FILE + ".bak"
     try:
         shutil.copy2(OUTPUT_FILE, backup_file)
@@ -374,6 +369,7 @@ def main():
     except Exception as e:
         print(f"\n[YEDEK HATASI] {e}. DOSYAYA DOKUNULMADI.")
         return
+
     temp_file = OUTPUT_FILE + ".tmp"
     try:
         sonuc = list(baslik)
@@ -395,14 +391,15 @@ def main():
             os.remove(temp_file)
         print(f"\n[DOSYA YAZMA HATASI] {e}. Orijinal dosya korunuyor.")
         return
+
     print("\n" + "=" * 55)
-    print("          GUNCELLEME TAMAMLANDI - TEST 3 + TVG-REC 3")
+    print("          ILAVE TAMAMLANDI - HICBIRI SILINMEDI")
     print("=" * 55)
     print(f"Onceki toplam kanal    : {eski_toplam}")
     print(f"Yeni toplam kanal      : {gercek_sayi}")
-    print(f"Yenilenen marker'li    : {silinen_otomatik}")
-    print(f"Korunan diger kayit    : {len(korunacak_kayitlar)}")
-    print(f"GRUP: {GROUP} - OTOMATIK KANALLAR ILK SIRADA")
+    print(f"Uste eklenen          : {len(yeni_kayitlar)}")
+    print(f"Korunan eski kayit    : {eski_toplam}")
+    print(f"GRUP: {GROUP} - YENILER EN USTTE")
     print(f"DOSYA : {OUTPUT_FILE} / YEDEK : {backup_file}")
     print("=" * 55)
 
