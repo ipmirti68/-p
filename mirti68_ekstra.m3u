@@ -1,0 +1,22 @@
+#EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"
+# MIRTI68_EKSTRA_DMAX_AUTO
+#EXTINF:-1 tvg-name="【entity-DMAX¦canonical_name=DMAX】 ⭕" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/dmax.png" group-title="🟨◆  ULUSAL",【entity-DMAX¦canonical_name=DMAX】 ⭕
+https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7&token=QXk2ZElsSldvWlpSSmZSTFBWTVdSM21XNzh3WHc0dlRwT3hKODFFbjdNRT0=
+# MIRTI68_EKSTRA_TLC_AUTO
+#EXTINF:-1 tvg-name="【entity-TLC¦canonical_name=TLC】 ⭕" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tlc.png" group-title="🟨◆  ULUSAL",【entity-TLC¦canonical_name=TLC】 ⭕
+https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469&token=M0oxRWJXR2phSWJIeWVnaVQ2Wkxmc3owMTBJbVFyeDNRdTB3SU44bEJ1Yz0=
+# MIRTI68_EKSTRA_BIKANAL_AUTO
+#EXTINF:-1 tvg-name="BI KANAL ⭕" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bikanal.png" group-title="🟨◆  ULUSAL",BI KANAL ⭕
+https://bikanal-live.ercdn.net/bikanal/bikanal.m3u8
+# MIRTI68_EKSTRA_SHOWMAX_AUTO
+#EXTINF:-1 tvg-name="【entity-SHOWMAX¦canonical_name=SHOWMAX】 ⭕" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/showmax.png" group-title="🟨◆  ULUSAL",【entity-SHOWMAX¦canonical_name=SHOWMAX】 ⭕
+https://ciner-live.ercdn.net/showmax/playlist.m3u8?e=1796409779&st=_Gb20DNQO02MD8jg5xZlRw&tv=1
+# MIRTI68_EKSTRA_GZTTV_AUTO
+#EXTINF:-1 tvg-name="GZT TV ⭕" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/gzt.png" group-title="🟨◆  ULUSAL",GZT TV ⭕
+https://gzttv-live.lg.mncdn.com/gzttv-live/gzttv/playlist.m3u8
+# MIRTI68_EKSTRA_A2TV_AUTO
+#EXTINF:-1 tvg-name="A2 TV ⭕" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/a2.png" group-title="🟨◆  ULUSAL",A2 TV ⭕
+https://securevideotoken.tmgrup.com.tr/webtv/secure?648342&url=https%3A%2F%2Ftrkvz-live.ercdn.net%2Fatvavrupa%2Fatvavrupa.m3u8&url2=https%3A%2F%2Ftrkvz-live.ercdn.net%2Fatvavrupa%2Fatvavrupa.m3u8
+# MIRTI68_EKSTRA_TV8BUCUK_AUTO
+#EXTINF:-1 tvg-name="TV8 BUCUK ⭕" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tv8bucuk.png" group-title="🟨◆  ULUSAL",TV8 BUCUK ⭕
+https://tv8.daioncdn.net/tv8bucuk/tv8bucuk.m3u8?app=tv8bucuk_web&ce=3&ppid=bcffd1c4f02452a92a5be02c47985ebb&dfp_paln=AQzzBGQEiJPMehUhc0-QKyJojDT04r-7xfbsSBgUY1CasJCZTX152TespP9Jhr67J2RnH7en346qdEauY0jOTpimxN3FLPJWx87nAYvSYDnoC43_a7MIpvERu0lKnZZwT2WC74HNqIScIKIKLx3CRtIs8wx1yGUoQxoA98kFIRbe6gntdt7_f9LPMqFMMKWzD7YZvQcQrPKCjxKvw55R8MzwdssK2OQkNPnOU84M47FPUmR6Jr6eh6rVoHDPEr9GcY48RawJ_IZO_QLzLO4ATe5ja1wMNs0uVF3heRGzRaQBM89mcrf8TaWf6fF73_o7_KtWyTY-i9vgxFJdv-x-8HqGZvJ3wAvkFbq-DyuyMAW2he3SRePst-8QaARIvtVhiiDOOCy4PNBDvabKQHlINKkxU8e5TaYhNinT-bjdxT86ZLpIhowJvfllKqBh1ngv14TqJTVRdWD9LqEcOK9iRPFzybvebyc2I9LLj3MB2PmkQhnBhZn3M3RmYuwscUyCWS9eGjo4nf1dmn-X90100PhlKbeu2qGMtxpsh4n8ouPklhbDhOZcMJG-wiHgI2oNHOfbCNLkJXSx5Z4ayUE25Lirv90N4XsI4g6CSqFRrvjcbgzn03WSXB7Finjf5xK1Fm5sFrZ2o2VkuV6hMmgrijchPurYwnl1J_ljwCrn8ritCuXLZr-IdeyCpohGd5v3n0GaeRzzOAlUbFdJV4XDRk1bUblT_O6e7vzNSofjSkhAcElNA-tHdSjvLe_MbB3DCCgHd_RaPXwou_Sa6K91c5aJ0Fj-xH5xfwWXjXvWheaMbbOmm8uP8LElFjFH4ySucTEggbINfh5vsPEfPYto2J6Ehq_b7fGYAgOAJ6bZagSWnLHlgINThJjlsnFL53rd1rzQY5uokdkFMfAjpP5HEhamD7t-UtQBOR5yFwIrUzqSfynv0jaH9QD_MH9HoH7fbiOhx-IgJGZjOoylpJhl6C0-Fj4Owiou_lNttWqJxdsXGsxD_d15WN02V2wL995H0kZai4_N73gE5Pmr0fe22Tyrq4_0KT7cN0t7GDCIuJwVNcmr2gWoPIPatA..
