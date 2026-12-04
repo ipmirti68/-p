@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 import re, os, codecs, shutil
 
 OUTPUT_FILE = "mirti68.m3u"
-GROUP = "🟨◆  ULUSALᴴᴰ ⭕"
+GROUP = "🟨◆  ULUSAL"
 
 # SIRALAMA: TRT1 - ATV- SHOW TV - KANAL D - Star TV - NOW - KANAL7 - TV8 - 
 CHANNELS = {
