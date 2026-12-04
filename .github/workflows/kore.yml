@@ -1,5 +1,5 @@
 
-name: HANIM KORE DIZILERI
+name: iptv1RI
 
 on:
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
 
       - name: Kore Dizilerini Çalıştır
         run: |
-          python asyawatch_kore.py
+          python iptv1.py
 
       - name: Değişiklikleri Kaydet
         run: |
