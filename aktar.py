@@ -89,7 +89,7 @@ AKTARIMLAR = [
     },
     {
         "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
-        "kaynak_grup": "┃TR┃ S SPORTS"",
+        "kaynak_grup": "┃TR┃ S SPORTS",
         "aranacak": "S SPORT ",
         "hedef_grup": "🟩◆  S SPORTS ⚽",
         "hedef_logo": "",
