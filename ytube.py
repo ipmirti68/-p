@@ -1,7 +1,7 @@
 # ============================================================
-# MIRTI68 YOUTUBE GUNCELLEME v7.4
-# CANLI > YEDEK
-# YEDEK: yt-dlp blok yerse ATLA MA, YEDEGE GUVEN
+# MIRTI68 YOUTUBE GUNCELLEME v7.5
+# URL: https://mirti68.alwaysdata.net/youtube/youtube.php?ID=XXXX
+# CANLI > YEDEK (YEDEK GUVEN MODU)
 # GRUP ADINA DOKUNMA - M3U'DEKI GRUP KORUNUR
 # YAML GIRINTI BOZUKSA BILE MANUEL OKUR
 # ============================================================
@@ -20,13 +20,13 @@ except ImportError:
 
 YAML_DOSYA = "ytube.yml"
 HEDEF_DOSYALAR = ["mirti68.m3u", "mirtitv68.m3u", "mirtitv.m3u"]
-WORKER_BASE = "https://mirti68.alwaysdata.net/yt1/"
+
+# --- DUZELTILEN YER BURASI ---
+WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
-
-# False = yt-dlp blok yerse yedeği yine kullan (TAVSIYE EDILEN)
-# True = yt-dlp onaylamazsa atla
 YEDEK_DOGRULA = False
 
 def cookies_hazirla():
@@ -179,8 +179,9 @@ def canli_bul(kaynak):
     print("[CANLI YOK / BOT BLOK]", kaynak)
     return None
 
+# --- DUZELTILEN 2. YER BURASI ---
 def m3u_url_yap(video_id):
-    return WORKER_BASE.rstrip("/") + "/" + video_id + ".m3u8"
+    return WORKER_BASE + video_id
 
 def ad_al(extinf_satiri):
     if "," in extinf_satiri:
@@ -303,7 +304,7 @@ def m3u_guncelle(satirlar, yeni_map):
 
 def main():
     print("=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME v7.4")
+    print("MIRTI68 YOUTUBE GUNCELLEME v7.5")
     print("CANLI > YEDEK (YEDEK GUVEN MODU)")
     print("GRUP ADINA DOKUNMA - M3U GRUBU KORUNUR")
     print("=" * 60)
@@ -349,7 +350,7 @@ def main():
     with open(hedef, "w", encoding="utf-8") as f:
         f.write("\n".join(cikti) + "\n")
     print("\n" + "=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.4")
+    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.5")
     print("=" * 60)
     print("[OK] Canli / Yedek bulunan:", len(yeni_map))
     print("[OK] Yerinde guncellenen:", yerinde)
