@@ -1,0 +1,41 @@
+name: ATV Guncelle
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  atv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo'yu cek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bagimliliklari kur
+        run: pip install requests
+
+      - name: ATV'yi kendi sitesinden cek
+        run: |
+          python3 atv_tr.py
+          echo "--- KONTROL ---"
+          ls -lh streams/ulusal/atv.m3u8
+          head -n 10 streams/ulusal/atv.m3u8
+
+      - name: Degisikligi commit et
+        run: |
+          git config user.name "MIRTI68 Bot"
+          git config user.email "mirti68@users.noreply.github.com"
+          mkdir -p streams
+          touch streams/.gitkeep
+          git add -A streams/
+          git diff --cached --quiet && echo "Degisiklik yok" || git commit -m "ATV guncellendi"
+          git push || echo "Push edilecek bir sey yok"
