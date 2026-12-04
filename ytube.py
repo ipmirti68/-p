@@ -1,7 +1,7 @@
 # ============================================================
-# MIRTI68 YOUTUBE GUNCELLEME v7.3
-# CANLI > YEDEK (YEDEK CANLI OLMAK ZORUNDA DEGIL)
-# SON VIDEO YOK / STREAMS YOK / SADECE /live
+# MIRTI68 YOUTUBE GUNCELLEME v7.4
+# CANLI > YEDEK
+# YEDEK: yt-dlp blok yerse ATLA MA, YEDEGE GUVEN
 # GRUP ADINA DOKUNMA - M3U'DEKI GRUP KORUNUR
 # YAML GIRINTI BOZUKSA BILE MANUEL OKUR
 # ============================================================
@@ -25,12 +25,18 @@ COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
 
+# False = yt-dlp blok yerse yedeği yine kullan (TAVSIYE EDILEN)
+# True = yt-dlp onaylamazsa atla
+YEDEK_DOGRULA = False
+
 def cookies_hazirla():
     cookies = os.environ.get("YT_COOKIES", "").strip()
     if not cookies:
+        print("[COOKIES] Secret bos - cerezsiz deneniyor")
         if os.path.exists("cookies.txt"):
             return "cookies.txt"
         return None
+    print(f"[COOKIES] Secret geldi, uzunluk={len(cookies)}")
     try:
         with open(COOKIES_DOSYA, "w", encoding="utf-8") as f:
             f.write(cookies)
@@ -117,6 +123,8 @@ def yt_dlp_json(url, client="web_embedded", extra=None, timeout=TIMEOUT):
                 print(f"[BOT KONTROL] client={client} url={url}")
             else:
                 print("[YT-DLP]", hata[-400:])
+        else:
+            print(f"[YT-DLP BOS CEVAP] client={client} url={url}")
     except subprocess.TimeoutExpired:
         print("[TIMEOUT]", url, client)
     except Exception as e:
@@ -134,15 +142,23 @@ def canli_durum(j):
     durum = str(j.get("live_status") or "").lower()
     return j.get("is_live") is True or durum == "is_live"
 
-# --- YENI: YEDEK ICIN CANLI SARTI YOK, VIDEO VAR MI BAK ---
 def video_var_mi(video_id):
+    if not YEDEK_DOGRULA:
+        print(f"[YEDEK GUVEN MODU] {video_id} - yt-dlp dogrulamasi atlandi, direkt kullaniliyor")
+        return True
     if not gecerli_id(video_id):
         return False
+    hic_cevap = False
     for client in CLIENTS:
         j = yt_dlp_json("https://www.youtube.com/watch?v=" + video_id, client=client, timeout=35)
-        if j and j.get("id") == video_id:
-            print(f"[YEDEK VAR] {video_id} client={client} live_status={j.get('live_status')}")
-            return True
+        if j:
+            hic_cevap = True
+            if j.get("id") == video_id:
+                print(f"[YEDEK VAR] {video_id} client={client} live_status={j.get('live_status')}")
+                return True
+    if not hic_cevap:
+        print(f"[BOT BLOK - YEDEGE GUVENILIYOR] {video_id}")
+        return True
     print(f"[YEDEK YOK / SILINMIS] {video_id}")
     return False
 
@@ -160,7 +176,7 @@ def canli_bul(kaynak):
             return video_id
         else:
             print(f"[CANLI DEGIL] client={client} id={video_id} live_status={j.get('live_status')}")
-    print("[CANLI YOK]", kaynak)
+    print("[CANLI YOK / BOT BLOK]", kaynak)
     return None
 
 def m3u_url_yap(video_id):
@@ -194,12 +210,10 @@ def kanal_isle(k):
     kaynak = kaynak_hazirla(kanal_url, kanal_id)
     video_id = None
     mod = ""
-    # 1. CANLI
     if kaynak:
         video_id = canli_bul(kaynak)
         if video_id:
             mod = "CANLI"
-    # 2. YEDEK - CANLI OLMAK ZORUNDA DEGIL, VIDEO VARSA YETER
     if not video_id and gecerli_id(yedek):
         print(f"[YEDEK KONTROL] {ad} -> {yedek}")
         if video_var_mi(yedek):
@@ -289,8 +303,8 @@ def m3u_guncelle(satirlar, yeni_map):
 
 def main():
     print("=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME v7.3")
-    print("CANLI > YEDEK (YEDEK CANLI OLMAK ZORUNDA DEGIL)")
+    print("MIRTI68 YOUTUBE GUNCELLEME v7.4")
+    print("CANLI > YEDEK (YEDEK GUVEN MODU)")
     print("GRUP ADINA DOKUNMA - M3U GRUBU KORUNUR")
     print("=" * 60)
     if not os.path.exists(YAML_DOSYA):
@@ -335,7 +349,7 @@ def main():
     with open(hedef, "w", encoding="utf-8") as f:
         f.write("\n".join(cikti) + "\n")
     print("\n" + "=" * 60)
-    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.3")
+    print("MIRTI68 YOUTUBE GUNCELLEME TAMAMLANDI v7.4")
     print("=" * 60)
     print("[OK] Canli / Yedek bulunan:", len(yeni_map))
     print("[OK] Yerinde guncellenen:", yerinde)
