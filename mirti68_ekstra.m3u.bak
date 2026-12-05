@@ -1,10 +1,15 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"
-# MIRTI68_EKSTRA_SHOWMAX_AUTO
 # MIRTI68_EKSTRA_MCTV_AUTO
-#EXTINF:-1 tvg-name="MC TV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mc.png" group-title="🟨◆  ULUSAL",MC TV
+#EXTINF:-1 tvg-id="MC TV" tvg-name="MC TV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mc.png" tvg-rec="3" catchup="flussonic" catchup-days="1" catchup-source="https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceutv/wowza4/live/mc2/chunklist.m3u8?from={utc}&to={lutc}" group-title="🟨◆  ULUSAL",MC TV
 #EXTVLCOPT:http-referrer=https://mctv.live/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36
 https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceutv/wowza4/live/mc2/chunklist.m3u8
+# MIRTI68_EKSTRA_BEYAZTV_AUTO
+#EXTINF:-1 tvg-id="BEYAZ TV" tvg-name="BEYAZ TV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/beyaztv.png" tvg-rec="3" catchup="flussonic" catchup-days="1" catchup-source="https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8?from={utc}&to={lutc}" group-title="🟨◆  ULUSAL",BEYAZ TV
+#EXTVLCOPT:http-referrer=https://www.beyaztv.com.tr/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36
+https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8
+# MIRTI68_EKSTRA_SHOWMAX_AUTO
 # MIRTI68_EKSTRA_DMAX_AUTO
 #EXTINF:-1 tvg-name="DMAX" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/dmax.png" group-title="🟨◆  ULUSAL",DMAX
 #EXTVLCOPT:http-referrer=https://www.dmax.com.tr/
@@ -25,11 +30,6 @@ https://bikanal-live.ercdn.net/bikanal/bikanal.m3u8
 #EXTVLCOPT:http-referrer=https://gzttv.tr/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36
 https://gzttv-live.lg.mncdn.com/gzttv-live/gzttv/playlist.m3u8
-# MIRTI68_EKSTRA_BEYAZTV_AUTO
-#EXTINF:-1 tvg-name="BEYAZ TV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/beyaztv.png" group-title="🟨◆  ULUSAL",BEYAZ TV
-#EXTVLCOPT:http-referrer=https://www.beyaztv.com.tr/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36
-https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8
 # MIRTI68_EKSTRA_TV8BUCUK_AUTO
 #EXTINF:-1 tvg-name="TV8 BUCUK" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tv8bucuk.png" group-title="🟨◆  ULUSAL",TV8 BUCUK
 #EXTVLCOPT:http-referrer=https://www.tv8.com.tr/
