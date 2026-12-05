@@ -199,9 +199,7 @@ AKTARIMLAR = [
     },
 ]
 
-
-
-    def normalize(s):
+  def normalize(s):
     s = (s or "").lower().strip()
     cevir = {"ı":"i","İ":"i","i":"i","ö":"o","Ö":"o","ü":"u","Ü":"u","ç":"c","Ç":"c","ğ":"g","Ğ":"g","ş":"s","Ş":"s"}
     s = "".join(cevir.get(c,c) for c in s)
