@@ -92,7 +92,7 @@ jobs:
       - name: 7 - ATOM
         continue-on-error: true
         timeout-minutes: 10
-        run: python atom1.py || echo "atom1 failed"
+        run: python ato.py || echo "atom1 failed"
 
       # 8 - DİZİ ÇEVİR
       - name: 8 - DİZİ CEVİR
@@ -104,7 +104,7 @@ jobs:
       - name: 9 - ARDA CEVİR
         continue-on-error: true
         timeout-minutes: 10
-        run: python ard.py || echo "arda failed"
+        run: python ar.py || echo "arda failed"
 
       # DOSYALARI KAYDET
       - name: Dosyaları kaydet
