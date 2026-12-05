@@ -209,7 +209,7 @@ def normalize(s):
     s = re.sub(r"\s+"," ",s).strip()
     return s
 
-SINEMA_WANTED_RAW = [" 【entity-IMDb¦canonical_name=IMDb】 Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"]
+SINEMA_WANTED_RAW = ["IMDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"]
 def norm_sinema(s):
     return re.sub(r'[^a-z0-9çğıöşü]+','',(s or "").lower())
 SINEMA_WANTED = {norm_sinema(x): x for x in SINEMA_WANTED_RAW}
@@ -295,7 +295,7 @@ def oku_m3u(p):
 # --- FİLM DETAY + EPG TEMİZLEME ---
 def epg_ismi_temizle(ad):
     a = (ad or "").replace("⭕","").replace("3️⃣","").replace("4️⃣","").strip()
-    if " - " in a:
+    if " | " in a:
         p = a.split(" - ")
         if any(x in p[0].lower() for x in ["sinewix","film","sinema"]):
             a = " - ".join(p[1:])
