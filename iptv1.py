@@ -1,5 +1,4 @@
 import re, os, shutil, requests
-from concurrent.futures import ThreadPoolExecutor
 
 OUT = "mirti68_ekstra.m3u"
 GROUP = "🟨◆  ULUSAL"
@@ -9,98 +8,63 @@ H = {
     "Referer": "https://mctv.live/",
 }
 
-# SENİN REFERANSIN
 MC_REFERANS = "https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceutv/wowza4/live/mc2/chunklist.m3u8"
 
 CH = {
-    "MC TV": ("https://mctv.live/", "mc.png", "mceu", [], "https://mctv.live/"),
-    "DMAX": ("https://www.dmax.com.tr/canli-izle", "dmax.png", "dmax", [], "https://www.dmax.com.tr/"),
-    "TLC": ("https://www.tlctv.com.tr/canli-izle", "tlc.png", "tlc", [], "https://www.tlctv.com.tr/"),
-    "BI KANAL": ("https://www.bikanal.com/canli-yayin", "bikanal.png", "bikanal", [], "https://www.bikanal.com/"),
-    "TYT TURK": ("https://tytturk.com/", "tytturk.png", "tyt", [], "https://tytturk.com/"),
-    "SHOWMAX": ("https://www.showmax.com.tr/canliyayin", "showmax.png", "showmax",
-                ["https://showmax-live.daioncdn.net/showmax/showmax.m3u8"], "https://www.showmax.com.tr/"),
-    "GZT TV": ("https://gzttv.tr/", "gzt.png", "gzt", [], "https://gzttv.tr/"),
-    "A2 TV": ("https://www.atv.com.tr/a2tv/canli-yayin", "a2.png", "a2tv",
+    "MC TV": ("mc.png", "https://mctv.live/", [MC_REFERANS], "https://mctv.live/"),
+    "A2 TV": ("a2.png", "https://www.atv.com.tr/", 
               ["https://rnttwmjcin.turknet.ercdn.net/lcpmve",
                "https://trkvz-m.ercdn.net/trkvz-temp/a2tvm.m3u8"], "https://www.atv.com.tr/"),
-    "BEYAZ TV": ("https://m.beyaztv.com.tr/canli-yayin/", "beyaztv.png", "beyaztv",
+    "BEYAZ TV": ("beyaztv.png", "https://www.beyaztv.com.tr/",
                  ["https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8",
                   "https://mn-nl.mncdn.com/blutv_beyaztv2/live_720p2000000kbps/index.m3u8"], "https://www.beyaztv.com.tr/"),
-    "TV8 BUCUK": ("https://img.tv8bucuk.com/tv8-5-canli-yayin", "tv8bucuk.png", "tv8", [], "https://www.tv8.com.tr/"),
+    "DMAX": ("dmax.png", "https://www.dmax.com.tr/", [], "https://www.dmax.com.tr/"),
+    "TLC": ("tlc.png", "https://www.tlctv.com.tr/", [], "https://www.tlctv.com.tr/"),
+    "BI KANAL": ("bikanal.png", "https://www.bikanal.com/", [], "https://www.bikanal.com/"),
+    "TYT TURK": ("tytturk.png", "https://tytturk.com/", [], "https://tytturk.com/"),
+    "SHOWMAX": ("showmax.png", "https://www.showmax.com.tr/",
+                ["https://showmax-live.daioncdn.net/showmax/showmax.m3u8"], "https://www.showmax.com.tr/"),
+    "GZT TV": ("gzt.png", "https://gzttv.tr/", [], "https://gzttv.tr/"),
+    "TV8 BUCUK": ("tv8bucuk.png", "https://www.tv8.com.tr/", [], "https://www.tv8.com.tr/"),
 }
 
 def teyit_et(url, referer):
-    """Önce bak, teyit et, sonra ekle"""
     if not url:
         return False
     hh = dict(H); hh["Referer"] = referer
     try:
         r = requests.get(url, headers=hh, timeout=12)
-        print(f"  TEYİT: {url[:80]} -> HTTP {r.status_code}", flush=True)
+        print(f"  TEYİT: {url[:80]} -> {r.status_code}", flush=True)
         if r.status_code == 200 and "#EXTM3U" in r.text[:2000]:
-            print("  TEYİT OK", flush=True)
+            print("  TEYİT OK ✅", flush=True)
             return True
         if r.status_code in (403, 302) and len(r.text) > 100:
-            print("  TEYİT OK (403 ama içerik var)", flush=True)
+            print("  TEYİT OK (403 ama içerik var) ✅", flush=True)
             return True
-        print("  TEYİT BAŞARISIZ", flush=True)
+        print("  TEYİT BAŞARISIZ ❌", flush=True)
         return False
     except Exception as e:
         print("  TEYİT HATA:", e, flush=True)
         return False
 
 def mc_link_bul():
-    print("MC: referans kontrol ediliyor...", flush=True)
+    print("MC: referans kontrol...", flush=True)
     if teyit_et(MC_REFERANS, "https://mctv.live/"):
-        print("MC: referans teyit edildi, aynısı ekleniyor", flush=True)
         return MC_REFERANS
     print("MC: referans olmadı, siteden yenisi aranıyor...", flush=True)
     try:
         r = requests.get("https://mctv.live/", headers=H, timeout=15)
-        pats = [
+        for pat in [
             r"https?://n\d+\.(?:burst\.)?cdn\.jetstre\.am/session/[^\s'\"<>\\]+?/sz/mceutv/wowza4/live/mc2/(?:playlist|chunklist)\.m3u8[^\s'\"<>\\]*",
             r"https?://[^\s'\"<>\\]*jetstre\.am/session/[^\s'\"<>\\]*mc2[^\s'\"<>\\]*\.m3u8[^\s'\"<>\\]*",
-        ]
-        for pat in pats:
+        ]:
             for aday in re.findall(pat, r.text):
                 aday = aday.replace("\\/", "/")
                 if teyit_et(aday, "https://mctv.live/"):
-                    print("MC: yeni link teyit edildi:", aday[:120])
                     return aday
     except Exception as e:
         print("MC site hata:", e)
-    print("MC: teyitli link bulunamadı")
     return None
-
-def bul(html, key):
-    for u in re.findall(r"https?://[^\s'\"<>\\]+\.m3u8[^\s'\"<>\\]*", html or ""):
-        lu = u.lower()
-        if key in lu or "daioncdn" in lu or "ercdn" in lu or "mncdn" in lu:
-            return u.replace("\\/", "/")
-    return None
-
-def tek_kanal(item):
-    ad, (page, logo, key, fbs, referer) = item
-    print("\nKANAL:", ad, flush=True)
-    url = None
-    if ad == "MC TV":
-        url = mc_link_bul()
-    else:
-        aday = None
-        try:
-            r = requests.get(page, headers=H, timeout=10)
-            aday = bul(r.text, key)
-        except: pass
-        if aday and teyit_et(aday, referer):
-            url = aday
-        else:
-            for fb in fbs:
-                if teyit_et(fb, referer):
-                    url = fb
-                    break
-    print(" ->", "TEYİTLİ EKLENECEK" if url else "TEYİTSİZ - EKLENMEYECEK", ad, flush=True)
-    return (ad, logo, referer, url)
 
 def main():
     if not os.path.exists(OUT):
@@ -109,28 +73,35 @@ def main():
     eski = {}
     for i, l in enumerate(lines):
         if l.startswith("# MIRTI68_EKSTRA"):
-            for j in range(i, min(i+6, len(lines))):
+            for j in range(i, min(i+7, len(lines))):
                 if lines[j].startswith("http"): eski[l.strip()] = lines[j].strip(); break
 
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        sonuclar = list(ex.map(tek_kanal, CH.items()))
-
     yeni = []
-    for ad, logo, referer, url in sonuclar:
+    for ad, (logo, ref, fbs, referer) in CH.items():
+        print(f"\nKANAL: {ad}", flush=True)
+        url = None
+        if ad == "MC TV":
+            url = mc_link_bul()
+        else:
+            for fb in fbs:
+                if teyit_et(fb, referer):
+                    url = fb
+                    break
         marker = "# MIRTI68_EKSTRA_" + ad.replace(" ", "") + "_AUTO"
         if not url:
-            eski_url = eski.get(marker)
-            if eski_url:
-                print("ESKİ KORUNDU (teyitsiz):", ad)
+            if eski.get(marker):
+                print(f"ESKİ KORUNDU: {ad}")
                 continue
-            print("ATLANIYOR (teyitsiz, eskisi de yok):", ad)
+            print(f"ATLANIYOR (teyitsiz): {ad}")
             continue
-        yeni.append([marker,
-            f'#EXTINF:-1 tvg-name="{ad}" tvg-logo="{LOGO}{logo}" group-title="{GROUP}",{ad}',
+        extinf = f'#EXTINF:-1 tvg-id="{ad}" tvg-name="{ad}" tvg-logo="{LOGO}{logo}" tvg-rec="3" catchup="flussonic" catchup-days="1" catchup-source="{url.split("?")[0]}?from={{utc}}&to={{lutc}}" group-title="{GROUP}",{ad}'
+        yeni.append([marker, extinf,
             "#EXTVLCOPT:http-referrer=" + referer,
             "#EXTVLCOPT:http-user-agent=" + H["User-Agent"],
             url])
+        print(f"  EKLENECEK: {ad}")
 
+    # Sadece teyitli olanların eski bloğunu sil
     out = []
     skip = False
     for l in lines:
@@ -141,15 +112,15 @@ def main():
             continue
         out.append(l)
 
-    idx = len(out)
-    for i, l in enumerate(out):
-        if 'group-title="' in l and "ULUSAL" in re.sub(r"[^A-Za-z0-9]", "", l):
-            idx = i; break
+    # Ekstra dosyasının başına ekle
+    idx = 1 if out and out[0].startswith("#EXTM3U") else 0
     for n in reversed(yeni):
         out[idx:idx] = n
+
     shutil.copy2(OUT, OUT + ".bak")
     open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
-    print("\nBİTTİ - Sadece teyitli olanlar eklendi")
+    print(f"\nBİTTİ - {OUT} güncellendi, ana listeye dokunulmadı")
+    print(f"Eklenen: {len(yeni)} kanal")
 
 if __name__ == "__main__":
     main()
