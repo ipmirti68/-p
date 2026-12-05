@@ -62,7 +62,7 @@ jobs:
         timeout-minutes: 10
         env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
-        run: python ytube.py || echo "ytube failed"
+        run: python y.py || echo "ytube failed"
 
       # 3 - DİZİLER
       - name: 3 - DİZİLER YAML
@@ -74,7 +74,7 @@ jobs:
       - name: 4 - 7/24 YOUTUBE DİZİ 2026
         continue-on-error: true
         timeout-minutes: 10
-        run: python 724y.py || echo "724y failed"
+        run: python 7.py || echo "724y failed"
 
       # 5 - MAHSUN
       - name: 5 - MAHSUN
