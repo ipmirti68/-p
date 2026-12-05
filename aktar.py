@@ -423,6 +423,7 @@ def kaynak_sec(records,cfg):
         out.append(hedefe_uyarla(r,cfg))
     return out
 
+
 def grubu_birlestir(hedef_records, secilen, hedef_grup):
     gelen={}
     for r in secilen:
@@ -439,8 +440,14 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
     for isim,rec in gelen.items():
         if isim not in gor: ek.append(rec); print(f"    [EKLENDİ] {kanal_adi(rec)}")
     if ek:
-        if son is not None: yeni[son:son]=ek
-        else: yeni.extend(ek)
+        if son is not None:
+            yeni[son:son]=ek
+        else:
+            sari = sari_bitis(yeni)
+            if sari is not None:
+                yeni[sari+1:sari+1]=ek
+            else:
+                yeni.extend(ek)
     return yeni
 
 def tam_grup_bitis(hedef_records, hedef_grup):
