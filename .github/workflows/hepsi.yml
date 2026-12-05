@@ -104,7 +104,7 @@ jobs:
       - name: 9 - ARDA CEVİR
         continue-on-error: true
         timeout-minutes: 10
-        run: python arda.py || echo "arda failed"
+        run: python ard.py || echo "arda failed"
 
       # DOSYALARI KAYDET
       - name: Dosyaları kaydet
