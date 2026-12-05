@@ -8,8 +8,8 @@ OUTPUT_FILE = "mirti68.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v4
-# HICBIR KANALI SILMEZ - SADECE USTE ILAVE EDER
+# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v5
+# AYNI KANAL TEKRAR EKLENMEZ - YERINDE GUNCELLENIR
 # TEST 3 + TVG-REC 3
 # ==================================================
 
@@ -294,11 +294,11 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
     return record
 
 # ==================================================
-# ANA GUNCELLEME - SILME YOK, SADECE USTE EKLE
+# ANA GUNCELLEME - TEKRAR YOK, YERINDE GUNCELLE
 # ==================================================
 def main():
     print("=" * 55)
-    print(" MIRTI68 ULUSAL v4 - SILME YOK, USTE ILAVE")
+    print(" MIRTI68 ULUSAL v5 - TEKRAR YOK, YERINDE GUNCELLE")
     print(" TEST 3 + TVG-REC 3")
     print("=" * 55)
     baslik, records, encoding, newline = dosyayi_oku()
@@ -314,7 +314,7 @@ def main():
         if not url:
             url = eski_url_bul(records, info["marker"])
             if url:
-                print("[ESKI YAYIN KORUNDU - YINE DE USTE EKLENECEK]")
+                print("[ESKI YAYIN KORUNDU - YERINDE GUNCELLENECEK]")
             else:
                 print("[YAYIN BULUNAMADI] Eklenmeyecek, mevcutlara dokunulmayacak")
                 continue
@@ -326,18 +326,30 @@ def main():
         print("\nHICBIR YAYIN BULUNAMADI. DOSYAYA DOKUNULMADI.")
         return
 
-    # YENI KAYITLARI HAZIRLA - ESKILERI SILME
+    # 1. ONCE AYNI MARKERLI ESKI KAYITLARI LISTEDEN CIKAR
+    # Bu, daha once birikmis tekrarlari da tek seferde temizler.
+    guncellenecek_markerlar = {normalize_marker(CHANNELS[n]["marker"]) for n in results}
+    temiz_records = []
+    silinen = 0
+    for record in records:
+        m = marker_bul(record)
+        if m and normalize_marker(m) in guncellenecek_markerlar:
+            silinen += 1
+            continue
+        temiz_records.append(record)
+
+    # 2. YENI KAYITLARI HAZIRLA
     yeni_kayitlar = []
     for name, info in CHANNELS.items():
         if name not in results:
             continue
         eski_record = eski_kayit_bul(records, info["marker"])
         yeni_kayitlar.append(yeni_kayit_olustur(name, info, results[name], eski_record))
-        print(f"[ILAVE EDILECEK] {name} - eski kayit korundu")
+        print(f"[GUNCELLENECEK] {name}")
 
-    # ILK ULUSAL KAYDIN YERINI BUL
+    # 3. ULUSAL GRUBUNUN ILK KAYDINI BUL
     ulusal_index = None
-    for i, record in enumerate(records):
+    for i, record in enumerate(temiz_records):
         if grup_ulusal_mi(grup_bul(record)):
             ulusal_index = i
             break
@@ -346,15 +358,16 @@ def main():
         print("\n[UYARI] ULUSAL grubu bulunamadi. DOSYAYA DOKUNULMADI.")
         return
 
-    # SADECE USTE EKLE - HICBIRINI SILME
-    son_records = records[:ulusal_index] + yeni_kayitlar + records[ulusal_index:]
+    son_records = temiz_records[:ulusal_index] + yeni_kayitlar + temiz_records[ulusal_index:]
 
-    # GUVENLIK KONTROLU - YENI TOPLAM = ESKI + YENI OLMALI
+    # GUVENLIK KONTROLU - TEKRAR YOK
+    # Yeni toplam = Eski toplam - silinen tekrarlar + yeni eklenenler olmali
     yeni_toplam = kayit_sayisi(son_records)
-    beklenen = eski_toplam + len(yeni_kayitlar)
-    print("\n[GUVENLIK KONTROLU - SILME YOK]")
+    beklenen = eski_toplam - silinen + len(yeni_kayitlar)
+    print("\n[GUVENLIK KONTROLU - TEKRAR YOK]")
     print(f"Eski toplam          : {eski_toplam}")
-    print(f"Uste eklenen         : {len(yeni_kayitlar)}")
+    print(f"Silinen eski / tekrar: {silinen}")
+    print(f"Eklenen yeni         : {len(yeni_kayitlar)}")
     print(f"Beklenen toplam      : {beklenen}")
     print(f"Hazirlanan toplam    : {yeni_toplam}")
 
@@ -393,12 +406,12 @@ def main():
         return
 
     print("\n" + "=" * 55)
-    print("          ILAVE TAMAMLANDI - HICBIRI SILINMEDI")
+    print("          GUNCELLEME TAMAMLANDI - TEKRAR YOK")
     print("=" * 55)
     print(f"Onceki toplam kanal    : {eski_toplam}")
     print(f"Yeni toplam kanal      : {gercek_sayi}")
-    print(f"Uste eklenen          : {len(yeni_kayitlar)}")
-    print(f"Korunan eski kayit    : {eski_toplam}")
+    print(f"Temizlenen tekrar     : {silinen - len(yeni_kayitlar) if silinen > len(yeni_kayitlar) else 0}")
+    print(f"Guncellenen kanal     : {len(yeni_kayitlar)}")
     print(f"GRUP: {GROUP} - YENILER EN USTTE")
     print(f"DOSYA : {OUTPUT_FILE} / YEDEK : {backup_file}")
     print("=" * 55)
