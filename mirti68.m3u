@@ -652,6 +652,58 @@ https://tv-trtworld.medya.trt.com.tr/master.m3u8
 http://204.52.191.254:80/play/live.php?mac=00:1A:79:76:D0:D3&stream=475740&extension=ts&play_token=B5YhbAYy6D
 #EXTINF:-1 tvg-name="KRT TV" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRV8tGWscBMMaSIkwrt0nsHfH2p-NPWqENSW0uJTVlhLA&s" group-title="🟦◆ HABER 📰" http-user-agent="Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",KRT
 http://me.mdmfista.com:80/play/live.php?mac=00:1A:79:F5:CE:2E&stream=197276&extension=ts&play_token=cqRGvvpTWt
+#EXTINF:-1 tvg-name="SOZCU ▶️" tvg-logo="https://i.ytimg.com/vi/ztmY_cCtUl0/hqdefault.jpg" group-title="🟦◆ HABER 📰",SOZCU ▶️
+http://45.88.139.156/yt1/szctv.m3u8
+#EXTINF:-1 tvg-name="CNN TURK▶️" tvg-logo="https://i.ytimg.com/vi/6N8_r2uwLEc/hqdefault.jpg" group-title="🟦◆ HABER 📰",CNN TURK▶️
+http://45.88.139.156/yt1/cnn.m3u8
+#EXTINF:-1 tvg-name="NTV▶️" tvg-logo="https://i.ytimg.com/vi/pqq5c6k70kk/hqdefault.jpg" group-title="🟦◆ HABER 📰",NTV▶️
+http://45.88.139.156/yt1/ntv.m3u8
+#EXTINF:-1 tvg-name="A HABER▶️" tvg-logo="https://i.ytimg.com/vi/VGXOgMifvpk/hqdefault.jpg" group-title="🟦◆ HABER 📰",A HABER▶️
+http://45.88.139.156/yt1/ah.m3u8
+#EXTINF:-1 tvg-name="HABER TURK▶️" tvg-logo="https://i.ytimg.com/vi/RNVNlJSUFoE/hqdefault.jpg" group-title="🟦◆ HABER 📰",HABER TURK▶️
+http://45.88.139.156/yt1/ht.m3u8
+#EXTINF:-1 tvg-name="TGRT HABER▶️" tvg-logo="https://i.ytimg.com/vi/WX29nlgdqho/hqdefault.jpg" group-title="🟦◆ HABER 📰",TGRT HABER▶️
+http://45.88.139.156/yt1/tgrt.m3u8
+#EXTINF:-1 tvg-name="TV100▶️" tvg-logo="https://i.ytimg.com/vi/4WSvLRk83-c/hqdefault.jpg" group-title="🟦◆ HABER 📰",TV100▶️
+http://45.88.139.156/yt1/tv100.m3u8
+#EXTINF:-1 tvg-name="HABER GLOBAL▶️" tvg-logo="https://i.ytimg.com/vi/EqoCJ8BPxtE/hqdefault.jpg" group-title="🟦◆ HABER 📰",HABER GLOBAL▶️
+http://45.88.139.156/yt1/hg.m3u8
+#EXTINF:-1 tvg-name="24 ▶️" tvg-logo="https://i.ytimg.com/vi/6B-nPOdP720/hqdefault.jpg" group-title="🟦◆ HABER 📰",24 ▶️
+http://45.88.139.156/yt1/24tv.m3u8
+#EXTINF:-1 tvg-name="MEDYA HABER▶️" tvg-logo="https://i.ytimg.com/vi/otBzstJGtw4/hqdefault.jpg" group-title="🟦◆ HABER 📰",MEDYA HABER▶️
+http://45.88.139.156/yt1/mh.m3u8
+#EXTINF:-1 tvg-name="KRT HABER▶️" tvg-logo="https://i.ytimg.com/vi/yRBufi6xue8/hqdefault.jpg" group-title="🟦◆ HABER 📰",KRT HABER▶️
+http://45.88.139.156/yt1/krt.m3u8
+#EXTINF:-1 tvg-name="A NEWS▶️" tvg-logo="https://i.ytimg.com/vi/e4aknqwzqPw/hqdefault.jpg" group-title="🟦◆ HABER 📰",A NEWS▶️
+http://45.88.139.156/yt1/anews.m3u8
+#EXTINF:-1 tvg-name="VAV TV▶️" tvg-logo="https://i.ytimg.com/vi/9JdmmsGpSCQ/hqdefault.jpg" group-title="🟦◆ HABER 📰",VAV TV▶️
+http://45.88.139.156/yt1/vav.m3u8
+#EXTINF:-1 tvg-name="TVNET▶️" tvg-logo="https://i.ytimg.com/vi/q7U7ge9x-c8/hqdefault.jpg" group-title="🟦◆ HABER 📰",TVNET▶️
+http://45.88.139.156/yt1/tvnet.m3u8
+#EXTINF:-1 tvg-name="LIDER HABER▶️" tvg-logo="https://i.ytimg.com/vi/jtGIX29EgQ0/hqdefault.jpg" group-title="🟦◆ HABER 📰",LIDER HABER▶️
+http://45.88.139.156/yt1/lider.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",ABB▶️
+http://45.88.139.156/yt1/abb.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",AKIT▶️
+http://45.88.139.156/yt1/akit.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",A PARA▶️
+http://45.88.139.156/yt1/apara.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",EYS TV▶️
+http://45.88.139.156/yt1/eystv.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",FLASH ▶️
+http://45.88.139.156/yt1/flashtvmedya.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",GDA▶️
+http://45.88.139.156/yt1/gda.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",KANAL 5▶️
+http://45.88.139.156/yt1/kanal5.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",KOZA▶️
+http://45.88.139.156/yt1/koza.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",PARIBU▶️
+http://45.88.139.156/yt1/paribu.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",SKY NEWS▶️
+http://45.88.139.156/yt1/skynews.m3u8
+#EXTINF:-1 group-title="🟦◆ HABER 📰",WC TV▶️
+http://45.88.139.156/yt1/wctv.m3u8
 #EXTINF:-1 tvg-id="Az TV" tvg-name="AZ TV ᵐ⭕" tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPOR 🏟️" tvg-rec="3",AZ TV ᵐ⭕
 https://andro.evrenesoglu289.click/checklist/androstreamliveexn7.m3u8
 #EXTINF:-1 tvg-id="DAZN 1 HD" tvg-name="DAZN 1 ᵐ⭕" tvg-logo="https://i.imgur.com/OqdfQmw.png" group-title="🟩◆ SPOR 🏟️" tvg-rec="3",DAZN 1 ᵐ⭕
@@ -1576,6 +1628,8 @@ https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/saglikli-gunler/playlis
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/tarih-tv/playlist.m3u8
 #EXTINF:-1 tvg-id="Dummy" tvg-logo="https://ia.tmgrup.com.tr/1987b4/64/64/0/0/336/336?u=https://i.tmgrup.com.tr/rt/2023/05/08/1683548143527.png" group-title="⬜◆ DİNİ 🤲",Vaaz TV
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/vaaz-tv/playlist.m3u8
+#EXTINF:-1 tvg-name="CUBBELI AHMET HOCA▶️" tvg-logo="https://i.ytimg.com/vi/qOFpG-PC6z8/hqdefault.jpg" group-title="⬜◆ DİNİ 🤲",CUBBELI AHMET HOCA▶️
+http://45.88.139.156/yt1/ahmethoca.m3u8
 #EXTINF:-1 tvg-name="babytv" tvg-logo="https://www.dsmart.com.tr/api/v1/public/images/kanallar/baby-yeni.png" group-title="🟥◆ ÇOCUK 🧒",BABY TV
 https://saran-live.ercdn.net/babytv/index.m3u8
 #EXTINF:-1 tvg-logo="https://www.dsmart.com.tr/api/v1/public/images/kanallar/disneyjr.png" group-title="🟥◆ ÇOCUK 🧒",DİSNEYJU
@@ -1596,6 +1650,48 @@ https://amg01753-narrativeentert-tinypop-samsunguk-hvvb7.amagi.tv/playlist/amg01
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/cizgi-film-tv/playlist.m3u8
 #EXTINF:-1 tvg-id="Dummy" tvg-logo="https://ia.tmgrup.com.tr/9c3a65/64/64/0/0/282/282?u=https://i.tmgrup.com.tr/rt/2023/05/08/1683553179916.png" group-title="🟥◆ ÇOCUK 🧒",Çocuklara Özel TV
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/cocuklara-ozel-tv/playlist.m3u8
+#EXTINF:-1 tvg-name="NAT GEO KIDS▶️" tvg-logo="https://i.ytimg.com/vi/q5xC6wv9Ut0/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",NAT GEO KIDS▶️
+http://45.88.139.156/yt1/natgeokids.m3u8
+#EXTINF:-1 tvg-name="TOM JERRY▶️" tvg-logo="https://i.ytimg.com/vi/rEKifG2XUZg/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",TOM JERRY▶️
+http://45.88.139.156/yt1/tj.m3u8
+#EXTINF:-1 tvg-name="WARNER BROS. CLASSICS▶️" tvg-logo="https://i.ytimg.com/vi/400k2SKoeh4/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",WARNER BROS. CLASSICS▶️
+http://45.88.139.156/yt1/warners.m3u8
+#EXTINF:-1 tvg-name="MY LITTLE PONY▶️" tvg-logo="https://i.ytimg.com/vi/tv0brdO-lU8/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",MY LITTLE PONY▶️
+http://45.88.139.156/yt1/pony.m3u8
+#EXTINF:-1 tvg-name="CARTOONNETWORK▶️" tvg-logo="https://i.ytimg.com/vi/uPsMXDQg-eU/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",CARTOONNETWORK▶️
+http://45.88.139.156/yt1/cartoon.m3u8
+#EXTINF:-1 tvg-name="CARTOONITO TURKIYE▶️" tvg-logo="https://i.ytimg.com/vi/d4_VvTXo62A/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",CARTOONITO TURKIYE▶️
+http://45.88.139.156/yt1/Cartoonito.m3u8
+#EXTINF:-1 tvg-name="DIYANET COCUK▶️" tvg-logo="https://i.ytimg.com/vi/_VsMIRdOtXI/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",DIYANET COCUK▶️
+http://45.88.139.156/yt1/diyanet.m3u8
+#EXTINF:-1 tvg-name="BEBEFINN▶️" tvg-logo="https://i.ytimg.com/vi/asffbBl7bsY/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",BEBEFINN▶️
+http://45.88.139.156/yt1/bebefin.m3u8
+#EXTINF:-1 tvg-name="SIRINLER▶️" tvg-logo="https://i.ytimg.com/vi/OLIZEfi_yAM/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",SIRINLER▶️
+http://45.88.139.156/yt1/sirinler.m3u8
+#EXTINF:-1 tvg-name="CARTOON NETWORK TURKIYE▶️" tvg-logo="https://i.ytimg.com/vi/uPsMXDQg-eU/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",CARTOON NETWORK TURKIYE▶️
+http://45.88.139.156/yt1/cnt.m3u8
+#EXTINF:-1 tvg-name="KRAL SAKIR▶️" tvg-logo="https://i.ytimg.com/vi/vUNydkil1i8/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",KRAL SAKIR▶️
+http://45.88.139.156/yt1/kralsakir.m3u8
+#EXTINF:-1 tvg-name="TRT COCUK▶️" tvg-logo="https://i.ytimg.com/vi/0LF_8v329dk/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",TRT COCUK▶️
+http://45.88.139.156/yt1/trtcocuk.m3u8
+#EXTINF:-1 tvg-name="NILOYA▶️" tvg-logo="https://i.ytimg.com/vi/8g_T3syXahE/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",NILOYA▶️
+http://45.88.139.156/yt1/niloya.m3u8
+#EXTINF:-1 tvg-name="GUMBALL 3 SEZON▶️" tvg-logo="https://i.ytimg.com/vi/9LDR3lHACKM/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",GUMBALL 3 SEZON▶️
+http://45.88.139.156/yt1/gumball3.m3u8
+#EXTINF:-1 tvg-name="RAFADAN TAYFA▶️" tvg-logo="https://i.ytimg.com/vi/0LF_8v329dk/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",RAFADAN TAYFA▶️
+http://45.88.139.156/yt1/rafadan.m3u8
+#EXTINF:-1 tvg-name="CLASSIC MR BEAN▶️" tvg-logo="https://i.ytimg.com/vi/mF3s5-6mIH4/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",CLASSIC MR BEAN▶️
+http://45.88.139.156/yt1/mrbean.m3u8
+#EXTINF:-1 tvg-name="MR BEAN LIVE▶️" tvg-logo="https://i.ytimg.com/vi/S_71wzZMf0M/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",MR BEAN LIVE▶️
+http://45.88.139.156/yt1/mrbean1.m3u8
+#EXTINF:-1 tvg-name="MR BEAN WORLD - ANIMATED SERIES▶️" tvg-logo="https://i.ytimg.com/vi/nugWjdbb_GM/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",MR BEAN WORLD - ANIMATED SERIES▶️
+http://45.88.139.156/yt1/mrbeanworld.m3u8
+#EXTINF:-1 tvg-name="LARVA NEW VERSION 2026▶️" tvg-logo="https://i.ytimg.com/vi/dK5ZCBzUf7Y/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",LARVA NEW VERSION 2026▶️
+http://45.88.139.156/yt1/larva.m3u8
+#EXTINF:-1 group-title="🟥◆ ÇOCUK 🧒",OGGY TV▶️
+http://45.88.139.156/yt1/oggytv.m3u8
+#EXTINF:-1 group-title="🟥◆ ÇOCUK 🧒",YU-GI-OH▶️
+http://45.88.139.156/yt1/yugioh.m3u8
 #EXTINF:-1 tvg-name="TR: BEIN GURME HD" tvg-logo="https://docdog.top/logo/countries/turkey/bein-gurme-hd-tr.png" group-title="🟫◆  BELGESEL 🏔️",beIN GURME
 http://31.43.191.125:8080/VIP01361740328055349/dd5808c9dede/140857
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/BELGESEL-final-temiz.png" group-title="🟫◆  BELGESEL 🏔️",TRT BELGESEL ⭕
@@ -14949,3 +15045,119 @@ https://css.d6e3ess6e065r5.help///b5/tracks-v1a1/mono.m3u8
 https://css.d6e3ess6e065r5.help///bm1/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-name=" Bein Sports Max 2 ⭕" tvg-logo="https://resmim.net/cdn/2026/07/22/ETtrXH.png" group-title="🟩◆  beIN SPORTS 🖥", Bein Sports Max 2 ⭕
 https://css.d6e3ess6e065r5.help///bm2/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-name="BEINSPOR HABER▶️" tvg-logo="https://i.ytimg.com/vi/i7UpPgxfZZ8/hqdefault.jpg" group-title="🟩◆ SPOR 🏟",BEINSPOR HABER▶️
+http://45.88.139.156/yt1/bh.m3u8
+#EXTINF:-1 tvg-name="ARZU FILM▶️" tvg-logo="https://i.ytimg.com/vi/GQ6t0cq2n2c/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",ARZU FILM▶️
+http://45.88.139.156/yt1/arzufilm.m3u8
+#EXTINF:-1 tvg-name="KEMAL SUNAL FILMLERI▶️" tvg-logo="https://i.ytimg.com/vi/CrB2M8gKWo0/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",KEMAL SUNAL FILMLERI▶️
+http://45.88.139.156/yt1/kemalsunal.m3u8
+#EXTINF:-1 tvg-name="KEMAL SUNAL FILMLERI 2▶️" tvg-logo="https://i.ytimg.com/vi/uA2Lffjey3g/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",KEMAL SUNAL FILMLERI 2▶️
+http://45.88.139.156/yt1/kmsf.m3u8
+#EXTINF:-1 tvg-name="FILM ATOLYESI▶️" tvg-logo="https://i.ytimg.com/vi/AEwNCbcVDEY/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",FILM ATOLYESI▶️
+http://45.88.139.156/yt1/filmatolyesi.m3u8
+#EXTINF:-1 tvg-name="AKSIYON FILMLERI YESILCAM▶️" tvg-logo="https://i.ytimg.com/vi/i2hNctAT7jE/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",AKSIYON FILMLERI YESILCAM▶️
+http://45.88.139.156/yt1/aksiyon.m3u8
+#EXTINF:-1 tvg-name="TURK FILMLERI▶️" tvg-logo="https://i.ytimg.com/vi/ipG8LTPdR0Y/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",TURK FILMLERI▶️
+http://45.88.139.156/yt1/turkfilm.m3u8
+#EXTINF:-1 tvg-name="TAFF PICTURES▶️" tvg-logo="https://i.ytimg.com/vi/PHndg2Opofw/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",TAFF PICTURES▶️
+http://45.88.139.156/yt1/taffilm.m3u8
+#EXTINF:-1 group-title="⬛◆ SINEMA 🎬",MUCIZE▶️
+http://45.88.139.156/yt1/mucize.m3u8
+#EXTINF:-1 tvg-name="NATURETIME TURKCE▶️" tvg-logo="https://i.ytimg.com/vi/gC_YZh_OHRc/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",NATURETIME TURKCE▶️
+http://45.88.139.156/yt1/naturtime.m3u8
+#EXTINF:-1 tvg-name="NATURETIME TURKCE 2▶️" tvg-logo="https://i.ytimg.com/vi/KqnzY0CDagc/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",NATURETIME TURKCE 2▶️
+http://45.88.139.156/yt1/naturtime2.m3u8
+#EXTINF:-1 tvg-name="NAT GEO ANIMALS▶️" tvg-logo="https://i.ytimg.com/vi/MiQe9ob9aDc/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",NAT GEO ANIMALS▶️
+http://45.88.139.156/yt1/nga.m3u8
+#EXTINF:-1 tvg-name="SURVIVING ANIMAL▶️" tvg-logo="https://i.ytimg.com/vi/Qp2BQr6BaPk/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",SURVIVING ANIMAL▶️
+http://45.88.139.156/yt1/natgeo.m3u8
+#EXTINF:-1 tvg-name="INSIDE THE WORLD▶️" tvg-logo="https://i.ytimg.com/vi/R7Jfda-StTA/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",INSIDE THE WORLD▶️
+http://45.88.139.156/yt1/natgeo1.m3u8
+#EXTINF:-1 tvg-name="SEALOOK▶️" tvg-logo="https://i.ytimg.com/vi/3L9PsKhgRjM/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",SEALOOK▶️
+http://45.88.139.156/yt1/seal.m3u8
+#EXTINF:-1 group-title="🟫◆ BELGESEL 🏔",ANTIK▶️
+http://45.88.139.156/yt1/antik.m3u8
+#EXTINF:-1 tvg-name="GUZEL KOYLU" tvg-logo="https://i.ytimg.com/vi/9aPyolmOTPA/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",GUZEL KOYLU
+http://45.88.139.156/yt1/gk.m3u8
+#EXTINF:-1 tvg-name="MENAJERIMI ARA" tvg-logo="https://i.ytimg.com/vi/qobrkh3fPlQ/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",MENAJERIMI ARA
+http://45.88.139.156/yt1/ma.m3u8
+#EXTINF:-1 tvg-name="ASK YENIDEN" tvg-logo="https://i.ytimg.com/vi/67GXDXW35l8/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",ASK YENIDEN
+http://45.88.139.156/yt1/ay.m3u8
+#EXTINF:-1 tvg-name="KARDES PAYI" tvg-logo="https://i.ytimg.com/vi/eYeu4VUkhYc/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",KARDES PAYI
+http://45.88.139.156/yt1/kardes.m3u8
+#EXTINF:-1 tvg-name="YARGI" tvg-logo="https://i.ytimg.com/vi/pUjdw26nVhQ/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",YARGI
+http://45.88.139.156/yt1/yargi.m3u8
+#EXTINF:-1 tvg-name="GELSIN HAYAT BILDIGI GIBI" tvg-logo="https://i.ytimg.com/vi/dl-xY9GNJro/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",GELSIN HAYAT BILDIGI GIBI
+http://45.88.139.156/yt1/gelsinhayat.m3u8
+#EXTINF:-1 tvg-name="GULDUR GULDUR SHOW" tvg-logo="https://i.ytimg.com/vi/-Gr6jzWUUlg/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",GULDUR GULDUR SHOW
+http://45.88.139.156/yt1/gg.m3u8
+#EXTINF:-1 tvg-name="CICEK TAKSI" tvg-logo="https://i.ytimg.com/vi/6SkIsrCIPfQ/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",CICEK TAKSI
+http://45.88.139.156/yt1/cicektaksi.m3u8
+#EXTINF:-1 tvg-name="AVRUPA YAKASI" tvg-logo="https://i.ytimg.com/vi/NGsjOrzwjZk/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",AVRUPA YAKASI
+http://45.88.139.156/yt1/avrupayakasi.m3u8
+#EXTINF:-1 tvg-name="YEDI NUMARA" tvg-logo="https://i.ytimg.com/vi/rS5dHYQsSxs/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",YEDI NUMARA
+http://45.88.139.156/yt1/7numara.m3u8
+#EXTINF:-1 tvg-name="BIZIMKILER" tvg-logo="https://i.ytimg.com/vi/jvC6-s5exnI/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",BIZIMKILER
+http://45.88.139.156/yt1/bizimkiler.m3u8
+#EXTINF:-1 tvg-name="LEYLA ILE MECNUN" tvg-logo="https://i.ytimg.com/vi/3nlND4audLg/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",LEYLA ILE MECNUN
+http://45.88.139.156/yt1/leylamecnun.m3u8
+#EXTINF:-1 tvg-name="CUKUR" tvg-logo="https://i.ytimg.com/vi/nZntWwlV3BA/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",CUKUR
+http://45.88.139.156/yt1/cukur.m3u8
+#EXTINF:-1 tvg-name="CENNET MAHALLESI" tvg-logo="https://i.ytimg.com/vi/7XeDf9y0ocg/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",CENNET MAHALLESI
+http://45.88.139.156/yt1/cennetmah.m3u8
+#EXTINF:-1 tvg-name="ESREF RUYA" tvg-logo="https://i.ytimg.com/vi/iYsBGrOHXx8/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",ESREF RUYA
+http://45.88.139.156/yt1/esref.m3u8
+#EXTINF:-1 tvg-name="YETENEK SIZSINIZ" tvg-logo="https://i.ytimg.com/vi/osqG0f1yNZA/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",YETENEK SIZSINIZ
+http://45.88.139.156/yt1/yetenek.m3u8
+#EXTINF:-1 tvg-name="GADDAR" tvg-logo="https://i.ytimg.com/vi/UmwelNd2iB0/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",GADDAR
+http://45.88.139.156/yt1/gaddar.m3u8
+#EXTINF:-1 tvg-name="SELENA" tvg-logo="https://i.ytimg.com/vi/1lyLi6l74fs/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",SELENA
+http://45.88.139.156/yt1/selena.m3u8
+#EXTINF:-1 tvg-name="TOLGSHOW YILDIZLAR" tvg-logo="https://i.ytimg.com/vi/Q13YeYt__XE/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",TOLGSHOW YILDIZLAR
+http://45.88.139.156/yt1/tolgashow.m3u8
+#EXTINF:-1 tvg-name="IKINCI EL KRALLARI" tvg-logo="https://i.ytimg.com/vi/wOxINEYLTl8/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",IKINCI EL KRALLARI
+http://45.88.139.156/yt1/2el.m3u8
+#EXTINF:-1 tvg-name="KANAL D ARSIV" tvg-logo="https://i.ytimg.com/vi/D0biEf4VlxU/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",KANAL D ARSIV
+http://45.88.139.156/yt1/kanald.m3u8
+#EXTINF:-1 tvg-name="DIRILIS ERTUGRUL" tvg-logo="https://i.ytimg.com/vi/GOCHAfe2ZQ8/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",DIRILIS ERTUGRUL
+http://45.88.139.156/yt1/dirilis.m3u8
+#EXTINF:-1 tvg-name="ADANALI" tvg-logo="https://i.ytimg.com/vi/sF1AgroEr60/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",ADANALI
+http://45.88.139.156/yt1/adanali.m3u8
+#EXTINF:-1 tvg-name="COK GUZEL HAREKETLER 2" tvg-logo="https://i.ytimg.com/vi/XiyVMysM9Uc/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",COK GUZEL HAREKETLER 2
+http://45.88.139.156/yt1/cgh2.m3u8
+#EXTINF:-1 tvg-name="HERCAI" tvg-logo="https://i.ytimg.com/vi/XrBRlsZBBAc/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",HERCAI
+http://45.88.139.156/yt1/hercai.m3u8
+#EXTINF:-1 tvg-name="TESKILAT - 7. SEZON" tvg-logo="https://i.ytimg.com/vi/lh3dA-Smnso/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",TESKILAT - 7. SEZON
+http://45.88.139.156/yt1/teskilat.m3u8
+#EXTINF:-1 tvg-name="TOLGSHOW FILTRESIZ TUM BOLUMLER" tvg-logo="https://i.ytimg.com/vi/Es9gBbwuTU8/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",TOLGSHOW FILTRESIZ TUM BOLUMLER
+http://45.88.139.156/yt1/25film.m3u8
+#EXTINF:-1 tvg-name="SAVASCI TUM BOLUMLER 7/24" tvg-logo="https://i.ytimg.com/vi/wf42NQ_VJgY/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",SAVASCI TUM BOLUMLER 7/24
+http://45.88.139.156/yt1/savasci.m3u8
+#EXTINF:-1 tvg-name="ALTI USTU ISTANBUL" tvg-logo="https://i.ytimg.com/vi/6pU7QDkeVr8/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",ALTI USTU ISTANBUL
+http://45.88.139.156/yt1/altiistanbul.m3u8
+#EXTINF:-1 tvg-name="EVLILIK GUZELDIR" tvg-logo="https://i.ytimg.com/vi/3215uQY_B-c/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",EVLILIK GUZELDIR
+http://45.88.139.156/yt1/evlilik.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",1 KADIN 1 ERKEK
+http://45.88.139.156/yt1/1kadin1erkek.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",SEKSENLER
+http://45.88.139.156/yt1/Seksenler.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",BIZIM EV▶️
+http://45.88.139.156/yt1/bizimev.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",FATMAGUL
+http://45.88.139.156/yt1/fatmagul.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",FETIHLER SULTANI
+http://45.88.139.156/yt1/fetihlersultani.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",IBRAHIM
+http://45.88.139.156/yt1/ibrahim.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",KURTLAR VADISI
+http://45.88.139.156/yt1/kurtlarvadisi.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",KUZEY GUNEY
+http://45.88.139.156/yt1/kuzeyguney.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",MEDCEZIR
+http://45.88.139.156/yt1/medcezir.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",SIHIRLI ANNEM
+http://45.88.139.156/yt1/sihirliannem.m3u8
+#EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",YALAN DUNYA
+http://45.88.139.156/yt1/yalandunya.m3u8
+#EXTINF:-1 tvg-name="RADYO TURKU ▶️" tvg-logo="https://i.ytimg.com/vi/zqi1IggVXCk/hqdefault.jpg" group-title="🩷◆ RADYO 📻 🎵 MÜZİK",RADYO TURKU ▶️
+http://45.88.139.156/yt1/rayoturku.m3u8
