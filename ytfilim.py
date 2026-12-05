@@ -11,7 +11,7 @@ OLU_DOSYA = "ytfilm_olu.txt"
 
 # Ölü olanı listeden silmek istersen True yap
 # False = silme, sadece ölü listesine yaz
-OLULERI_SIL = False
+OLULERI_SIL = False 
 
 # ============================================================
 # 1 - KAYNAKTAN FİLMLERİ ÇEK
