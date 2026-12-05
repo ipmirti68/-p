@@ -1,7 +1,7 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"
 # MIRTI68_EKSTRA_SHOWMAX_AUTO
 # MIRTI68_EKSTRA_MCTV_AUTO
-#EXTINF:-1 tvg-name="MC TV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mctv.png" group-title="🟨◆  ULUSAL",MC TV
+#EXTINF:-1 tvg-name="MC TV" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mc.png" group-title="🟨◆  ULUSAL",MC TV
 #EXTVLCOPT:http-referrer=https://mctv.live/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36
 https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceutv/wowza4/live/mc2/chunklist.m3u8
@@ -9,12 +9,12 @@ https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceu
 #EXTINF:-1 tvg-name="DMAX" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/dmax.png" group-title="🟨◆  ULUSAL",DMAX
 #EXTVLCOPT:http-referrer=https://www.dmax.com.tr/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36
-https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7&token=UkdCQ1hQc2hoR25xVEg1aDFYQzh4Sms1WlViMlZmS2RQU3lIaHBxK1VaYz0=
+https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7&token=eGFCMGRqWUJvUDhBT0dYS0pFWmt5OVd0MDZjelVCZXEwdjd3T0NPak84ST0=
 # MIRTI68_EKSTRA_TLC_AUTO
 #EXTINF:-1 tvg-name="TLC" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/tlc.png" group-title="🟨◆  ULUSAL",TLC
 #EXTVLCOPT:http-referrer=https://www.tlctv.com.tr/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36
-https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469&token=Rk5UMkNlYndFNndMUVFCektjb3I3am5LN3ZSSWs2b0VKWTlMOVdSMmlSRT0=
+https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469&token=VlpzeG8vcFdpbGZ4TlBzcnVWOUdDL2xRNXh1cmd3amYxWVNFNE5Hd3cvVT0=
 # MIRTI68_EKSTRA_BIKANAL_AUTO
 #EXTINF:-1 tvg-name="BI KANAL" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bikanal.png" group-title="🟨◆  ULUSAL",BI KANAL
 #EXTVLCOPT:http-referrer=https://www.bikanal.com/
