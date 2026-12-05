@@ -3,7 +3,7 @@ import urllib.request
 import urllib.error
 import concurrent.futures
 
-KAYNAK_URL = "https://raw.githubusercontent.com/lawyer524406/autoplayturk/refs/heads/main/output/yerlikarisik.m3u"
+KAYNAK_URL = ""
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 HEDEF_GRUP = "🎬◆ YOUTUBE FİLMLERİ ⭕"
 TEST_DOSYA = "ytfilm_test.m3u"
