@@ -33,7 +33,8 @@ AKTARIMLAR = [
         "hedef_grup": "🔲◆ FILM | 2026",
         "hedef_logo": "",
         "ek_kod": "⭕",
-        "grup_onek": False,
+        "grup_onek": False, "sinema_modu": False,
+    
 
     },    
     {
