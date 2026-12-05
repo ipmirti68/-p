@@ -13,7 +13,7 @@ H = {
 MC_REFERANS = "https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceutv/wowza4/live/mc2/chunklist.m3u8"
 
 CH = {
-    "MC TV": ("https://mctv.live/", "mctv.png", "mceu", [], "https://mctv.live/"),
+    "MC TV": ("https://mctv.live/", "mc.png", "mceu", [], "https://mctv.live/"),
     "DMAX": ("https://www.dmax.com.tr/canli-izle", "dmax.png", "dmax", [], "https://www.dmax.com.tr/"),
     "TLC": ("https://www.tlctv.com.tr/canli-izle", "tlc.png", "tlc", [], "https://www.tlctv.com.tr/"),
     "BI KANAL": ("https://www.bikanal.com/canli-yayin", "bikanal.png", "bikanal", [], "https://www.bikanal.com/"),
@@ -22,7 +22,8 @@ CH = {
                 ["https://showmax-live.daioncdn.net/showmax/showmax.m3u8"], "https://www.showmax.com.tr/"),
     "GZT TV": ("https://gzttv.tr/", "gzt.png", "gzt", [], "https://gzttv.tr/"),
     "A2 TV": ("https://www.atv.com.tr/a2tv/canli-yayin", "a2.png", "a2tv",
-              ["https://trkvz-m.ercdn.net/trkvz-temp/a2tvm.m3u8"], "https://www.atv.com.tr/"),
+              ["https://rnttwmjcin.turknet.ercdn.net/lcpmve",
+               "https://trkvz-m.ercdn.net/trkvz-temp/a2tvm.m3u8"], "https://www.atv.com.tr/"),
     "BEYAZ TV": ("https://m.beyaztv.com.tr/canli-yayin/", "beyaztv.png", "beyaztv",
                  ["https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8",
                   "https://mn-nl.mncdn.com/blutv_beyaztv2/live_720p2000000kbps/index.m3u8"], "https://www.beyaztv.com.tr/"),
@@ -37,8 +38,6 @@ def teyit_et(url, referer):
     try:
         r = requests.get(url, headers=hh, timeout=12)
         print(f"  TEYİT: {url[:80]} -> HTTP {r.status_code}", flush=True)
-        # A2 / BEYAZ 403 veriyor ama playerda açılıyor, onu da kabul et
-        # ama içerik boşsa kabul etme
         if r.status_code == 200 and "#EXTM3U" in r.text[:2000]:
             print("  TEYİT OK", flush=True)
             return True
@@ -53,11 +52,9 @@ def teyit_et(url, referer):
 
 def mc_link_bul():
     print("MC: referans kontrol ediliyor...", flush=True)
-    # 1. Önce senin referansına bak
     if teyit_et(MC_REFERANS, "https://mctv.live/"):
         print("MC: referans teyit edildi, aynısı ekleniyor", flush=True)
         return MC_REFERANS
-    # 2. Olmadıysa siteden aynı kalıpta yenisini bul
     print("MC: referans olmadı, siteden yenisi aranıyor...", flush=True)
     try:
         r = requests.get("https://mctv.live/", headers=H, timeout=15)
@@ -90,17 +87,14 @@ def tek_kanal(item):
     if ad == "MC TV":
         url = mc_link_bul()
     else:
-        # 1. Sayfadan bul
         aday = None
         try:
             r = requests.get(page, headers=H, timeout=10)
             aday = bul(r.text, key)
         except: pass
-        # 2. Bulduğunu teyit et
         if aday and teyit_et(aday, referer):
             url = aday
         else:
-            # 3. Fallbackleri tek tek teyit et
             for fb in fbs:
                 if teyit_et(fb, referer):
                     url = fb
@@ -125,7 +119,6 @@ def main():
     for ad, logo, referer, url in sonuclar:
         marker = "# MIRTI68_EKSTRA_" + ad.replace(" ", "") + "_AUTO"
         if not url:
-            # Teyit yoksa eski kalsın, silme
             eski_url = eski.get(marker)
             if eski_url:
                 print("ESKİ KORUNDU (teyitsiz):", ad)
@@ -138,7 +131,6 @@ def main():
             "#EXTVLCOPT:http-user-agent=" + H["User-Agent"],
             url])
 
-    # Sadece teyitli olanların eski bloğunu sil
     out = []
     skip = False
     for l in lines:
