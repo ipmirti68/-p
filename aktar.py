@@ -443,9 +443,12 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
         if son is not None:
             yeni[son:son]=ek
         else:
-            sari = sari_bitis(yeni)
-            if sari is not None:
-                yeni[sari+1:sari+1]=ek
+            if hedef_grup.startswith("🟨"):
+                sari = sari_bitis(yeni)
+                if sari is not None:
+                    yeni[sari+1:sari+1]=ek
+                else:
+                    yeni.extend(ek)
             else:
                 yeni.extend(ek)
     return yeni
