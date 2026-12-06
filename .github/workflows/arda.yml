@@ -1,38 +1,40 @@
-name: YTFILIM macDENEME
+name: maç izle M3U
 
 on:
+  schedule:
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  update-playlist:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Python kur
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - name: Bagimliliklari kur
-        run: |
-          python -m pip install --upgrade pip
-          pip install requests
+      - name: Install dependencies
+        run: pip install requests
 
-      - name: Run python mac.py
-        run: |
-          python mac.py
+      - name: Update mirti.m3u
+        run: python maci.py
 
-      - name: Degisikligi pushla
+      - name: Commit and push mirti.m3u
         run: |
-          git config user.name "MIRTI68 Bot"
-          git config user.email "mirti68@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "YTFILIM macDENEME guncelle"
-          git push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mirti.m3u
+          if ! git diff --staged --quiet; then
+            git commit -m "Update mirti.m3u"
+            git push
+          else
+            echo "Degisiklik yok, commit atlandi."
+          fi
