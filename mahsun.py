@@ -244,6 +244,20 @@ def get_andro_content():
 # GUVENLI M3U GUNCELLEME SISTEMI
 # ==================================================
 
+# ==================================================
+# GUVENLI M3U GUNCELLEME SISTEMI - REVIZE
+# ==================================================
+
+def normalize_grup(s):
+    # Grup karşılaştırması için emoji / boşluk / sembol farkını yok say
+    # 🟩◆ TABii SPOR ⚽ == TABii SPOR == tabii spor  -> hepsi aynı
+    if not s:
+        return ""
+    s = s.lower()
+    s = s.replace("ı", "i").replace("i̇", "i").replace("ş", "s").replace("ğ", "g")
+    s = s.replace("ü", "u").replace("ö", "o").replace("ç", "c")
+    return re.sub(r"[^a-z0-9]", "", s)
+
 def parse_blocks(lines):
     starts = [i for i, line in enumerate(lines) if line.startswith("#EXTINF:")]
     blocks = []
@@ -359,20 +373,32 @@ def insert_new_channel(lines, group, entry, channel_id):
     new_block.insert(1, marker)
     blocks = parse_blocks(lines)
     matching_blocks = []
+    hedef_norm = normalize_grup(group)
     for start, end in blocks:
         existing_group = parse_extinf_group(lines[start])
-        if existing_group == group:
+        # REVIZE: birebir == yerine normalize ile karşılaştır
+        # Böylece 🟩◆ TABii SPOR ⚽ grubunu da bulur, içini silmez
+        if normalize_grup(existing_group) == hedef_norm:
             matching_blocks.append((start, end))
     if matching_blocks:
-        # GRUBUN EN SONUNA EKLE - grubun ici silinmez, sirasi bozulmaz
-        insert_position = matching_blocks[-1][1]
+        # REVIZE: GRUBUN EN ÜSTÜNE EKLE - sonuna değil
+        # Grubun ilk kanalının önüne yaz, grubun içi silinmez, sırası bozulmaz
+        insert_position = matching_blocks[0][0]
         lines[insert_position:insert_position] = new_block + [""]
-        print(f"[YENI EKLENDI - GRUP SONU] {group}")
+        print(f"[YENI EKLENDI - GRUP USTU] {group}")
     else:
-        if lines and lines[-1].strip():
-            lines.append("")
-        lines.extend(new_block)
-        print(f"[YENI GRUP EKLENDI] {group}")
+        # REVIZE: Grup yoksa EN ALTA değil, LİSTENİN EN ÜSTÜNE ekle
+        # İlk #EXTINF'in önüne yaz, header'ın altına
+        ilk_extinf = None
+        for i, l in enumerate(lines):
+            if l.startswith("#EXTINF:"):
+                ilk_extinf = i
+                break
+        if ilk_extinf is None:
+            lines.extend(new_block)
+        else:
+            lines[ilk_extinf:ilk_extinf] = new_block + [""]
+        print(f"[YENI GRUP EKLENDI - LISTE USTU] {group}")
     return True
 
 # ==================================================
