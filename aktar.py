@@ -63,15 +63,6 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
     },
     {
-        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
-        "kaynak_grup": "Belgesel",
-        "aranacak": "",
-        "hedef_grup": "🟫◆  BELGESEL 🏔️",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-        "grup_onek": True,
-    },
-    {
         "kaynak_url": "",
         "kaynak_grup": "",
         "aranacak": "",
@@ -80,15 +71,7 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": True,
     },  
-    {
-        "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/cbb795920a991c5d694b5ba9740336e30d29604b/tv247tr.m3u",
-        "kaynak_grup": "Belgesel",
-        "aranacak": "",
-        "hedef_grup": "🟫◆  BELGESEL 🏔️",
-        "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/BELGESEL-final-temiz.png",
-        "ek_kod": "⭕",
-        "grup_onek": False,
-    },
+    
     {
         "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
         "kaynak_grup": "┃TR┃ S SPORTS",
@@ -147,15 +130,6 @@ AKTARIMLAR = [
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "",
         "ek_kod": "4️⃣⭕",
-    },
-    {
-        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
-        "kaynak_grup": "Ulusal",
-        "aranacak": "",
-        "hedef_grup": "🟨◆ ULUSALᴾᴿᴱᴹᴵᵁᴹ⭕",
-        "hedef_logo": "",
-        "ek_kod": "⭕",
-    
     },
     {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
