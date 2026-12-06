@@ -14,6 +14,8 @@ VLC_OPTS = [
     "#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
 ]
 
+# Yeni eklenecek kanallar bu gruba düşer
+YENI_GRUP = "MACIZLE"
 
 def fetch_channel_links() -> dict[str, str]:
     response = requests.get(API_URL, headers=HEADERS, timeout=15)
@@ -35,21 +37,21 @@ def fetch_channel_links() -> dict[str, str]:
 
     return updates
 
-
 def extract_extinf_channel_name(extinf_line: str) -> str:
     if "," not in extinf_line:
         return ""
     return extinf_line.split(",", 1)[1].strip()
 
-
-def update_m3u(file_path: Path, updates: dict[str, str]) -> int:
+def update_m3u(file_path: Path, updates: dict[str, str]) -> tuple[int, int]:
+    # Dosya yoksa boş liste ile başlat, header ekle
     if not file_path.exists():
-        raise FileNotFoundError(f"{file_path} bulunamadı.")
+        file_path.write_text("#EXTM3U\n", encoding="utf-8")
 
     raw_text = file_path.read_text(encoding="utf-8")
     lines = raw_text.splitlines()
     new_lines: list[str] = []
     updated_count = 0
+    found_names: set[str] = set()
 
     i = 0
     while i < len(lines):
@@ -57,6 +59,7 @@ def update_m3u(file_path: Path, updates: dict[str, str]) -> int:
 
         if line.startswith("#EXTINF:"):
             channel_name = extract_extinf_channel_name(line)
+            found_names.add(channel_name)
             new_lines.append(line)
 
             j = i + 1
@@ -84,16 +87,26 @@ def update_m3u(file_path: Path, updates: dict[str, str]) -> int:
         new_lines.append(line)
         i += 1
 
-    trailing_newline = "\n" if raw_text.endswith("\n") else ""
-    file_path.write_text("\n".join(new_lines) + trailing_newline, encoding="utf-8")
-    return updated_count
+    # Listede olmayanları en sona yeni kanal olarak ekle
+    added_count = 0
+    for name, url in updates.items():
+        if name in found_names:
+            continue
 
+        new_lines.append(f'#EXTINF:-1 tvg-id="" tvg-logo="" group-title="{YENI_GRUP}",{name}')
+        new_lines.extend(VLC_OPTS)
+        new_lines.append(url)
+        added_count += 1
+
+    trailing_newline = "\n" if raw_text.endswith("\n") or not raw_text else "\n"
+    # Son satır boş değilse araya boşluk koyma, direkt ekle
+    file_path.write_text("\n".join(new_lines) + trailing_newline, encoding="utf-8")
+    return updated_count, added_count
 
 def main() -> None:
     updates = fetch_channel_links()
-    updated_count = update_m3u(OUTPUT_FILE, updates)
-    print(f"{OUTPUT_FILE} işlendi. Güncellenen kanal sayısı: {updated_count}")
-
+    updated_count, added_count = update_m3u(OUTPUT_FILE, updates)
+    print(f"{OUTPUT_FILE} işlendi. Güncellenen: {updated_count} | Yeni eklenen: {added_count}")
 
 if __name__ == "__main__":
     main()
