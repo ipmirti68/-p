@@ -22,7 +22,7 @@ def get_all_series():
                     continue
 
                 clean_logo = logo.split('?u=')[1] if '?u=' in logo else logo
-                group = "【entity-ATV¦canonical_name=atv】-Güncel-Diziler" if page_url == "/diziler" else "【entity-ATV¦canonical_name=atv】-Eski-Diziler"
+                group = "ATV-Güncel-Diziler" if page_url == "/diziler" else "【entity-ATV¦canonical_name=atv】-Eski-Diziler"
 
                 if slug not in series_dict:
                     series_dict[slug] = {
@@ -61,17 +61,9 @@ def get_episodes(series_slug, series_name, limit=0):
             print(f"    ⚠️  Dropdown bulunamadı, bölüm sayısı tahmin ediliyor...")
 
             max_episodes = {
-                'karadayi': 115,
-                'kara-para-ask': 200,
                 'avrupa-yakasi': 300,
                 'eskiya-dunyaya-hukmdar-olmaz': 200,
-                'sen-anlat-karadeniz': 200,
-                'hercai': 200,
-                'kurulus-osman': 300,
-                'kardeslerim': 200,
-                'abi': 20,
-                'kurulus-orhan': 20,
-                'ayni-yagmur-altinda': 20
+
             }
 
             max_to_check = max_episodes.get(series_slug, 100)
@@ -226,7 +218,7 @@ def create_m3u_file(data, processed_count, total_count):
             lines.append(f'#EXTINF:-1 tvg-logo="{poster}" group-title="{grup}",{grup} - {ad}')
             lines.append(link)
 
-    with open("atv.m3u", "w", encoding="utf-8") as f:
+    with open("atv2.m3u", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
     toplam = sum(len(v['bolumler']) for v in data.values())
