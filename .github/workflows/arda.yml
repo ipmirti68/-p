@@ -25,7 +25,7 @@ jobs:
         run: pip install requests
 
       - name: Update mirti.m3u
-        run: python maci.py
+        run: python mac.py
 
       - name: Commit and push mirti.m3u
         run: |
