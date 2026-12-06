@@ -1,18 +1,31 @@
 kaynaklar:
-    - ad: "MUGE ANLI ILE TATLI SERT - BOLUMER"
-    grup: "🎭◆ MUGE ANLI ILE TATLI SERT ⭕"
-    logo: ""
-    playlist_id: "PLFkkEhr_4KKROz00sIRknckHWiUjK7pL0"
-    kaynak_url: "https://www.youtube.com/playlist?list=PLFkkEhr_4KKROz00sIRknckHWiUjK7pL0"
-
-    - ad: "MUGE ANLI ILE TATLI SERT - 2017-2018"
-    grup: "🎭◆ MUGE ANLI ILE TATLI SERT ⭕"
-    logo: ""
-    playlist_id: "PLFkkEhr_4KKR2HOU7FL-uJ4sR4wl-kGht"
-    kaynak_url: "https://www.youtube.com/playlist?list=PLFkkEhr_4KKR2HOU7FL-uJ4sR4wl-kGht"
-
+    - ad: 'MUGE ANLI ILE TATLI SERT - BOLUMER'
+    grup: 'MUGE ANLI ILE TATLI SERT'
+    logo: ''
+    playlist_id: 'PLFkkEhr_4KKROz00sIRknckHWiUjK7pL0'
+    aktif: true
+    - ad: 'MUGE ANLI ILE TATLI SERT - 2017-2018'
+    grup: 'MUGE ANLI ILE TATLI SERT'
+    logo: ''
+    playlist_id: 'PLFkkEhr_4KKR2HOU7FL-uJ4sR4wl-kGht'
+    aktif: true
+    - ad: 'MUGE ANLI ILE TATLI SERT - 2019-2020'
+    grup: 'MUGE ANLI ILE TATLI SERT'
+    logo: ''
+    playlist_id: 'PLFkkEhr_4KKT-cgPCqj4KM_lRjknTTvJU'
+    aktif: true
+    - ad: 'MUGE ANLI ILE TATLI SERT - 2021-2022'
+    grup: 'MUGE ANLI ILE TATLI SERT'
+    logo: ''
+    playlist_id: 'PLFkkEhr_4KKQVEsiFvoZ8F4oexKehphg7'
+    aktif: true
+    - ad: 'MUGE ANLI ILE TATLI SERT - 2023-2024'
+    grup: 'MUGE ANLI ILE TATLI SERT'
+    logo: ''
+    playlist_id: 'PLFkkEhr_4KKSVoSF3dRCQBzvGFUPJOeDx'
+    aktif: true
 ayarlar:
-  hedef_dosya: "mugeanli.m3u"
-  test_dosya: "mugeanli_test.m3u"
-  worker_base: "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+  hedef_dosya: 'mugeanli.m3u'
+  test_dosya: 'mugeanli_test.m3u'
+  worker_base: 'https://mirti68.alwaysdata.net/youtube/youtube.php?ID='
   max_bolum: 0
