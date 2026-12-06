@@ -73,12 +73,26 @@ def norm_tr(text):
     return re.sub(r'\s+', ' ', t).strip()
 
 def parse_season_episode(name):
+    # 1. Sezon - 5.Bölüm / 2. Sezon - 12. Bölüm
     m = re.search(r'(\d+)\s*\.\s*Sezon\s*-\s*(\d+)\s*\.\s*Bölüm', name, re.IGNORECASE)
     if m:
         return int(m.group(1)), int(m.group(2))
+    # S02E05
     m = re.search(r'S(\d+)\s*E(\d+)', name, re.IGNORECASE)
     if m:
         return int(m.group(1)), int(m.group(2))
+    # Sezon 2 Bölüm 5
+    m = re.search(r'Sezon\s*(\d+).*?B[oö]l[uü]m\s*(\d+)', name, re.IGNORECASE)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    # Sadece Bölüm 21 -> S01E21 olarak kabul et
+    m = re.search(r'B[oö]l[uü]m\s*(\d+)', name, re.IGNORECASE)
+    if m:
+        return 1, int(m.group(1))
+    # Sadece 21.Bölüm
+    m = re.search(r'(\d+)\s*\.\s*B[oö]l[uü]m', name, re.IGNORECASE)
+    if m:
+        return 1, int(m.group(1))
     return None, None
 
 def load_yaml_manual():
@@ -128,14 +142,11 @@ def fetch_m3u(url):
     return normalize_m3u_lines(r.text.splitlines())
 
 def clean_old_groups(lines, series_list):
-    # YENİ: temizle + Sezon deseni de silinir
-    # Örn: BİZİMKİLER için temizle: "Sezon" -> 2.Sezon(1989-1990) grupları gider
     lines = normalize_m3u_lines(lines)
     out = []
     skip = False
     target_groups = set(str(s.get("group", "")).strip() for s in series_list)
 
-    # Her dizi için temizlenecek desenler
     temizle_list = []
     for s in series_list:
         t = str(s.get("temizle", "") or "").strip()
@@ -144,8 +155,6 @@ def clean_old_groups(lines, series_list):
                 if parca.strip():
                     temizle_list.append(norm_tr(parca.strip()))
 
-    # BİZİMKİLER'in eski sezon grupları için genel desen:
-    # 2.Sezon, 3.Sezon(1990-1991) gibi gruplar
     sezon_deseni = re.compile(r'^\d+\s*\.?\s*SEZON', re.IGNORECASE)
 
     for line in lines:
@@ -157,22 +166,17 @@ def clean_old_groups(lines, series_list):
 
             should_skip = g in target_groups
 
-            # 1. temizle: deseni grupta veya isimde geçiyorsa sil
             if not should_skip:
                 for t in temizle_list:
                     if t and (t in n_g or t in n_ch):
-                        # Ama bu, başka hedef grubun içindeki kayıt olmasın
                         if g not in target_groups:
                             should_skip = True
                             break
 
-            # 2. Sezon grubuysa ve hedef grup değilse sil
-            # Bu, fotoğraftaki 2 / 3 / 9 / 12.Sezon kalıntılarını siler
             if not should_skip and sezon_deseni.match(g.strip()):
                 if g not in target_groups:
                     should_skip = True
 
-            # 3. Eski isim bazlı temizlik
             if not should_skip:
                 for s in series_list:
                     a = norm_tr(str(s.get("aranacak", "") or ""))
@@ -217,8 +221,6 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
     if "logo:" in yaml_logo and "http" in yaml_logo:
         yaml_logo = yaml_logo[yaml_logo.rfind("http"):].strip()
 
-    # YENİ: aranacak boşsa filtre yok, hepsini al
-    # BİZİMKİLER tek dizi dosyası olduğu için bu gerekli
     aranacak = (aranacak or "").strip()
     if aranacak:
         aranacak_list = [norm_tr(x) for x in aranacak.split(",") if x.strip()]
@@ -236,7 +238,6 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
             continue
         raw_name = get_channel_name(line)
 
-        # Aranacak varsa filtrele, yoksa hepsini al
         if aranacak_list:
             n_raw = norm_tr(raw_name)
             n_group_src = norm_tr(get_group(line))
@@ -253,16 +254,23 @@ def make_records(src_lines, name, group, logo="", aranacak=""):
                 i = j
                 continue
 
+        # DÜZELTME BURADA: İsim her zaman korunur, asla sadece S01E01 olmaz
         sezon, bolum = parse_season_episode(raw_name)
         if sezon is not None:
-            new_name = f"{name} S{sezon:02d} E{bolum:02d}"
+            new_name = f"{name} S{sezon:02d}E{bolum:02d}"
         else:
-            if not raw_name:
+            # Sezon/Bölüm bulunamadıysa ham ismi atma, dizi adını başına ekle
+            # Örn: raw = "21" -> "BİZİMKİLER S01E21"
+            # raw = "Bizimkiler 21" -> "BİZİMKİLER S01E21"
+            m_num = re.search(r'(\d+)', raw_name)
+            if m_num:
+                new_name = f"{name} S01E{int(m_num.group(1)):02d}"
+            elif raw_name:
+                # Numara bile yoksa ismi silme
+                new_name = f"{name} - {raw_name}"
+            else:
                 i += 1
                 continue
-            # Kaynakta isim Bizimkiler.21.Bolum gibi ise
-            # grup adını tekrar etme, sadece bölüm kısmını al
-            new_name = f"{name} - {raw_name}"
 
         final_logo = yaml_logo if yaml_logo else get_source_logo(line)
         new_inf = (
