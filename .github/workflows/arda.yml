@@ -2,21 +2,17 @@ name: YTFILIM macDENEME
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 */6 * * *"
 
 permissions:
   contents: write
 
-concurrency:
-  group: ytfilim-deneme
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Repoyu çek
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Python kur
@@ -24,22 +20,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Film listesini güncelle
-        run: python mac.py
-
-      - name: Test dosyasını göster
+      - name: Bagimliliklari kur
         run: |
-          echo "---- TEST DOSYASI ----"
-          ls -lh ytfilm_test.m3u
-          echo "---- YOUTUBE FILMLERI SAYISI ----"
-          grep -c "YOUTUBE FİLMLERİ" ytfilm_test.m3u || echo "Grup bulunamadı"
-          echo "---- İLK 10 FILM ----"
-          grep "YOUTUBE FİLMLERİ" ytfilm_test.m3u | head -n 10
+          python -m pip install --upgrade pip
+          pip install requests
 
-      - name: Test dosyasını repoya at
+      - name: Run python mac.py
+        run: |
+          python mac.py
+
+      - name: Degisikligi pushla
         run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "mirti68@users.noreply.github.com"
-          git add ytfilm_test.m3u
-          git commit -m "YTFILIM DENEME - test dosyası güncellendi" || echo "Değişiklik yok"
+          git add -A
+          git diff --cached --quiet || git commit -m "YTFILIM macDENEME guncelle"
           git push
