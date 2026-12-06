@@ -1,4 +1,4 @@
-name: 【entity-ATV¦canonical_name=ATV】 Guncelle
+name: ATV Guncelle
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  【entity-atv¦canonical_name=ATV】:
+  atv:
     runs-on: ubuntu-latest
     steps:
       - name: Repo'yu cek
@@ -21,36 +21,33 @@ jobs:
           python-version: "3.11"
 
       - name: Bagimliliklari kur
-        run: pip install requests pyyaml yt-dlp
+        run: |
+          pip install requests pyyaml yt-dlp
+          yt-dlp --version
+          python3 -c "import yaml; print('yaml OK')"
 
       - name: Dosya kontrolu
         run: |
-          echo "--- REPO ICERIGI ---"
           ls -lh
-          echo "--- GEREKLI DOSYALAR ---"
-          ls -lh atv_tr.py mugeanli.py mugeanli.yml || echo "[UYARI] Bir dosya eksik!"
-          echo "--- PYTHON ---"
-          python3 --version
-          pip list | grep -i -E "yaml|yt-dlp|requests" || true
+          echo "---"
+          ls -lh atv_tr.py mugeanli.py mugeanli.yml
+          echo "--- mugeanli.yml ilk 20 satir ---"
+          head -n 20 mugeanli.yml
 
-      - name: 【entity-ATV¦canonical_name=ATV】'yi kendi sitesinden cek
+      - name: ATV'yi kendi sitesinden cek
         continue-on-error: true
         run: |
-          python3 atv_tr.py
-          echo "--- KONTROL ATV ---"
-          ls -lh streams/ulusal/atv.m3u8 || echo "[UYARI] 【entity-atv¦canonical_name=ATV】.m3u8 olusmadı"
-          head -n 10 streams/ulusal/【entity-atv¦canonical_name=ATV】.m3u8 || true
+          python3 atv_tr.py || echo "[UYARI] atv_tr.py hata verdi, Muge Anli'ya devam ediliyor"
+          ls -lh streams/ulusal/atv.m3u8 || echo "[UYARI] atv.m3u8 olusmadi"
+          head -n 10 streams/ulusal/atv.m3u8 || true
 
-      - name: 【entity-Muge Anli¦canonical_name=Müge Anlı】 bolumlerini cek
+      - name: Muge Anli bolumlerini cek
         run: |
           python3 mugeanli.py
-          echo "--- KONTROL 【entity-MUGE ANLI¦canonical_name=Müge Anlı】 ---"
+          echo "--- KONTROL ---"
           ls -lh mugeanli.m3u mugeanli_test.m3u
-          head -n 20 mugeanli.m3u
-          echo "--- SATIR SAYISI ---"
           wc -l mugeanli.m3u
-          echo "--- EXTINF SAYISI ---"
-          grep -c "#EXTINF" mugeanli.m3u || echo "0"
+          head -n 20 mugeanli.m3u
 
       - name: Degisikligi commit et
         run: |
