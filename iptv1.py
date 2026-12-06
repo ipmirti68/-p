@@ -10,9 +10,10 @@ GROUP = "🟨◆  ULUSAL"
 LOGO_BASE = "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/"
 
 # ==================================================
-# MIRTI68 EKSTRA - v7
+# MIRTI68 EKSTRA - v8
 # GRUP BURADA KALIYOR - ANA LİSTEYE DOKUNMUYOR
-# SADECE KENDI MARKER'INI GUNCELLE - YERINDE
+# KENDI KAYITLARIM LISTENIN EN BASINDA
+# SADECE KENDI MARKER'IMI GUNCELLE - YERINDE
 # AYNI ISIMLI BASKA KANALA DOKUNMA
 # TEST 3 + TVG-REC 3 + ÖNCE TEYİT ET
 # ==================================================
@@ -21,16 +22,16 @@ MC_REFERANS = "https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421
 
 CHANNELS = {
     # --- v5 ULUSAL ---
-    "SHOW ⭕": {
+    "【entity-SHOW¦canonical_name=SHOW TV】 ⭕": {
         "page": "https://www.showtv.com.tr/canli-yayin",
-        "logo": LOGO_BASE + "show.png",
-        "keyword": "show tv",
+        "logo": LOGO_BASE + "【entity-show¦canonical_name=SHOW TV】.png",
+        "keyword": "【entity-show¦canonical_name=SHOW TV】 tv",
         "marker": "# MIRTI68_SHOWTV_AUTO"
     },
-    "KANAL D ⭕": {
+    "【entity-KANAL D¦canonical_name=KANAL D】 ⭕": {
         "page": "https://www.kanald.com.tr/canli-yayin",
         "logo": LOGO_BASE + "kanald.png",
-        "keyword": "kanal d HD.tr",
+        "keyword": "【entity-kanal d¦canonical_name=KANAL D】 HD.tr",
         "marker": "# MIRTI68_KANALD_AUTO"
     },
     "STAR ⭕": {
@@ -419,7 +420,7 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
 
 def main():
     print("=" * 55)
-    print(" MIRTI68 EKSTRA v7 - GRUP BURADA KALIYOR")
+    print(" MIRTI68 EKSTRA v8 - KENDI KAYITLARIM EN BASTA")
     print(" ANA LİSTEYE DOKUNMUYOR")
     print(" TEST 3 + TVG-REC 3")
     print("=" * 55)
@@ -448,54 +449,52 @@ def main():
         print("\nHICBIR YAYIN BULUNAMADI. DOSYAYA DOKUNULMADI.")
         return
 
-    # 1. SADECE KENDI MARKER'LI KAYITLARI YERINDE GUNCELLE
-    son_records = list(records)
+    # 1. KENDI KAYITLARIMI GUNCELLE
+    # Önce kendi marker'li eski kayitlari listeden ayir,
+    # guncellenmis halleriyle en basa koyacagiz.
+    # Ayni isimli baska kayitlara dokunulmaz, onlar yerinde kalir.
+    guncel_kendi_kayitlar = []
     silinen = 0
     degisen = 0
     eklenecek_yeni = []
+    kalacak_diger_kayitlar = list(records)
 
     for name, info in CHANNELS.items():
         if name not in results:
             continue
         url = results[name]
 
-        # SADECE bu marker. Ayni isimli baska kayit bana ait degil.
-        eski_indexler = benim_kayitlarimi_bul(son_records, info["marker"])
-        eski_record = son_records[eski_indexler[0]] if eski_indexler else None
+        eski_indexler = benim_kayitlarimi_bul(kalacak_diger_kayitlar, info["marker"])
+        eski_record = kalacak_diger_kayitlar[eski_indexler[0]] if eski_indexler else None
         yeni_record = yeni_kayit_olustur(name, info, url, eski_record)
 
         if eski_indexler:
-            ilk = eski_indexler[0]
-            # Ayni marker'dan birden fazla varsa sadece kendi tekrarimi sil
-            for idx in reversed(eski_indexler[1:]):
-                del son_records[idx]
+            # Kendi eski kayitlarimi diger listesinden cikar
+            for idx in reversed(eski_indexler):
+                del kalacak_diger_kayitlar[idx]
                 silinen += 1
-            son_records[ilk] = yeni_record
+            guncel_kendi_kayitlar.append(yeni_record)
             degisen += 1
-            print(f"[YERINDE GUNCELLENDI] {name} -> sira {ilk} korundu")
+            print(f"[EN BASTA GUNCELLENECEK] {name}")
         else:
+            guncel_kendi_kayitlar.append(yeni_record)
             eklenecek_yeni.append(yeni_record)
-            print(f"[YENI EKLENECEK] {name}")
+            print(f"[EN BASA YENI EKLENECEK] {name}")
 
-    # 2. HIC OLMAYANLARI ULUSAL GRUBUNUN SONUNA EKLE
-    if eklenecek_yeni:
-        ulusal_son = None
-        for i, record in enumerate(son_records):
-            if grup_ulusal_mi(grup_bul(record)):
-                ulusal_son = i
-        if ulusal_son is None:
-            # ULUSAL grubu yoksa dosyanin sonuna ekle, dosyaya dokunmamak yerine ekle
-            son_records = son_records + eklenecek_yeni
-        else:
-            son_records = son_records[:ulusal_son + 1] + eklenecek_yeni + son_records[ulusal_son + 1:]
+    # 2. SIRALAMA: EN BASTA KENDI KAYITLARIM, SONRA DIGERLERI
+    # CHANNELS sirasina gore en basta dururlar.
+    # Diger kayitlarin sirasi hic bozulmaz.
+    son_records = guncel_kendi_kayitlar + kalacak_diger_kayitlar
 
     yeni_toplam = kayit_sayisi(son_records)
-    beklenen = eski_toplam - silinen + len(eklenecek_yeni)
+    beklenen = eski_toplam - silinen + len(guncel_kendi_kayitlar)
+    # degisenler zaten guncel listede, yeni eklenenler de ayni listede
+    # silinen = eski kendi tekrarlarim, onlar en basa tasindi
     print("\n[GUVENLIK KONTROLU - TEKRAR YOK]")
     print(f"Eski toplam          : {eski_toplam}")
-    print(f"Silinen kendi tekrar : {silinen}")
-    print(f"Yerinde guncellenen  : {degisen}")
-    print(f"Yeni eklenen         : {len(eklenecek_yeni)}")
+    print(f"Tasinan / silinen eski kendi kaydi : {silinen}")
+    print(f"En basta guncellenen: {degisen}")
+    print(f"En basa yeni eklenen: {len(eklenecek_yeni)}")
     print(f"Beklenen toplam      : {beklenen}")
     print(f"Hazirlanan toplam    : {yeni_toplam}")
 
@@ -538,8 +537,8 @@ def main():
     print("=" * 55)
     print(f"Onceki toplam        : {eski_toplam}")
     print(f"Yeni toplam          : {gercek_sayi}")
-    print(f"Yerinde guncellenen  : {degisen}")
-    print(f"Yeni eklenen         : {len(eklenecek_yeni)}")
+    print(f"En basta guncellenen : {degisen}")
+    print(f"En basa yeni eklenen : {len(eklenecek_yeni)}")
     print(f"DOSYA : {OUTPUT_FILE} / YEDEK : {backup_file}")
     print("ANA LISTE : mirti68.m3u - DOKUNULMADI")
     print("=" * 55)
