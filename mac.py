@@ -2,7 +2,7 @@ from pathlib import Path
 import requests
 
 API_URL = "https://macizle1.com/api/channels"
-OUTPUT_FILE = Path("tv247tr.m3u")
+OUTPUT_FILE = Path("mirti.m3u")
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0",
