@@ -1,0 +1,18 @@
+kaynaklar:
+    - ad: "MUGE ANLI ILE TATLI SERT - BOLUMER"
+    grup: "🎭◆ MUGE ANLI ILE TATLI SERT ⭕"
+    logo: ""
+    playlist_id: "PLFkkEhr_4KKROz00sIRknckHWiUjK7pL0"
+    kaynak_url: "https://www.youtube.com/playlist?list=PLFkkEhr_4KKROz00sIRknckHWiUjK7pL0"
+
+    - ad: "MUGE ANLI ILE TATLI SERT - 2017-2018"
+    grup: "🎭◆ MUGE ANLI ILE TATLI SERT ⭕"
+    logo: ""
+    playlist_id: "PLFkkEhr_4KKR2HOU7FL-uJ4sR4wl-kGht"
+    kaynak_url: "https://www.youtube.com/playlist?list=PLFkkEhr_4KKR2HOU7FL-uJ4sR4wl-kGht"
+
+ayarlar:
+  hedef_dosya: "mugeanli.m3u"
+  test_dosya: "mugeanli_test.m3u"
+  worker_base: "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+  max_bolum: 0
