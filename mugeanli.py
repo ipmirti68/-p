@@ -13,7 +13,7 @@ import json
 
 TEST_FILE = "mugeanli_test.m3u"
 HEDEF_DOSYA = "mugeanli.m3u"
-WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+WORKER_BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
 GRUP = "MUGE ANLI ILE TATLI SERT"
 
 # ad, playlist_id - alt alta, yeni sezon eklemek icin buraya satir ekle
