@@ -8,8 +8,8 @@ OUTPUT_FILE = "mirti68.m3u"
 GROUP = "🟨◆  ULUSAL"
 
 # ==================================================
-# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v5
-# AYNI KANAL TEKRAR EKLENMEZ - YERINDE GUNCELLENIR
+# MIRTI68 ULUSAL OTOMATIK GUNCELLEYICI v6
+# TEKRAR YOK - YERINDE GUNCELLE - SIRA KORUNUR
 # TEST 3 + TVG-REC 3
 # ==================================================
 
@@ -76,6 +76,15 @@ def temizle(text):
 def normalize_marker(text):
     return re.sub(r'\s+', '', (text or '').strip().upper())
 
+def normalize_isim(text):
+    # SHOW ⭕ / SHOW / Show Tv -> SHOW
+    t = (text or '').upper()
+    t = re.sub(r'[^A-Z0-9 ]', ' ', t)
+    t = re.sub(r'\s+', ' ', t).strip()
+    # TV eki varyasyonlarini birlestir: SHOW TV -> SHOW
+    t = re.sub(r'\s+TV$', '', t)
+    return t
+
 def extinf_satiri(line):
     return line.lstrip().startswith("#EXTINF:")
 
@@ -114,7 +123,7 @@ def marker_bul(record):
     return None
 
 def kayit_sayisi(records):
-    return sum(1 for record in records if any(extinf_satiri(line) for line in record))
+    return sum(1 for record in records if any(extinf_satiri(x) for x in record))
 
 # ==================================================
 # TEST 3 + TVG-REC 3
@@ -178,16 +187,24 @@ def dosyayi_oku():
         raise ValueError("M3U basligi bulunamadi!")
     return (baslik, records, "utf-8-sig" if bom else "utf-8", newline)
 
-def eski_kayit_bul(records, marker):
-    hedef = normalize_marker(marker)
+def eski_kayit_bul(records, marker, name):
+    hedef_marker = normalize_marker(marker)
+    hedef_isim = normalize_isim(name)
     for record in records:
         m = marker_bul(record)
-        if m and normalize_marker(m) == hedef:
+        if m and normalize_marker(m) == hedef_marker:
+            return record
+    # Marker yoksa isim + ULUSAL grubu ile bul
+    # Bu, eski marker'siz kayitlarin tekrar olmasini engeller
+    for record in records:
+        if not grup_ulusal_mi(grup_bul(record)):
+            continue
+        if normalize_isim(isim_bul(record)) == hedef_isim:
             return record
     return None
 
-def eski_url_bul(records, marker):
-    record = eski_kayit_bul(records, marker)
+def eski_url_bul(records, marker, name):
+    record = eski_kayit_bul(records, marker, name)
     if not record:
         return None
     for line in reversed(record):
@@ -298,7 +315,7 @@ def yeni_kayit_olustur(name, info, url, eski_record=None):
 # ==================================================
 def main():
     print("=" * 55)
-    print(" MIRTI68 ULUSAL v5 - TEKRAR YOK, YERINDE GUNCELLE")
+    print(" MIRTI68 ULUSAL v6 - TEKRAR YOK, YERINDE GUNCELLE")
     print(" TEST 3 + TVG-REC 3")
     print("=" * 55)
     baslik, records, encoding, newline = dosyayi_oku()
@@ -312,7 +329,7 @@ def main():
         print(f"KANAL: {name}")
         url = get_link(info["page"], info["keyword"]) if not info.get("direct") else info["direct"]
         if not url:
-            url = eski_url_bul(records, info["marker"])
+            url = eski_url_bul(records, info["marker"], name)
             if url:
                 print("[ESKI YAYIN KORUNDU - YERINDE GUNCELLENECEK]")
             else:
@@ -326,48 +343,68 @@ def main():
         print("\nHICBIR YAYIN BULUNAMADI. DOSYAYA DOKUNULMADI.")
         return
 
-    # 1. ONCE AYNI MARKERLI ESKI KAYITLARI LISTEDEN CIKAR
-    # Bu, daha once birikmis tekrarlari da tek seferde temizler.
-    guncellenecek_markerlar = {normalize_marker(CHANNELS[n]["marker"]) for n in results}
-    temiz_records = []
+    # 1. HER KANAL ICIN ESKI KONUMU BUL
+    # Ayni kanal hem marker'li hem marker'siz varsa ikisini de sil
+    son_records = list(records)
     silinen = 0
-    for record in records:
-        m = marker_bul(record)
-        if m and normalize_marker(m) in guncellenecek_markerlar:
-            silinen += 1
-            continue
-        temiz_records.append(record)
+    degisen = 0
+    eklenecek_yeni = []  # Listede hic olmayanlar icin
 
-    # 2. YENI KAYITLARI HAZIRLA
-    yeni_kayitlar = []
     for name, info in CHANNELS.items():
         if name not in results:
             continue
-        eski_record = eski_kayit_bul(records, info["marker"])
-        yeni_kayitlar.append(yeni_kayit_olustur(name, info, results[name], eski_record))
-        print(f"[GUNCELLENECEK] {name}")
+        url = results[name]
+        hedef_marker = normalize_marker(info["marker"])
+        hedef_isim = normalize_isim(name)
 
-    # 3. ULUSAL GRUBUNUN ILK KAYDINI BUL
-    ulusal_index = None
-    for i, record in enumerate(temiz_records):
-        if grup_ulusal_mi(grup_bul(record)):
-            ulusal_index = i
-            break
+        # Bu kanala ait tum eski kayitlarin indexleri
+        eski_indexler = []
+        for idx, record in enumerate(son_records):
+            m = marker_bul(record)
+            if m and normalize_marker(m) == hedef_marker:
+                eski_indexler.append(idx)
+                continue
+            if grup_ulusal_mi(grup_bul(record)) and normalize_isim(isim_bul(record)) == hedef_isim:
+                eski_indexler.append(idx)
 
-    if ulusal_index is None:
-        print("\n[UYARI] ULUSAL grubu bulunamadi. DOSYAYA DOKUNULMADI.")
-        return
+        eski_record = son_records[eski_indexler[0]] if eski_indexler else None
+        yeni_record = yeni_kayit_olustur(name, info, url, eski_record)
 
-    son_records = temiz_records[:ulusal_index] + yeni_kayitlar + temiz_records[ulusal_index:]
+        if eski_indexler:
+            # Ilk eski konumuna yeni kaydi koy, diger tekrarlari sil
+            # Tersten sil ki indexler kaymasin
+            ilk = eski_indexler[0]
+            for idx in reversed(eski_indexler[1:]):
+                del son_records[idx]
+                silinen += 1
+            son_records[ilk] = yeni_record
+            degisen += 1
+            print(f"[YERINDE GUNCELLENDI] {name} -> sira {ilk} korundu")
+        else:
+            eklenecek_yeni.append(yeni_record)
+            print(f"[YENI EKLENECEK] {name}")
 
-    # GUVENLIK KONTROLU - TEKRAR YOK
-    # Yeni toplam = Eski toplam - silinen tekrarlar + yeni eklenenler olmali
+    # 2. HIC OLMAYANLARI ULUSAL GRUBUNUN SONUNA EKLE (en uste degil)
+    if eklenecek_yeni:
+        ulusal_son = None
+        for i, record in enumerate(son_records):
+            if grup_ulusal_mi(grup_bul(record)):
+                ulusal_son = i
+        if ulusal_son is None:
+            print("\n[UYARI] ULUSAL grubu bulunamadi. DOSYAYA DOKUNULMADI.")
+            return
+        # ULUSAL grubunun son kaydindan sonraya ekle
+        son_records = son_records[:ulusal_son + 1] + eklenecek_yeni + son_records[ulusal_son + 1:]
+
+    # GUVENLIK KONTROLU
     yeni_toplam = kayit_sayisi(son_records)
-    beklenen = eski_toplam - silinen + len(yeni_kayitlar)
+    beklenen = eski_toplam - silinen + len(eklenecek_yeni)
+    # degisenler sayiyi degistirmez, sadece yerinde degisir
     print("\n[GUVENLIK KONTROLU - TEKRAR YOK]")
     print(f"Eski toplam          : {eski_toplam}")
-    print(f"Silinen eski / tekrar: {silinen}")
-    print(f"Eklenen yeni         : {len(yeni_kayitlar)}")
+    print(f"Silinen tekrar       : {silinen}")
+    print(f"Yerinde guncellenen  : {degisen}")
+    print(f"Yeni eklenen         : {len(eklenecek_yeni)}")
     print(f"Beklenen toplam      : {beklenen}")
     print(f"Hazirlanan toplam    : {yeni_toplam}")
 
@@ -410,9 +447,10 @@ def main():
     print("=" * 55)
     print(f"Onceki toplam kanal    : {eski_toplam}")
     print(f"Yeni toplam kanal      : {gercek_sayi}")
-    print(f"Temizlenen tekrar     : {silinen - len(yeni_kayitlar) if silinen > len(yeni_kayitlar) else 0}")
-    print(f"Guncellenen kanal     : {len(yeni_kayitlar)}")
-    print(f"GRUP: {GROUP} - YENILER EN USTTE")
+    print(f"Temizlenen tekrar     : {silinen}")
+    print(f"Yerinde guncellenen   : {degisen}")
+    print(f"Yeni eklenen          : {len(eklenecek_yeni)}")
+    print(f"GRUP: {GROUP} - SIRA KORUNDU")
     print(f"DOSYA : {OUTPUT_FILE} / YEDEK : {backup_file}")
     print("=" * 55)
 
