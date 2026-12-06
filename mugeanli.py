@@ -1,91 +1,113 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-MUGE ANLI - PLAYLIST -> M3U - YAML'SIZ
-Playlist ID'ler py icinde, yaml dosyasi yok
-mugeanli_test.m3u -> kontrol -> mugeanli.m3u
-"""
-
-import re
-import shutil
 import subprocess
-import json
+import urllib.request
+import os
+import glob
 
-TEST_FILE = "mugeanli_test.m3u"
-HEDEF_DOSYA = "mugeanli.m3u"
-WORKER_BASE = "https://yt.alenkara.workers.dev/YouTube.php?ID="
-GRUP = "MUGE ANLI ILE TATLI SERT"
+CHANNEL_ID = "mugeanliatv"
+PLAYLIST_URL = f"https://www.youtube.com/@{CHANNEL_ID}/videos"
+OUTPUT_DIR = "channels"
+ARSIV_SAYISI = 20  # kac bolum arsivde kalsin
 
-# ad, playlist_id - alt alta, yeni sezon eklemek icin buraya satir ekle
-KAYNAKLAR = [
-    ("MUGE ANLI ILE TATLI SERT - BOLUMER", "PLFkkEhr_4KKROz00sIRknckHWiUjK7pL0"),
-    ("MUGE ANLI ILE TATLI SERT - 2017-2018", "PLFkkEhr_4KKR2HOU7FL-uJ4sR4wl-kGht"),
-    ("MUGE ANLI ILE TATLI SERT - 2019-2020", "PLFkkEhr_4KKT-cgPCqj4KM_lRjknTTvJU"),
-    ("MUGE ANLI ILE TATLI SERT - 2021-2022", "PLFkkEhr_4KKQVEsiFvoZ8F4oexKehphg7"),
-    ("MUGE ANLI ILE TATLI SERT - 2023-2024", "PLFkkEhr_4KKSVoSF3dRCQBzvGFUPJOeDx"),
-]
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+COOKIES = "cookies.txt" if os.path.exists("cookies.txt") else None
 
-def playlist_videolarini_al(playlist_id):
-    url = f"https://www.youtube.com/playlist?list={playlist_id}"
+def get_arsiv_list():
+    print("Arsiv listesi aliniyor...")
     cmd = [
         "yt-dlp",
         "--flat-playlist",
-        "--dump-json",
-        "--no-warnings",
-        url
+        "--playlist-end", str(ARSIV_SAYISI),
+        "--print", "%(id)s|%(title)s",
+        "--no-playlist",
+        PLAYLIST_URL
     ]
-    out = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
-    videolar = []
-    for satir in out.stdout.splitlines():
-        satir = satir.strip()
-        if not satir.startswith("{"):
+    if COOKIES:
+        cmd[1:1] = ["--cookies", COOKIES]
+
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if result.returncode != 0:
+        print(f"Arsiv hatasi: {result.stderr.strip()[-400:]}")
+        return []
+
+    liste = []
+    for line in result.stdout.strip().splitlines():
+        if "|" not in line:
             continue
-        try:
-            j = json.loads(satir)
-        except Exception:
-            continue
-        vid = j.get("id", "")
-        baslik = j.get("title", "")
-        if vid and baslik:
-            videolar.append((vid, baslik))
-    return videolar
+        vid, title = line.split("|", 1)
+        liste.append({"id": vid.strip(), "title": title.strip()})
+    return liste
 
-def isim_temizle(baslik):
-    baslik = baslik.replace(",", " ").replace("\n", " ").replace("\r", " ")
-    baslik = re.sub(r"\s+", " ", baslik).strip()
-    if len(baslik) > 120:
-        baslik = baslik[:120].strip()
-    return baslik
+def fetch_video(video, index):
+    vid = video["id"]
+    # basliktan temiz isim
+    isim = video["title"].upper().replace("MÜGE ANLI İLE TATLI SERT", "").strip()
+    if not isim:
+        isim = f"MUGE ANLI BOLUM {index}"
+    dosya_id = f"muge_anli_arsiv_{index:02d}"
+    print(f"[{index}] {isim} -> {vid}")
 
-def main():
-    satirlar = []
-    satirlar.append('#EXTM3U x-tvg-url="https://raw.githubusercontent.com/ipmirti68/epg/main/epg.xml"')
-    satirlar.append("")
+    cmd = [
+        "yt-dlp", "-g",
+        "--extractor-args", "youtube:player_client=web_embedded,android",
+        "-f", "95/94/93/best[height<=720][vcodec^=avc1]/best",
+        "--no-playlist",
+        f"https://www.youtube.com/watch?v={vid}"
+    ]
+    if COOKIES:
+        cmd[1:1] = ["--cookies", COOKIES]
 
-    gorulen_id = set()
-    toplam = 0
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        if result.returncode != 0:
+            print(f"  Atlandi, acilmiyor.")
+            return None
 
-    for ad, pid in KAYNAKLAR:
-        print(f"[OKUNUYOR] {ad} -> {pid}")
-        videolar = playlist_videolarini_al(pid)
-        print(f"[BILGI] {len(videolar)} video bulundu: {ad}")
+        urls = result.stdout.strip().splitlines()
+        if not urls:
+            return None
 
-        for vid, baslik in videolar:
-            if vid in gorulen_id:
+        req = urllib.request.Request(urls[0], headers={"User-Agent": "Mozilla/5.0"})
+        manifest = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+
+        cleaned = []
+        for line in manifest.splitlines():
+            if not line.strip():
                 continue
-            gorulen_id.add(vid)
-            temiz = isim_temizle(baslik)
-            url = f"{WORKER_BASE}{vid}"
-            satirlar.append(f'#EXTINF:-1 tvg-id="" tvg-logo="" group-title="{GRUP}",{temiz}')
-            satirlar.append(url)
-            toplam += 1
+            if line.startswith("#EXT-X-CUEPOINT"):
+                continue
+            if line.startswith("#EXT-X-DATERANGE"):
+                continue
+            if line.startswith("#EXT-X-DISCONTINUITY"):
+                continue
+            cleaned.append(line)
 
-    with open(TEST_FILE, "w", encoding="utf-8") as f:
-        f.write("\n".join(satirlar) + "\n")
+        if len(cleaned) < 5:
+            return None
 
-    print(f"[BILGI] TEST yazildi: {TEST_FILE} - {toplam} bolum")
-    shutil.copyfile(TEST_FILE, HEDEF_DOSYA)
-    print(f"[TAMAM] {HEDEF_DOSYA} olusturuldu - {toplam} bolum")
+        path = os.path.join(OUTPUT_DIR, f"{dosya_id}.m3u8")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(cleaned) + "\n")
+        return {"name": isim, "file": f"channels/{dosya_id}.m3u8"}
+    except Exception as e:
+        print(f"  Hata: {e}")
+        return None
+
+def clean_old_arsiv():
+    for path in glob.glob(os.path.join(OUTPUT_DIR, "muge_anli_arsiv_*.m3u8")):
+        os.remove(path)
+    print("Eski arsiv temizlendi.")
 
 if __name__ == "__main__":
-    main()
+    clean_old_arsiv()
+    arsiv = get_arsiv_list()
+
+    master = ["#EXTM3U"]
+    for i, video in enumerate(arsiv, start=1):
+        out = fetch_video(video, i)
+        if out:
+            master.append(f'#EXTINF:-1 tvg-name="{out["name"]}" group-title="MUGE ANLI ARSIV",{out["name"]}')
+            master.append(out["file"])
+
+    with open("youtube.m3u", "w", encoding="utf-8") as f:
+        f.write("\n".join(master) + "\n")
+    print("Arsiv tamam!")
