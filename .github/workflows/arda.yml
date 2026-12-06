@@ -27,13 +27,13 @@ jobs:
       - name: Run mugeanli.py
         run: python mugeanli.py
 
-      - name: Commit and push atv.m3u
+      - name: Commit and push atv2.m3u
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add atv.m3u
+          git add atv2.m3u
           if ! git diff --staged --quiet; then
-            git commit -m "Update atv.m3u - Muge Anli"
+            git commit -m "Update atv2.m3u - Muge Anli"
             git push
           else
             echo "Degisiklik yok, commit atlandi."
