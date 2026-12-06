@@ -1,4 +1,4 @@
-name: YTFILIM DENEME
+name: YTFILIM macDENEME
 
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
           python-version: "3.11"
 
       - name: Film listesini güncelle
-        run: python ytfilim.py
+        run: python mac.py
 
       - name: Test dosyasını göster
         run: |
