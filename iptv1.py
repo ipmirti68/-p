@@ -6,7 +6,7 @@ import shutil
 import requests
 
 OUTPUT_FILE = "mirti68.m3u"
-GROUP = "🟨◆  ULUSAL"
+GROUP = "🟨◆  ULUSAL⭕"
 LOGO_BASE = "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/"
 
 # ==================================================
@@ -22,16 +22,16 @@ MC_REFERANS = "https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421
 
 CHANNELS = {
     # --- v5 ULUSAL ---
-    "【entity-SHOW¦canonical_name=SHOW TV】 ⭕": {
+    "SHOW  ⭕": {
         "page": "https://www.showtv.com.tr/canli-yayin",
-        "logo": LOGO_BASE + "【entity-show¦canonical_name=SHOW TV】.png",
-        "keyword": "【entity-show¦canonical_name=SHOW TV】 tv",
+        "logo": LOGO_BASE + "SHOW TV.png",
+        "keyword": "show tv",
         "marker": "# MIRTI68_SHOWTV_AUTO"
     },
-    "【entity-KANAL D¦canonical_name=KANAL D】 ⭕": {
+    "KANAL D ⭕": {
         "page": "https://www.kanald.com.tr/canli-yayin",
         "logo": LOGO_BASE + "kanald.png",
-        "keyword": "【entity-kanal d¦canonical_name=KANAL D】 HD.tr",
+        "keyword": "KANAL D HD.tr",
         "marker": "# MIRTI68_KANALD_AUTO"
     },
     "STAR ⭕": {
