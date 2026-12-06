@@ -352,11 +352,10 @@ def update_managed_block(lines, start, end, channel_id, entry, active_site):
 
 def insert_new_channel(lines, group, entry, channel_id):
     marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    # YERINDE GUNCELLEME GARANTISI: ayni marker varsa ASLA ekleme
     if find_managed_block(lines, channel_id):
         print(f"[ATLA - ZATEN VAR] {channel_id}")
         return False
-    # Ayni URL varsa ASLA ekleme
+
     new_url = ""
     for line in reversed(entry.splitlines()):
         if line.strip().startswith(("http://", "https://")):
@@ -367,38 +366,50 @@ def insert_new_channel(lines, group, entry, channel_id):
             if line.strip() == new_url:
                 print(f"[ATLA - URL VAR] {channel_id}")
                 return False
+
     new_block = entry.splitlines()
-    # Yeni kanalda da EXTINF satirina tvg-rec="3" ekle
     new_block[0] = ensure_tvg_rec(new_block[0], "3")
     new_block.insert(1, marker)
+
     blocks = parse_blocks(lines)
     matching_blocks = []
     hedef_norm = normalize_grup(group)
+    # Listede bulunan grubun TAM adını sakla
+    listede_olan_grup_adi = None
     for start, end in blocks:
         existing_group = parse_extinf_group(lines[start])
-        # REVIZE: birebir == yerine normalize ile karşılaştır
-        # Böylece 🟩◆ TABii SPOR ⚽ grubunu da bulur, içini silmez
         if normalize_grup(existing_group) == hedef_norm:
             matching_blocks.append((start, end))
+            if listede_olan_grup_adi is None:
+                listede_olan_grup_adi = existing_group
+
     if matching_blocks:
-        # REVIZE: GRUBUN EN ÜSTÜNE EKLE - sonuna değil
-        # Grubun ilk kanalının önüne yaz, grubun içi silinmez, sırası bozulmaz
+        # GRUP VARSA: entry'nin group-title'ını listede olan TAM ad ile değiştir
+        # Böylece "🟩◆ TABii SPOR ⚽" (tek boşluk) diye ikinci grup oluşmaz
+        # Grup yerinde kalır, yeni kanal grubun en üstüne girer
+        if listede_olan_grup_adi:
+            new_block[0] = re.sub(
+                r'group-title="[^"]*"',
+                f'group-title="{listede_olan_grup_adi}"',
+                new_block[0],
+                count=1
+            )
         insert_position = matching_blocks[0][0]
         lines[insert_position:insert_position] = new_block + [""]
-        print(f"[YENI EKLENDI - GRUP USTU] {group}")
+        print(f"[YENI EKLENDI - GRUP USTU] {listede_olan_grup_adi}")
     else:
-        # REVIZE: Grup yoksa EN ALTA değil, LİSTENİN EN ÜSTÜNE ekle
-        # İlk #EXTINF'in önüne yaz, header'ın altına
-        ilk_extinf = None
-        for i, l in enumerate(lines):
-            if l.startswith("#EXTINF:"):
-                ilk_extinf = i
-                break
-        if ilk_extinf is None:
-            lines.extend(new_block)
-        else:
-            lines[ilk_extinf:ilk_extinf] = new_block + [""]
-        print(f"[YENI GRUP EKLENDI - LISTE USTU] {group}")
+        # GRUP YOKSA: senin listendeki TAM ad ile en alta aç
+        # En üste değil, grubun yeri bir daha kaymasın diye
+        new_block[0] = re.sub(
+            r'group-title="[^"]*"',
+            f'group-title="{HEDEF_GRUP_TAM}"',
+            new_block[0],
+            count=1
+        )
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.extend(new_block)
+        print(f"[YENI GRUP EKLENDI - EN ALTA] {HEDEF_GRUP_TAM}")
     return True
 
 # ==================================================
