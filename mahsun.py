@@ -240,67 +240,6 @@ def get_andro_content():
 # GUVENLI M3U GUNCELLEME SISTEMI
 # ==================================================
 
-def parse_blocks(lines):
-    starts = [i for i, line in enumerate(lines) if line.startswith("#EXTINF:")]
-    blocks = []
-    for pos, start in enumerate(starts):
-        if pos + 1 < len(starts):
-            end = starts[pos + 1]
-        else:
-            end = len(lines)
-        blocks.append((start, end))
-    return blocks
-
-def parse_extinf_group(line):
-    match = re.search(r'group-title="([^"]*)"', line)
-    return match.group(1) if match else None
-
-def find_managed_block(lines, channel_id):
-    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    for start, end in parse_blocks(lines):
-        block = lines[start:end]
-        if marker in block:
-            return start, end
-    return None
-
-def update_managed_block(lines, start, end, channel_id, entry, active_site):
-    new_entry = entry.splitlines()
-    new_extinf = new_entry[0]
-    new_url = new_entry[-1]
-    block = lines[start:end]
-    block[0] = new_extinf
-    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    if marker not in block:
-        block.insert(1, marker)
-    referrer = f"#EXTVLCOPT:http-referrer={active_site}/"
-    referrer_found = False
-    for i, line in enumerate(block):
-        if line.startswith("#EXTVLCOPT:http-referrer="):
-            block[i] = referrer
-            referrer_found = True
-            break
-    if not referrer_found:
-        block.insert(2, referrer)
-    url_found = False
-    for i, line in enumerate(block):
-        if line.startswith(("http://", "https://")):
-            block[i] = new_url
-            url_found = True
-            break
-    if not url_found:
-        block.append(new_url)
-    lines[start:end] = block
-
-def insert_new_channel(lines, group, entry, channel_id):
-    new_block = entry.splitlines()
-    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    new_block.insert(1, marker)
-    blocks = parse_blocks(lines)
-    matching_blocks = []
-    for start, end in blocks:
-        existing_group = parse_extinf_group(lines[start])
-        if existing_group == group:
-            matching_blocks.append((start, end))
 # ==================================================
 # GUVENLI M3U GUNCELLEME SISTEMI
 # ==================================================
@@ -356,12 +295,25 @@ def find_managed_block(lines, channel_id):
             return start, end
     return None
 
+def find_all_managed_blocks(lines, channel_id):
+    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
+    found = []
+    for start, end in parse_blocks(lines):
+        if marker in lines[start:end]:
+            found.append((start, end))
+    return found
+
 def update_managed_block(lines, start, end, channel_id, entry, active_site):
     new_entry = entry.splitlines()
-    new_extinf = ensure_tvg_rec(new_entry[0], "3")
-    new_url = new_entry[-1]
+    new_url = ""
+    for line in reversed(new_entry):
+        if line.strip().startswith(("http://", "https://")):
+            new_url = line.strip()
+            break
     block = lines[start:end]
-    block[0] = new_extinf
+    # ESKI EXTINF KORUNUR: grup / isim / logo degismez, sadece tvg-rec guncellenir
+    # Boylece kanal baska gruba kaymaz, grup bosalmaz
+    block[0] = ensure_tvg_rec(block[0], "3")
     marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
     if marker not in block:
         block.insert(1, marker)
@@ -376,19 +328,34 @@ def update_managed_block(lines, start, end, channel_id, entry, active_site):
         block.insert(2, referrer)
     url_found = False
     for i, line in enumerate(block):
-        if line.startswith(("http://", "https://")):
+        if line.strip().startswith(("http://", "https://")):
             block[i] = new_url
             url_found = True
             break
-    if not url_found:
+    if not url_found and new_url:
         block.append(new_url)
     lines[start:end] = block
 
 def insert_new_channel(lines, group, entry, channel_id):
+    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
+    # YERINDE GUNCELLEME GARANTISI: ayni marker varsa ASLA ekleme
+    if find_managed_block(lines, channel_id):
+        print(f"[ATLA - ZATEN VAR] {channel_id}")
+        return False
+    # Ayni URL varsa ASLA ekleme
+    new_url = ""
+    for line in reversed(entry.splitlines()):
+        if line.strip().startswith(("http://", "https://")):
+            new_url = line.strip()
+            break
+    if new_url:
+        for line in lines:
+            if line.strip() == new_url:
+                print(f"[ATLA - URL VAR] {channel_id}")
+                return False
     new_block = entry.splitlines()
     # Yeni kanalda da EXTINF satirina tvg-rec="3" ekle
     new_block[0] = ensure_tvg_rec(new_block[0], "3")
-    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
     new_block.insert(1, marker)
     blocks = parse_blocks(lines)
     matching_blocks = []
@@ -397,15 +364,16 @@ def insert_new_channel(lines, group, entry, channel_id):
         if existing_group == group:
             matching_blocks.append((start, end))
     if matching_blocks:
-        # GRUBUN EN BASINA EKLE
-        insert_position = matching_blocks[0][0]
-        lines[insert_position:insert_position] = new_block
-        print(f"[YENI EKLENDI - GRUP BASI] {group}")
+        # GRUBUN EN SONUNA EKLE - grubun ici silinmez, sirasi bozulmaz
+        insert_position = matching_blocks[-1][1]
+        lines[insert_position:insert_position] = new_block + [""]
+        print(f"[YENI EKLENDI - GRUP SONU] {group}")
     else:
         if lines and lines[-1].strip():
             lines.append("")
         lines.extend(new_block)
         print(f"[YENI GRUP EKLENDI] {group}")
+    return True
 
 # ==================================================
 # ANA PROGRAM
@@ -442,6 +410,7 @@ def main():
     final_lines = [line for line in old_lines if not line.startswith("#EXTM3U")]
     updated = 0
     added = 0
+    cleaned = 0
     print("\n========================================")
     print("       GUVENLI GUNCELLEME BASLADI")
     print("========================================")
@@ -453,12 +422,21 @@ def main():
             update_managed_block(final_lines, start, end, channel_id, entry, active_site)
             updated += 1
             print(f"[GUNCELLENDI] {channel_name}")
+            # Ayni kanalin cift kalmis eski kopyasini sil, grubun diger kanallarina dokunma
+            all_blocks = find_all_managed_blocks(final_lines, channel_id)
+            if len(all_blocks) > 1:
+                for s2, e2 in reversed(all_blocks[1:]):
+                    del final_lines[s2:e2]
+                    cleaned += 1
+                    print(f"[ESKI KOPYA SILINDI] {channel_name}")
         else:
-            insert_new_channel(final_lines, group, entry, channel_id)
-            added += 1
+            ok = insert_new_channel(final_lines, group, entry, channel_id)
+            if ok:
+                added += 1
     old_channel_count = original_content.count("#EXTINF:")
     new_channel_count = sum(1 for line in final_lines if line.startswith("#EXTINF:"))
-    if new_channel_count < old_channel_count:
+    expected_min = old_channel_count - cleaned
+    if new_channel_count < expected_min:
         print("\nGUVENLIK HATASI!")
         print("Kanal sayisi azaldi.")
         print("Dosya yazilmadi.")
@@ -487,7 +465,7 @@ def main():
             check = f.read()
         if "#EXTM3U" not in check:
             raise ValueError("M3U basligi bulunamadi.")
-        if check.count("#EXTINF:") < old_channel_count:
+        if check.count("#EXTINF:") < expected_min:
             raise ValueError("Mevcut kanal sayisi korunamadi.")
         os.replace(temp_file, OUTPUT_FILENAME)
     except Exception as e:
@@ -501,6 +479,7 @@ def main():
     print("========================================")
     print(f"Guncellenen kanal : {updated}")
     print(f"Yeni eklenen kanal: {added}")
+    print(f"Eski kopya silinen: {cleaned}")
     print(f"Bulunan kanal     : {len(channels_result)}")
     print(f"Onceki kanal      : {old_channel_count}")
     print(f"Son kanal         : {new_channel_count}")
