@@ -238,11 +238,24 @@ def get_andro_content():
 
 # ==================================================
 
+
+
+
 # ==================================================
 # MIRTI68 MAHSUN - GUVENLI MARKER TABANLI M3U
+# ESKI KANALLARI KORUYAN SURUM
+# ==================================================
+
+import os
+import re
+
+
+# ==================================================
+# BLOK AYIRMA
 # ==================================================
 
 def parse_blocks(lines):
+
     starts = [
         i for i, line in enumerate(lines)
         if line.startswith("#EXTINF:")
@@ -251,6 +264,7 @@ def parse_blocks(lines):
     blocks = []
 
     for pos, start in enumerate(starts):
+
         if pos + 1 < len(starts):
             end = starts[pos + 1]
         else:
@@ -262,8 +276,47 @@ def parse_blocks(lines):
 
 
 def parse_extinf_group(line):
+
     match = re.search(r'group-title="([^"]*)"', line)
+
     return match.group(1) if match else None
+
+
+# ==================================================
+# MARKERSIZ KANALLARI KORUMA
+# ==================================================
+
+def get_unmanaged_snapshot(lines):
+
+    snapshot = []
+
+    for start, end in parse_blocks(lines):
+
+        block = lines[start:end]
+
+        managed = any(
+            line.startswith("#MIRTI68-MAHSUN-ID:")
+            for line in block
+        )
+
+        if not managed:
+            snapshot.append(tuple(block))
+
+    return snapshot
+
+
+def verify_unmanaged_snapshot(lines, snapshot):
+
+    current = get_unmanaged_snapshot(lines)
+
+    if current != snapshot:
+
+        print("[GUVENLIK] MARKERSIZ KANAL DEGISIKLIGI!")
+        return False
+
+    print("[GUVENLIK] ESKI KANALLAR AYNEN KORUNDU")
+
+    return True
 
 
 # ==================================================
@@ -273,6 +326,7 @@ def parse_extinf_group(line):
 def ensure_tvg_rec(extinf_line, rec_value="3"):
 
     if 'tvg-rec="' in extinf_line:
+
         return re.sub(
             r'tvg-rec="[^"]*"',
             f'tvg-rec="{rec_value}"',
@@ -280,6 +334,7 @@ def ensure_tvg_rec(extinf_line, rec_value="3"):
         )
 
     if 'group-title="' in extinf_line:
+
         return re.sub(
             r'(group-title="[^"]*")',
             rf'\1 tvg-rec="{rec_value}"',
@@ -288,6 +343,7 @@ def ensure_tvg_rec(extinf_line, rec_value="3"):
         )
 
     if 'tvg-logo="' in extinf_line:
+
         return re.sub(
             r'(tvg-logo="[^"]*")',
             rf'\1 tvg-rec="{rec_value}"',
@@ -332,7 +388,8 @@ def update_managed_block(
     new_entry = entry.splitlines()
 
     if not new_entry or not new_entry[0].startswith("#EXTINF:"):
-        print(f"[GECERSIZ KAYIT - ATLANDI] {channel_id}")
+
+        print(f"[GECERSIZ KAYIT] {channel_id}")
         return False
 
     new_extinf = ensure_tvg_rec(new_entry[0], "3")
@@ -346,12 +403,13 @@ def update_managed_block(
     )
 
     if not new_url:
-        print(f"[YENI URL BULUNAMADI - ATLANDI] {channel_id}")
+
+        print(f"[URL BULUNAMADI] {channel_id}")
         return False
 
     block = lines[start:end]
 
-    # Sadece kendi EXTINF satirini guncelle
+    # Yalnizca kendi EXTINF satirini guncelle
     block[0] = new_extinf
 
     marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
@@ -359,7 +417,7 @@ def update_managed_block(
     if marker not in block:
         block.insert(1, marker)
 
-    # Referer guncelle
+    # Referer
     referrer = f"#EXTVLCOPT:http-referrer={active_site}/"
 
     referrer_found = False
@@ -367,6 +425,7 @@ def update_managed_block(
     for i, line in enumerate(block):
 
         if line.startswith("#EXTVLCOPT:http-referrer="):
+
             block[i] = referrer
             referrer_found = True
             break
@@ -374,12 +433,13 @@ def update_managed_block(
     if not referrer_found:
         block.insert(2, referrer)
 
-    # Sadece kendi yayin adresini degistir
+    # Yalnizca ilk yayin adresini degistir
     url_found = False
 
     for i, line in enumerate(block):
 
         if line.startswith(("http://", "https://")):
+
             block[i] = new_url
             url_found = True
             break
@@ -387,7 +447,7 @@ def update_managed_block(
     if not url_found:
         block.append(new_url)
 
-    # Eski konumuna geri yaz
+    # Ayni konuma geri yaz
     lines[start:end] = block
 
     print(f"[AYNI YERDE GUNCELLENDI] {channel_id}")
@@ -396,7 +456,7 @@ def update_managed_block(
 
 
 # ==================================================
-# YENI KANALI ILGILI GRUBUN EN USTUNE EKLE
+# YENI KANALI GRUBUN EN USTUNE EKLE
 # ==================================================
 
 def insert_new_channel(lines, group, entry, channel_id):
@@ -404,24 +464,23 @@ def insert_new_channel(lines, group, entry, channel_id):
     new_block = entry.splitlines()
 
     if not new_block or not new_block[0].startswith("#EXTINF:"):
-        print(f"[GECERSIZ YENI KANAL - ATLANDI] {channel_id}")
+
+        print(f"[GECERSIZ YENI KANAL] {channel_id}")
         return False
 
     new_block[0] = ensure_tvg_rec(new_block[0], "3")
 
     marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
 
-    # Marker ekle
     if marker not in new_block:
         new_block.insert(1, marker)
 
-    # Ayni kanal daha once eklenmis mi?
+    # Ayni marker varsa tekrar ekleme
     if find_managed_block(lines, channel_id):
 
-        print(f"[ZATEN MEVCUT - TEKRAR EKLENMEDI] {channel_id}")
+        print(f"[ZATEN MEVCUT] {channel_id}")
         return False
 
-    # Ilgili grubu bul
     matching_blocks = []
 
     for start, end in parse_blocks(lines):
@@ -433,16 +492,14 @@ def insert_new_channel(lines, group, entry, channel_id):
 
     if matching_blocks:
 
-        # GRUBUN EN USTUNE EKLE
         insert_position = matching_blocks[0][0]
 
         lines[insert_position:insert_position] = new_block
 
-        print(f"[YENI KANAL - GRUP EN USTU] {group}")
+        print(f"[YENI KANAL GRUP BASINA EKLENDI] {group}")
 
     else:
 
-        # Grup bulunamazsa listenin sonuna ekle
         if lines and lines[-1].strip():
             lines.append("")
 
@@ -460,13 +517,12 @@ def insert_new_channel(lines, group, entry, channel_id):
 def main():
 
     print("========================================")
-    print("       MIRTI68 MAHSUN M3U GUNCELLEYICI")
+    print(" MIRTI68 MAHSUN GUVENLI GUNCELLEYICI")
     print("========================================")
 
     if not os.path.isfile(OUTPUT_FILENAME):
 
-        print("HATA: mirti68.m3u bulunamadi.")
-        print("Dosyaya dokunulmadi.")
+        print("HATA: M3U DOSYASI BULUNAMADI")
         return
 
     # ==================================================
@@ -478,26 +534,46 @@ def main():
         with open(
             OUTPUT_FILENAME,
             "r",
-            encoding="utf-8-sig"
+            encoding="utf-8-sig",
+            newline=""
         ) as f:
 
             original_content = f.read()
 
     except Exception as e:
 
-        print(f"Dosya okunamadi: {e}")
+        print(f"DOSYA OKUMA HATASI: {e}")
         return
 
     if "#EXTM3U" not in original_content:
 
-        print("HATA: Gecerli M3U basligi bulunamadi.")
+        print("GECERSIZ M3U BASLIGI")
         return
 
     if original_content.count("#EXTINF:") < 10:
 
-        print("HATA: M3U dosyasi beklenenden kucuk.")
-        print("Dosyaya dokunulmadi.")
+        print("LISTE BEKLENENDEN KUCUK")
+        print("DOSYAYA DOKUNULMADI")
         return
+
+    # ==================================================
+    # SATIRLARI OKU
+    # ==================================================
+
+    final_lines = original_content.splitlines()
+
+    old_channel_count = sum(
+        1 for line in final_lines
+        if line.startswith("#EXTINF:")
+    )
+
+    # Mevcut markersiz kanallari kaydet
+    unmanaged_snapshot = get_unmanaged_snapshot(final_lines)
+
+    print(
+        f"[KORUMA] {len(unmanaged_snapshot)} "
+        "markersiz kanal korumaya alindi."
+    )
 
     # ==================================================
     # YENI KANALLARI AL
@@ -507,31 +583,15 @@ def main():
 
     if not channels_result:
 
-        print("\nHicbir calisan kanal bulunamadi.")
-        print("Mevcut liste aynen korundu.")
+        print("CALISAN KANAL BULUNAMADI")
+        print("MEVCUT LISTE KORUNDU")
         return
-
-    # ==================================================
-    # LISTEYI OLDUGU GIBI KORU
-    # ==================================================
-
-    # EPG, EXTINF ve diger tum satirlar korunur.
-    # Sadece marker sahibi kanallarin blogu degistirilir.
-
-    final_lines = original_content.splitlines()
-
-    old_channel_count = sum(
-        1 for line in final_lines
-        if line.startswith("#EXTINF:")
-    )
 
     updated = 0
     added = 0
     skipped = 0
 
-    print("\n========================================")
-    print("       GUVENLI GUNCELLEME BASLADI")
-    print("========================================")
+    print("\nGUVENLI GUNCELLEME BASLADI")
 
     # ==================================================
     # KANALLARI ISLE
@@ -549,9 +609,6 @@ def main():
         )
 
         if found:
-
-            # DAHA ONCE EKLENMIS KANAL
-            # YENI KAYIT ACMA, AYNI YERINDE GUNCELLE
 
             start, end = found
 
@@ -571,9 +628,6 @@ def main():
 
         else:
 
-            # ILK DEFA EKLENEN KANAL
-            # MARKER ILE KAYDET VE GRUBUN BASINA EKLE
-
             result = insert_new_channel(
                 final_lines,
                 group,
@@ -587,7 +641,7 @@ def main():
                 skipped += 1
 
     # ==================================================
-    # GUVENLIK KONTROLLERİ
+    # GUVENLIK KONTROLLERI
     # ==================================================
 
     new_channel_count = sum(
@@ -597,16 +651,25 @@ def main():
 
     if new_channel_count < old_channel_count:
 
-        print("\nGUVENLIK HATASI!")
-        print("Kanal sayisi azaldi.")
-        print("Dosya yazilmadi.")
+        print("GUVENLIK HATASI: KANAL SAYISI AZALDI")
+        print("DOSYA YAZILMADI")
         return
 
-    if len(final_lines) < len(original_content.splitlines()) * 0.90:
+    # Eski markersiz kanallari birebir kontrol et
+    if not verify_unmanaged_snapshot(
+        final_lines,
+        unmanaged_snapshot
+    ):
 
-        print("\nGUVENLIK HATASI!")
-        print("Liste beklenmedik sekilde kuculdu.")
-        print("Dosya yazilmadi.")
+        print("ESKI KANALLARDA DEGISIKLIK TESPIT EDILDI")
+        print("DOSYA YAZILMADI")
+        return
+
+    # EPG ve dosya basligi kontrolu
+    if not final_lines or not final_lines[0].startswith("#EXTM3U"):
+
+        print("M3U BASLIGI BOZULDU")
+        print("DOSYA YAZILMADI")
         return
 
     # ==================================================
@@ -627,7 +690,7 @@ def main():
             f.write("\n".join(final_lines))
             f.write("\n")
 
-        # Yazilan dosyayi kontrol et
+        # Yazilan dosyayi tekrar kontrol et
         with open(
             temp_file,
             "r",
@@ -637,12 +700,22 @@ def main():
             check = f.read()
 
         if "#EXTM3U" not in check:
-            raise ValueError("M3U basligi bulunamadi.")
+            raise ValueError("M3U basligi bulunamadi")
 
         if check.count("#EXTINF:") < old_channel_count:
-            raise ValueError("Mevcut kanal sayisi korunamadi.")
+            raise ValueError("Kanal sayisi azaldi")
 
-        # Kontroller basariliysa ayni dosyayi guncelle
+        # Yazilan dosyadaki eski kanallari kontrol et
+        check_lines = check.splitlines()
+
+        if not verify_unmanaged_snapshot(
+            check_lines,
+            unmanaged_snapshot
+        ):
+
+            raise ValueError("Eski kanallar korunamadi")
+
+        # Kontroller basariliysa dosyayi degistir
         os.replace(temp_file, OUTPUT_FILENAME)
 
     except Exception as e:
@@ -650,8 +723,8 @@ def main():
         if os.path.exists(temp_file):
             os.remove(temp_file)
 
-        print(f"\nDOSYA YAZMA HATASI: {e}")
-        print("Mevcut liste korunuyor.")
+        print(f"DOSYA YAZMA HATASI: {e}")
+        print("MEVCUT LISTE KORUNDU")
         return
 
     # ==================================================
@@ -659,7 +732,7 @@ def main():
     # ==================================================
 
     print("\n========================================")
-    print("          BASARIYLA TAMAMLANDI")
+    print("       BASARIYLA TAMAMLANDI")
     print("========================================")
 
     print(f"Guncellenen kanal : {updated}")
@@ -673,19 +746,16 @@ def main():
     print("----------------------------------------")
 
     print("MARKER SISTEMI AKTIF")
+    print("ESKI MARKERSIZ KANALLAR KORUNDU")
     print("YENI KANALLAR GRUP BASINA EKLENDI")
-    print("ESKI KANALLARIN YERI KORUNDU")
     print("AYNI KANAL TEKRAR EKLENMEDI")
-    print("SADECE MARKERLI KANALLAR GUNCELLENDI")
+    print("MARKERLI KANALLAR AYNI YERDE GUNCELLENDI")
 
-    print("EPG BASLIGI KORUNDU")
-    print("DIGER GRUPLARA DOKUNULMADI")
-    print("DIGER KANALLARA DOKUNULMADI")
-    print("TVG-REC=3 AYARLANDI")
+    print("EPG VE DIGER SATIRLAR KORUNDU")
+    print("YEDEK OLUSTURULMADI")
 
     print("----------------------------------------")
-    print(f"Dosya: {OUTPUT_FILENAME}")
-    print("YEDEK OLUSTURULMADI")
+    print(f"DOSYA: {OUTPUT_FILENAME}")
     print("========================================")
 
 
