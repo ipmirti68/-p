@@ -1,4 +1,16 @@
 series:
+      - name: "KONUŞANLAR "
+    group: "❖ REALTİY | KONUŞANLAR ⭕"
+    logo: ""
+    url: "https://raw.githubusercontent.com/ipmirti68/-p/refs/heads/main/dizi/K/Konusanlar.m3u"
+    aranacak: ""
+    
+     - name: "MÜGE ANLI "
+    group: "❖ REALTİY | MÜGE ANLI ⭕"
+    logo: ""
+    url: "https://raw.githubusercontent.com/ipmirti68/-p/refs/heads/main/atv3.m3u"
+    aranacak: ""
+
     - name: "THE SİMPSONS"
     group: "🔳◆ DİZİ | THE SİMPSONS ⭕"
     logo: ""
