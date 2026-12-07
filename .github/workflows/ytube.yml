@@ -9,20 +9,39 @@ on:
 permissions:
   contents: write
 
+# Ayni anda 2 calisma mirti68.m3u icin cakismasin, sirali calissin
+concurrency:
+  group: yt1-mirti68
+  cancel-in-progress: false
+
 jobs:
   duzenle:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Listeyi duzenle
-        run: python yt1.py
-      - name: Kaydet
+      - name: Listeyi duzenle ve kaydet
         run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "mirti68@users.noreply.github.com"
-          git add mirti68.m3u
-          git diff --cached --quiet || git commit -m "yt1 liste duzenlendi"
-          git push
+          # 3 kez dene: her denemede en yeni remote'u al, uzerine uygula, sonra push et
+          for i in 1 2 3; do
+            echo "=== DENEME $i ==="
+            git fetch origin main
+            git pull --rebase origin main || { git rebase --abort || true; continue; }
+            python yt1.py
+            git add mirti68.m3u calismayan.txt || true
+            if git diff --cached --quiet; then
+              echo "Degisiklik yok, push gerekmiyor"
+              exit 0
+            fi
+            git commit -m "yt1 liste duzenlendi" || true
+            git push origin main && { echo "PUSH OK"; exit 0; }
+            echo "Push reddedildi, tekrar denenecek..."
+          done
+          echo "3 denemede push olmadi"
+          exit 1
