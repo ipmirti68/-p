@@ -31,7 +31,7 @@ HEADERS = {
 }
 
 # 0 = Bulunan bütün bölümleri işle
-LIMIT = 0
+LIMIT = 50
 
 session = requests.Session()
 session.headers.update(HEADERS)
