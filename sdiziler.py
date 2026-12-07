@@ -6,7 +6,7 @@ import requests
 YAML_DOSYA = "sdiziler.yaml"
 HEDEF_DOSYA = "mirti68.m3u"
 
-GENEL_ADLAR = {"TABII", "TAB", "DIZI", "DIZILER", "TABII DIZILERI", "TABII DIZI", "SERIES"}
+GENEL_ADLAR = {"【entity-TABII¦canonical_name=TABII】", "TAB", "DIZI", "DIZILER", "【entity-TABII¦canonical_name=TABII】 DIZILERI", "【entity-TABII¦canonical_name=TABII】 DIZI", "SERIES"}
 
 def norm(s):
     if not s:
@@ -17,9 +17,6 @@ def norm(s):
     return s
 
 def deger_al(satir):
-    # group: "xxx"  -> xxx
-    # group: ''      -> ""
-    # group:         -> ""
     satir = satir.strip()
     if ":" not in satir:
         return ""
@@ -31,7 +28,6 @@ def deger_al(satir):
     return v.strip('"').strip("'")
 
 def yaml_oku(yol):
-    # Girintiye bakmadan okur: - name: ile başlayan her blok bir kaynak
     kaynaklar = []
     cur = None
     with open(yol, encoding="utf-8") as f:
@@ -41,7 +37,6 @@ def yaml_oku(yol):
                 continue
             if satir.startswith("kaynaklar:"):
                 continue
-            # Yeni kaynak: - name: "XXX"  veya  - name: XXX
             if re.match(r"-\s*name\s*:", satir):
                 if cur:
                     kaynaklar.append(cur)
@@ -59,10 +54,6 @@ def yaml_oku(yol):
     return kaynaklar
 
 def bolum_kodu_bul(isim):
-    # S01E01 / S01 E01 / 1x01
-    # + TURKCE: "ILK BOLUM" -> S01E01, "2. BOLUM" -> S01E02, "BOLUM 2" -> S01E02,
-    #           "1. SEZON 2. BOLUM" -> S01E02, "EP 12" -> S01E12
-    # S00E07, S392E08 gibi sahte kodlar atilir: sezon 1-30, bolum 1-300
     t = (isim or "").upper()
     t = t.replace("İ", "I").replace("Ş", "S").replace("Ğ", "G").replace("Ü", "U").replace("Ö", "O").replace("Ç", "C")
     m = re.search(r"S\s*(\d+)\s*E\s*(\d+)", t)
@@ -77,16 +68,13 @@ def bolum_kodu_bul(isim):
         if 1 <= sezon <= 30 and 1 <= bolum <= 300:
             return f"S{sezon:02d}E{bolum:02d}"
         return ""
-    # "1. SEZON 2. BOLUM" / "SEZON 1 BOLUM 2" / "S1 BOLUM 2"
     m = re.search(r"(?:SEZON|S)\s*(\d+)\D{0,10}?BOLUM\s*(\d+)", t)
     if m:
         sezon, bolum = int(m.group(1)), int(m.group(2))
         if 1 <= sezon <= 30 and 1 <= bolum <= 300:
             return f"S{sezon:02d}E{bolum:02d}"
-    # "ILK BOLUM" = 1. bolum
     if re.search(r"\bILK\s+BOLUM\b", t):
         return "S01E01"
-    # "2. BOLUM" / "2 BOLUM" / "BOLUM 2" / "BOLUM: 2"
     m = re.search(r"\bBOLUM\s*[:\-]?\s*(\d+)\b", t)
     if m:
         bolum = int(m.group(1))
@@ -97,7 +85,6 @@ def bolum_kodu_bul(isim):
         bolum = int(m.group(1))
         if 1 <= bolum <= 300:
             return f"S01E{bolum:02d}"
-    # "EP 12" / "EPISODE 12"
     m = re.search(r"\bEP(?:ISODE)?\s*(\d+)", t)
     if m:
         bolum = int(m.group(1))
@@ -106,8 +93,6 @@ def bolum_kodu_bul(isim):
     return ""
 
 def dizi_adi_bul(isim, yaml_name="", kaynak_grup="", stream_url=""):
-    # Sira: 1) basliktaki on ek  2) kaynak group-title (genel degilse)  3) URL klasoru  4) YAML name (genel degilse)
-    # "TABII DIZILERI S01E01" gibi genel adlar artik dizi adi sayilmiyor.
     a = isimden_dizi_adi(isim)
     if a:
         return a
@@ -122,10 +107,7 @@ def dizi_adi_bul(isim, yaml_name="", kaynak_grup="", stream_url=""):
         return yaml_name.strip().upper()
     return ""
 
-
 def m3u_parse(icerik):
-    # Artik kaynak group-title'i da doner: (extinf, url, isim, kaynak_grup)
-    # Cunku TABII kaynaginda dizi adi sadece group-title'da yaziyor olabilir.
     out = []
     extinf = None
     for satir in icerik.splitlines():
@@ -141,13 +123,9 @@ def m3u_parse(icerik):
     return out
 
 def isimden_dizi_adi(isim):
-    # "DOKTOR CHA S01E01" -> "DOKTOR CHA" | "S01E01" -> "" | "TABII DIZILERI S01E01" -> ""
-    # "KINALI KAR 2. BOLUM" -> "KINALI KAR" | "KINALI KAR ILK BOLUM" -> "KINALI KAR"
-    # Not: BOLUM kelimesi O/Ö, U/Ü icerebilir: BÖLÜM, BOLUM, BÖLÜM
-    B = r"[B]O?[OÖ]L[UÜ]M"  # BOLUM / BÖLÜM / BÖLUM
+    B = r"[B]O?[OÖ]L[UÜ]M"
     ad = isim or ""
     ad = re.split(r"\s*S\s*\d+\s*E\s*\d+|\s*\d+\s*x\s*\d+|\s*-\s*S\d+", ad, flags=re.I)[0]
-    # Sondan at: "2. BOLUM", "BOLUM 2", "ILK BOLUM", "SEZON 1 BOLUM 2"
     ad = re.sub(r"(?i)\s*\d+\s*\.\s*" + B + r"\s*$", "", ad).strip()
     ad = re.sub(r"(?i)\s*" + B + r"\s*[:\-]?\s*\d+\s*$", "", ad).strip()
     ad = re.sub(r"(?i)\s*[Iİ]LK\s*" + B + r"\s*$", "", ad).strip()
@@ -179,83 +157,56 @@ def urldeki_dizi_adi(url):
     return ""
 
 def hedef_grup_yap(grup, dizi):
-    # Grupta dizi adi yoksa ekle: "TABII DIZILERI" + GASSAL -> "TABII DIZILERI - GASSAL"
-    # Grupta zaten varsa aynen birak: "KINALI KAR" + KINALI KAR -> degismez
-    # Sonundaki ⭕ / ⭕▶ suffixinin onune eklenir, sonda kalmaz.
-    # Boylece her dizi kendi grubunu alir, (grup, kod) cakismasi biter.
-    if not grup or not dizi:
-        return grup
-    if norm(dizi) in norm(grup):
-        return grup
-    d = dizi.strip().upper()
-    # Suffix ayir: " ... ⭕" / " ... ⭕▶"
-    for suf in ("⭕▶", "⭕"):
-        if grup.rstrip().endswith(suf):
-            govde = grup.rstrip()[: -len(suf)].rstrip()
-            return f"{govde} - {d} {suf}"
-    return f"{grup} - {d}"
+    # Hepsi TABII icinde kalsin, dizi adi gruba eklenmesin
+    if grup and "TABII" in norm(grup):
+        return "TABII"
+    return grup
+
+def bolunmus_gruplari_birlestir(icerik):
+    # Eski "TABII DIZILERI - GASSAL" vb. hepsini TABII yap
+    def _degistir(m):
+        suf = m.group(1) or ""
+        if suf:
+            return f'group-title="TABII {suf}"'
+        return 'group-title="TABII"'
+    icerik = re.sub(r'group-title="[^"]*TABII[^"]*?(⭕▶|⭕)?"', _degistir, icerik, flags=re.I)
+    return icerik
 
 def extinf_yap(kaynak_extinf, yeni_isim, hedef_grup, hedef_logo):
     m_logo = re.search(r'tvg-logo="([^"]*)"', kaynak_extinf)
     logo = m_logo.group(1) if m_logo and m_logo.group(1) else hedef_logo
+    # Yaninda adi yazsin yeter: "GASSAL S01E01 ⭕▶"
     return f'#EXTINF:-1 tvg-name="{yeni_isim}" tvg-logo="{logo}" group-title="{hedef_grup}",{yeni_isim} ⭕▶'
 
 def main():
     if not os.path.exists(YAML_DOSYA):
         print(f"[HATA] {YAML_DOSYA} yok!")
-        print(f"Klasor: {os.getcwd()}")
-        print("Dosyalar:", sorted(os.listdir(".")))
         sys.exit(1)
-
     kaynaklar = yaml_oku(YAML_DOSYA)
     print(f"[BILGI] YAML: {YAML_DOSYA} | Hedef: {HEDEF_DOSYA} | Kaynak: {len(kaynaklar)}")
-
     if not kaynaklar:
-        print("[HATA] YAML bos okundu, icini kontrol et")
+        print("[HATA] YAML bos okundu")
         sys.exit(1)
-
     if not os.path.exists(HEDEF_DOSYA):
         print(f"[HATA] {HEDEF_DOSYA} yok!")
         sys.exit(1)
-
     with open(HEDEF_DOSYA, encoding="utf-8", errors="ignore") as f:
         hedef_icerik = f.read()
+    hedef_icerik = bolunmus_gruplari_birlestir(hedef_icerik)
 
-    # DUZELTME 2: ESKI HATA BURADAYDI
-    # Eski kod: mevcut_url = dosyadaki TUM URL'ler
-    # Yani bolum BASKA grupta bile olsa "var" deyip geciyordu,
-    # sen de kendi grubunda bakinca yok goruyordun.
-    # YENI KURAL: Var saymak icin AYNI GRUPTA AYNI BOLUM olmasi lazim.
-    # Mevcutlari (grup, bolum) ve (grup, url) olarak tut.
-    # DUZELTME 4 - ASIL HATA BURADAYDI:
-    # Eski kod (grup, kod) ile kontrol ediyordu. TABII DIZILERI gibi genel grupta
-    # 10 farkli dizi ayni grubu paylasinca, bir dizinin S01E01'i var diye
-    # diger dizinin S01E01'i de "var" sayiliyordu.
-    # YENI: (dizi_adi, kod) ile kontrol edilir. Grup genel olsa bile dizi farkliysa eklenir.
-    mevcut_dizi_bolum = set()  # (DIZI_ADI, S01E01)
-    mevcut_grup_dizi_bolum = set()  # (grup, DIZI_ADI, kod)
-    mevcut_grup_url = set()
+    mevcut_dizi_bolum = set()
     url_hangi_grupta = {}
     for extinf_h, url_h, isim_h, kaynak_grup_h in m3u_parse(hedef_icerik):
         m_grup = re.search(r'group-title="([^"]+)"', extinf_h)
         grup_h = m_grup.group(1) if m_grup else ""
-        kod_h = bolum_kodu_bul(isim_h)
-        if not kod_h:
-            kod_h = bolum_kodu_bul(url_h)
-        dizi_h = isimden_dizi_adi(isim_h)
-        if not dizi_h:
-            dizi_h = urldeki_dizi_adi(url_h)
-        if not dizi_h:
-            dizi_h = grup_h  # son care: grup adi
+        kod_h = bolum_kodu_bul(isim_h) or bolum_kodu_bul(url_h)
+        dizi_h = isimden_dizi_adi(isim_h) or urldeki_dizi_adi(url_h) or grup_h
         if dizi_h and kod_h:
             mevcut_dizi_bolum.add((dizi_h.upper(), kod_h))
-            mevcut_grup_dizi_bolum.add((grup_h, dizi_h.upper(), kod_h))
-        if grup_h and url_h:
-            mevcut_grup_url.add((grup_h, url_h))
+        if url_h:
             url_hangi_grupta.setdefault(url_h, grup_h)
 
     eklenecekler = []
-
     for k in kaynaklar:
         name = (k.get("name") or "").strip()
         grup = (k.get("group") or "").strip()
@@ -272,84 +223,45 @@ def main():
         except Exception as e:
             print(f"[HATA] {name} cekilemedi: {e}")
             continue
-
         say = 0
         for extinf, stream_url, kaynak_isim, kaynak_grup in m3u_parse(icerik):
             if not stream_url:
                 continue
-            # DUZELTME 3: aranacak kontrolu
-            # Eski kod sadece extinf + kaynak_isim'e bakiyordu.
-            # Kaynak ismi sadece "S01E01" ise aranacak hicbir zaman eslesmiyordu.
-            # Simdi YAML name + group + stream_url'e de bakiyoruz.
-            # Bu YAML kaynagi zaten o diziye aitse, isim bos bile olsa kabul edilir.
             if aranacak:
-                # SADECE kaynağa bak: isim + kaynak group-title + URL
-                # YAML name/grup eklenmez, yoksa TABII icin hep "gecer" olur ve
-                # tum_icerikler.m3u'daki ANIME vb. hepsi TABII grubuna dolar.
-                # Kaynak ismi sadece S01E01 ise ve kaynak grup da o diziye aitse,
-                # aranacak grupta da yoksa bu kaynak zaten o diziye aittir, gecir.
                 havuz = norm(aranacak)
                 hedef = norm(extinf + " " + kaynak_isim + " " + kaynak_grup + " " + stream_url)
                 if havuz not in hedef:
-                    # Kendi dosyasi olan kaynaklar: Konusanlar.m3u gibi tek dizilik dosyada
-                    # isim S01E01, grup "K Konusanlar" olabilir - aranacak bos degilse bile
-                    # dosya zaten o diziye aitse atlama: bunu YAML name ile karsilastirarak anla
-                    # Ama coklu kaynaklarda (tum_icerikler, arsiv) bu gecerli degil.
-                    # Coklu kaynak oldugunu URL'den anla: tum_icerikler / arsiv iceriyorsa atla.
-                    coklu = ("tum_icerikler" in (url or "").lower() or "arsiv" in (url or "").lower()
-                             or "arsiv-diziler" in (url or "").lower())
+                    coklu = ("tum_icerikler" in (url or "").lower() or "arsiv" in (url or "").lower() or "arsiv-diziler" in (url or "").lower())
                     if coklu:
                         continue
-                    # Tek dizilik dosyada YAML name kaynak grupta / dosya adinda geciyorsa gecir
                     dosya = norm(url or "")
                     if havuz not in dosya and havuz not in norm(kaynak_grup):
-                        # Ornegin aranacak=KINALI, dosya=kinali_kar.m3u -> gecer, gecir
-                        # aranacak ile dosya uyusmuyorsa gercekten atla
                         if havuz not in norm(name):
                             continue
-            kod = bolum_kodu_bul(kaynak_isim)
-            # Kod URL'de de olabilir (ornegin .../S01E01.mp4)
+            kod = bolum_kodu_bul(kaynak_isim) or bolum_kodu_bul(stream_url)
             if not kod:
-                kod = bolum_kodu_bul(stream_url)
-            if not kod:
-                # S00E07 / S392E08 gibi sahte kodlar buraya duser
-                if re.search(r"S\s*\d+\s*E\s*\d+", kaynak_isim or "", re.I) or re.search(r"S\s*\d+\s*E\s*\d+", stream_url or "", re.I):
-                    print(f"[ATLA - SAHTE KOD] {kaynak_isim} | url={stream_url[:90]}")
-                elif re.search(r"BOLUM|BÖLÜM", kaynak_isim or "", re.I):
-                    print(f"[ATLA - BOLUM KODU COZULEMEDI] {kaynak_isim}")
                 continue
             dizi = dizi_adi_bul(kaynak_isim, yaml_name=name, kaynak_grup=kaynak_grup, stream_url=stream_url)
             if not dizi or norm(dizi) in GENEL_ADLAR:
-                print(f"[ATLA - DIZI ADI YOK] {kaynak_isim} | name={name} | kaynak_grup={kaynak_grup} | url={stream_url[:90]}")
+                print(f"[ATLA - DIZI ADI YOK] {kaynak_isim}")
                 continue
-            # Var kontrolu: SADECE AYNI URL ise var.
-            # (dizi, kod) ayni ama URL farkliysa FARKLI LINKtir, eklenir.
-            # Ornegin Gassal S04E01'in 2 farkli ruzgarplayer linki varsa ikisi de kalir.
-            if (dizi.upper(), kod) in mevcut_dizi_bolum and stream_url in url_hangi_grupta:
-                print(f"[ZATEN VAR] {grup} | {dizi} | {kod} | ayni URL zaten var")
-                continue
-            # Hedef grup: TABII ise "TABII DIZILERI - GASSAL", KINALI KAR ise aynen kalir
             hedef_grup = hedef_grup_yap(grup, dizi)
             if stream_url in url_hangi_grupta:
-                # Ayni URL eski TABII grubunda da olsa, yeni GASSAL grubunda da olsa ayni videodur, kopya yapma
-                print(f"[ZATEN VAR] {hedef_grup} | {dizi} | {kod} | ayni URL zaten var ({url_hangi_grupta[stream_url]} grubunda)")
+                print(f"[ZATEN VAR] {hedef_grup} | {dizi} | {kod}")
                 continue
-            if (dizi.upper(), kod) in mevcut_dizi_bolum:
-                print(f"[YENI - FARKLI URL] {hedef_grup} | {dizi} | {kod} | ayni bolum var ama URL farkli, farkli link olarak ekleniyor")
-            else:
-                print(f"[YENI] {hedef_grup} | {dizi} | {kod} | ekleniyor")
+            print(f"[YENI] {hedef_grup} | {dizi} | {kod}")
             yeni_isim = f"{dizi} {kod}"
             yeni_extinf = extinf_yap(extinf, yeni_isim, hedef_grup, logo)
             eklenecekler.append((hedef_grup, yeni_extinf, stream_url))
             mevcut_dizi_bolum.add((dizi.upper(), kod))
-            mevcut_grup_dizi_bolum.add((hedef_grup, dizi.upper(), kod))
-            mevcut_grup_url.add((hedef_grup, stream_url))
             url_hangi_grupta.setdefault(stream_url, hedef_grup)
             say += 1
         print(f"[OK] {name} -> {say} yeni")
 
     if not eklenecekler:
-        print("[BOS] Eklenecek yok")
+        with open(HEDEF_DOSYA, "w", encoding="utf-8") as f:
+            f.write(hedef_icerik)
+        print("[BOS] Eklenecek yok, eski TABII gruplari birlestirildi")
         return
 
     for grup, yeni_extinf, stream_url in eklenecekler:
@@ -366,12 +278,7 @@ def main():
 
     with open(HEDEF_DOSYA, "w", encoding="utf-8") as f:
         f.write(hedef_icerik)
-
     print(f"TOPLAM {len(eklenecekler)} eklendi -> {HEDEF_DOSYA}")
-    # DOGRULAMA: Yazdigimizi tekrar say
-    for grup in sorted({g for g, _, _ in eklenecekler}):
-        say = hedef_icerik.count(f'group-title="{grup}"')
-        print(f"[DOGRULA] {grup} grubunda simdi toplam {say} kayit var (dosyada)")
 
 if __name__ == "__main__":
     main()
