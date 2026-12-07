@@ -1553,6 +1553,8 @@ http://45.88.139.156/yt1/larva.m3u8
 http://45.88.139.156/yt1/oggytv.m3u8
 #EXTINF:-1 group-title="🟥◆ ÇOCUK 🧒",YU-GI-OH▶️
 http://45.88.139.156/yt1/yugioh.m3u8
+#EXTINF:-1 tvg-name="BEBEFINN▶️" tvg-logo="https://i.ytimg.com/vi/asffbBl7bsY/hqdefault.jpg" group-title="🟥◆ ÇOCUK 🧒",BEBEFINN▶️
+http://45.88.139.156/yt1/bebefin.m3u8
 #EXTINF:-1 tvg-name="TR: BEIN GURME HD" tvg-logo="https://docdog.top/logo/countries/turkey/bein-gurme-hd-tr.png" group-title="🟫◆  BELGESEL 🏔️",beIN GURME
 http://31.43.191.125:8080/VIP01361740328055349/dd5808c9dede/140857
 #EXTINF:-1 tvg-name="trtbelgesel" tvg-logo="https://www.dsmart.com.tr/epg/images/0x60/59f19761cfef0b221f7da862" group-title="🟫◆  BELGESEL 🏔️",TRT BELGESEL
@@ -11527,6 +11529,18 @@ http://45.88.139.156/yt1/bh.m3u8
 http://45.88.139.156/yt1/taffilm.m3u8
 #EXTINF:-1 group-title="⬛◆ SINEMA 🎬",MUCIZE▶️
 http://45.88.139.156/yt1/mucize.m3u8
+#EXTINF:-1 tvg-name="ARZU FILM▶️" tvg-logo="https://i.ytimg.com/vi/GQ6t0cq2n2c/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",ARZU FILM▶️
+http://45.88.139.156/yt1/arzufilm.m3u8
+#EXTINF:-1 tvg-name="KEMAL SUNAL FILMLERI▶️" tvg-logo="https://i.ytimg.com/vi/CrB2M8gKWo0/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",KEMAL SUNAL FILMLERI▶️
+http://45.88.139.156/yt1/kemalsunal.m3u8
+#EXTINF:-1 tvg-name="KEMAL SUNAL FILMLERI 2▶️" tvg-logo="https://i.ytimg.com/vi/uA2Lffjey3g/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",KEMAL SUNAL FILMLERI 2▶️
+http://45.88.139.156/yt1/kmsf.m3u8
+#EXTINF:-1 tvg-name="FILM ATOLYESI▶️" tvg-logo="https://i.ytimg.com/vi/AEwNCbcVDEY/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",FILM ATOLYESI▶️
+http://45.88.139.156/yt1/filmatolyesi.m3u8
+#EXTINF:-1 tvg-name="AKSIYON FILMLERI YESILCAM▶️" tvg-logo="https://i.ytimg.com/vi/i2hNctAT7jE/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",AKSIYON FILMLERI YESILCAM▶️
+http://45.88.139.156/yt1/aksiyon.m3u8
+#EXTINF:-1 tvg-name="TURK FILMLERI▶️" tvg-logo="https://i.ytimg.com/vi/ipG8LTPdR0Y/hqdefault.jpg" group-title="⬛◆ SINEMA 🎬",TURK FILMLERI▶️
+http://45.88.139.156/yt1/turkfilm.m3u8
 #EXTINF:-1 tvg-name="NATURETIME TURKCE▶️" tvg-logo="https://i.ytimg.com/vi/gC_YZh_OHRc/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",NATURETIME TURKCE▶️
 http://45.88.139.156/yt1/naturtime.m3u8
 #EXTINF:-1 tvg-name="NATURETIME TURKCE 2▶️" tvg-logo="https://i.ytimg.com/vi/KqnzY0CDagc/hqdefault.jpg" group-title="🟫◆ BELGESEL 🏔",NATURETIME TURKCE 2▶️
@@ -11619,6 +11633,10 @@ http://45.88.139.156/yt1/medcezir.m3u8
 http://45.88.139.156/yt1/sihirliannem.m3u8
 #EXTINF:-1 group-title="🟪◆ DİZİ - 7/24 ⭕▶️",YALAN DUNYA
 http://45.88.139.156/yt1/yalandunya.m3u8
+#EXTINF:-1 tvg-name="GADDAR" tvg-logo="https://i.ytimg.com/vi/UmwelNd2iB0/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",GADDAR
+http://45.88.139.156/yt1/gaddar.m3u8
+#EXTINF:-1 tvg-name="TOLGSHOW FILTRESIZ TUM BOLUMLER" tvg-logo="https://i.ytimg.com/vi/Es9gBbwuTU8/hqdefault.jpg" group-title="🟪◆ DİZİ - 7/24 ⭕▶️",TOLGSHOW FILTRESIZ TUM BOLUMLER
+http://45.88.139.156/yt1/25film.m3u8
 #EXTINF:-1 tvg-name="RADYO TURKU ▶️" tvg-logo="https://i.ytimg.com/vi/zqi1IggVXCk/hqdefault.jpg" group-title="🩷◆ RADYO 📻 🎵 MÜZİK",RADYO TURKU ▶️
 http://45.88.139.156/yt1/rayoturku.m3u8
 #EXTINF:-1 tvg-name="THE SİMPSONS S01E01" tvg-logo="https://a.psrectv80.xyz/uploads/jpg/0752c1c0de4e5ccee07618e188b76b7f.jpg" group-title="🔳◆ DİZİ | THE SİMPSONS ⭕",THE SİMPSONS S01E01
