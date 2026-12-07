@@ -1,378 +1,169 @@
-import os
 import re
-import shutil
+import os
 import requests
+import yaml
 
-try:
-    import yaml
-    HAS_YAML = True
-except ImportError:
-    HAS_YAML = False
+YAML_DOSYA = "aktardizi.yml"
+HEDEF_DOSYALAR = ["mirtitv68.m3u", "mirtitv.m3u"]
 
-M3U_FILE = "mirti68.m3u"
-YAML_FILE = "sdiziler.yaml"
-TIMEOUT = 30
+def norm(s):
+    if not s:
+        return ""
+    s = s.upper()
+    s = s.replace("İ", "I").replace("I", "I")
+    s = s.replace("Ş", "S").replace("Ğ", "G").replace("Ü", "U").replace("Ö", "O").replace("Ç", "C")
+    s = re.sub(r"[^A-Z0-9]", "", s)
+    return s
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0",
-    "Accept": "*/*"
-}
-
-def normalize_m3u_lines(lines):
-    out = []
-    buf = ""
-    for raw in lines:
-        s = raw.strip()
-        if not s:
-            continue
-        if s.startswith("#EXTINF"):
-            if buf:
-                out.append(buf)
-            buf = s
-            continue
-        if buf:
-            if re.match(r'^(https?|rtmp|rtsp|ftp)://', s, re.IGNORECASE):
-                out.append(buf)
-                buf = ""
-                out.append(s)
-                continue
-            if s.startswith("#"):
-                out.append(buf)
-                buf = ""
-                out.append(s)
-                continue
-            buf += " " + s
-            continue
-        out.append(s)
-    if buf:
-        out.append(buf)
-    return out
-
-def get_group(line):
-    m = re.search(r'group-title="([^"]+)"', line)
-    return m.group(1).strip() if m else ""
-
-def get_channel_name(line):
-    m = re.search(r',\s*(.*)$', line)
-    return m.group(1).strip() if m else ""
-
-def get_source_logo(line):
-    m = re.search(r'tvg-logo="([^"]*)"', line)
+def bolum_kodu_bul(isim):
+    # S01 E01 / S01E01 / 1x01 -> S01E01
+    m = re.search(r"S\s*(\d+)\s*E\s*(\d+)", isim, re.I)
     if m:
-        v = m.group(1).strip()
-        if "logo:" in v and "http" in v:
-            v = v[v.rfind("http"):].strip()
-        return v
+        return f"S{int(m.group(1)):02d}E{int(m.group(2)):02d}"
+    m = re.search(r"(\d+)x(\d+)", isim, re.I)
+    if m:
+        return f"S{int(m.group(1)):02d}E{int(m.group(2)):02d}"
     return ""
 
-def norm_tr(text):
-    t = (text or "").upper()
-    t = t.replace("İ", "I").replace("Ş", "S").replace("Ğ", "G")
-    t = t.replace("Ü", "U").replace("Ö", "O").replace("Ç", "C")
-    t = re.sub(r'[^A-Z0-9]+', ' ', t)
-    return re.sub(r'\s+', ' ', t).strip()
+def dizi_adi_bul(isim):
+    # Adalett S01 E01 -> Adalett
+    # Adalett - S01E01 -> Adalett
+    ad = re.split(r"\s*S\s*\d+\s*E\s*\d+|\s*\d+x\d+|\s*-\s*S\d+", isim, flags=re.I)[0]
+    ad = ad.strip(" -_.,")
+    # Kaynakta bazen "TABII - Adalett S01E01" gibi gelirse TABII kısmını at
+    ad = re.sub(r"^TABII\s*[-|:]\s*", "", ad, flags=re.I).strip()
+    return ad
 
-def parse_season_episode(name):
-    # 1. Sezon - 5.Bölüm / 2. Sezon - 12. Bölüm
-    m = re.search(r'(\d+)\s*\.\s*Sezon\s*-\s*(\d+)\s*\.\s*Bölüm', name, re.IGNORECASE)
-    if m:
-        return int(m.group(1)), int(m.group(2))
-    # S02E05
-    m = re.search(r'S(\d+)\s*E(\d+)', name, re.IGNORECASE)
-    if m:
-        return int(m.group(1)), int(m.group(2))
-    # Sezon 2 Bölüm 5
-    m = re.search(r'Sezon\s*(\d+).*?B[oö]l[uü]m\s*(\d+)', name, re.IGNORECASE)
-    if m:
-        return int(m.group(1)), int(m.group(2))
-    # Sadece Bölüm 21 -> S01E21 olarak kabul et
-    m = re.search(r'B[oö]l[uü]m\s*(\d+)', name, re.IGNORECASE)
-    if m:
-        return 1, int(m.group(1))
-    # Sadece 21.Bölüm
-    m = re.search(r'(\d+)\s*\.\s*B[oö]l[uü]m', name, re.IGNORECASE)
-    if m:
-        return 1, int(m.group(1))
-    return None, None
-
-def load_yaml_manual():
-    series = []
-    cur = {}
-    with open(YAML_FILE, encoding="utf-8") as f:
-        for raw in f:
-            line = raw.strip()
-            if line.startswith("- name:"):
-                if cur.get("url"):
-                    series.append(cur)
-                cur = {}
-                cur["name"] = line.split(":", 1)[1].strip().strip('"').strip("'")
-            elif line.startswith("group:"):
-                cur["group"] = line.split(":", 1)[1].strip().strip('"').strip("'")
-            elif line.startswith("logo:"):
-                v = line.split(":", 1)[1].strip()
-                v = v.replace('logo:', '').strip().strip('"').strip("'")
-                if "http" in v:
-                    v = v[v.rfind("http"):]
-                cur["logo"] = v
-            elif line.startswith("url:"):
-                cur["url"] = line.split(":", 1)[1].strip().strip('"').strip("'")
-            elif line.startswith("aranacak:"):
-                cur["aranacak"] = line.split(":", 1)[1].strip().strip('"').strip("'")
-            elif line.startswith("temizle:"):
-                cur["temizle"] = line.split(":", 1)[1].strip().strip('"').strip("'")
-    if cur.get("url"):
-        series.append(cur)
-    return series
-
-def load_yaml():
-    if HAS_YAML:
-        try:
-            with open(YAML_FILE, encoding="utf-8") as f:
-                data = yaml.safe_load(f)
-            if isinstance(data, dict) and data.get("series"):
-                return data["series"]
-        except Exception as e:
-            print(f"[UYARI] YAML parse hatasi: {e}")
-    return load_yaml_manual()
-
-def fetch_m3u(url):
-    r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-    r.raise_for_status()
-    r.encoding = r.apparent_encoding or "utf-8"
-    return normalize_m3u_lines(r.text.splitlines())
-
-def clean_old_groups(lines, series_list):
-    lines = normalize_m3u_lines(lines)
+def m3u_parse(icerik):
+    # returns list of (extinf_line, url, isim)
+    satirlar = icerik.splitlines()
     out = []
-    skip = False
-    target_groups = set(str(s.get("group", "")).strip() for s in series_list)
-
-    temizle_list = []
-    for s in series_list:
-        t = str(s.get("temizle", "") or "").strip()
-        if t:
-            for parca in t.split(","):
-                if parca.strip():
-                    temizle_list.append(norm_tr(parca.strip()))
-
-    sezon_deseni = re.compile(r'^\d+\s*\.?\s*SEZON', re.IGNORECASE)
-
-    for line in lines:
-        if line.startswith("#EXTINF"):
-            g = get_group(line)
-            ch = get_channel_name(line)
-            n_ch = norm_tr(ch)
-            n_g = norm_tr(g)
-
-            should_skip = g in target_groups
-
-            if not should_skip:
-                for t in temizle_list:
-                    if t and (t in n_g or t in n_ch):
-                        if g not in target_groups:
-                            should_skip = True
-                            break
-
-            if not should_skip and sezon_deseni.match(g.strip()):
-                if g not in target_groups:
-                    should_skip = True
-
-            if not should_skip:
-                for s in series_list:
-                    a = norm_tr(str(s.get("aranacak", "") or ""))
-                    if a and a in n_ch and g not in target_groups:
-                        should_skip = True
-                        break
-
-            skip = should_skip
-            if not skip:
-                out.append(line)
-        else:
-            if skip:
-                continue
-            out.append(line)
+    extinf = None
+    for satir in satirlar:
+        satir = satir.strip()
+        if satir.startswith("#EXTINF"):
+            extinf = satir
+        elif satir.startswith("http") and extinf:
+            isim = extinf.split(",", 1)[1].strip() if "," in extinf else ""
+            out.append((extinf, satir, isim))
+            extinf = None
     return out
 
-def insert_into_group(lines, group, records):
-    last_inf_idx = -1
-    last_url_idx = -1
-    for idx, line in enumerate(lines):
-        if line.startswith("#EXTINF") and get_group(line) == group:
-            last_inf_idx = idx
-    if last_inf_idx == -1:
-        lines.extend(records)
-        return lines
-    j = last_inf_idx + 1
-    while j < len(lines):
-        nxt = lines[j].strip()
-        if nxt.startswith("#EXTINF"):
-            break
-        if nxt and not nxt.startswith("#"):
-            last_url_idx = j
-            break
-        j += 1
-    insert_at = (last_url_idx + 1) if last_url_idx != -1 else (last_inf_idx + 1)
-    lines[insert_at:insert_at] = records
-    return lines
-
-def make_records(src_lines, name, group, logo="", aranacak=""):
-    src_lines = normalize_m3u_lines(src_lines)
-    yaml_logo = (logo or "").strip()
-    if "logo:" in yaml_logo and "http" in yaml_logo:
-        yaml_logo = yaml_logo[yaml_logo.rfind("http"):].strip()
-
-    aranacak = (aranacak or "").strip()
-    if aranacak:
-        aranacak_list = [norm_tr(x) for x in aranacak.split(",") if x.strip()]
-    else:
-        aranacak_list = []
-
-    records = []
-    count = 0
-    skipped = 0
-    i = 0
-    while i < len(src_lines):
-        line = src_lines[i].strip()
-        if not line.startswith("#EXTINF"):
-            i += 1
-            continue
-        raw_name = get_channel_name(line)
-
-        if aranacak_list:
-            n_raw = norm_tr(raw_name)
-            n_group_src = norm_tr(get_group(line))
-            hit = False
-            for a in aranacak_list:
-                if a and (a in n_raw or a in n_group_src):
-                    hit = True
-                    break
-            if not hit:
-                j = i + 1
-                while j < len(src_lines) and not src_lines[j].strip().startswith("#EXTINF"):
-                    j += 1
-                skipped += 1
-                i = j
-                continue
-
-        # DÜZELTME BURADA: İsim her zaman korunur, asla sadece S01E01 olmaz
-        sezon, bolum = parse_season_episode(raw_name)
-        if sezon is not None:
-            new_name = f"{name} S{sezon:02d}E{bolum:02d}"
-        else:
-            # Sezon/Bölüm bulunamadıysa ham ismi atma, dizi adını başına ekle
-            # Örn: raw = "21" -> "BİZİMKİLER S01E21"
-            # raw = "Bizimkiler 21" -> "BİZİMKİLER S01E21"
-            m_num = re.search(r'(\d+)', raw_name)
-            if m_num:
-                new_name = f"{name} S01E{int(m_num.group(1)):02d}"
-            elif raw_name:
-                # Numara bile yoksa ismi silme
-                new_name = f"{name} - {raw_name}"
-            else:
-                i += 1
-                continue
-
-        final_logo = yaml_logo if yaml_logo else get_source_logo(line)
-        new_inf = (
-            f'#EXTINF:-1 '
-            f'tvg-name="{new_name}" '
-            f'tvg-logo="{final_logo}" '
-            f'group-title="{group}",'
-            f'{new_name}'
-        )
-        url = ""
-        j = i + 1
-        while j < len(src_lines):
-            nxt = src_lines[j].strip()
-            if nxt.startswith("#EXTINF"):
-                break
-            if nxt and not nxt.startswith("#"):
-                if re.match(r'^(https?|rtmp|rtsp|ftp)://', nxt, re.IGNORECASE):
-                    url = nxt
-                    break
-                else:
-                    j += 1
-                    continue
-            j += 1
-        if url:
-            records.append(new_inf)
-            records.append(url)
-            count += 1
-        i = j if j > i else i + 1
-    return records, count, skipped
+def extinf_yap(kaynak_extinf, yeni_isim, hedef_grup, hedef_logo):
+    # Kaynak logoyu koru, yoksa yaml logosu
+    m_logo = re.search(r'tvg-logo="([^"]*)"', kaynak_extinf)
+    logo = m_logo.group(1) if m_logo and m_logo.group(1) else hedef_logo
+    # tvg-name ve group-title ve görünen ismi düzelt, diğerlerini bozma
+    satir = f'#EXTINF:-1 tvg-name="{yeni_isim}" tvg-logo="{logo}" group-title="{hedef_grup}",{yeni_isim} ⭕▶'
+    return satir
 
 def main():
-    print("=======================================================")
-    print("MIRTI68 - DIZILER + SEZON TEMIZLIGI")
-    print("=======================================================")
-    if not os.path.exists(YAML_FILE):
-        print(f"[HATA] {YAML_FILE} bulunamadi!")
-        return
-    if not os.path.exists(M3U_FILE):
-        print(f"[HATA] {M3U_FILE} bulunamadi!")
-        return
-    series_list = load_yaml()
-    series_list = [
-        s for s in series_list
-        if isinstance(s, dict) and s.get("name") and s.get("group") and s.get("url")
-    ]
-    if not series_list:
-        print("[HATA] Gecerli dizi kaydi bulunamadi!")
-        return
-    print(f"[BILGI] {len(series_list)} dizi bulundu.")
-    with open(M3U_FILE, encoding="utf-8-sig") as f:
-        lines = [l.rstrip("\r\n") for l in f]
-    try:
-        shutil.copy2(M3U_FILE, M3U_FILE + ".bak")
-        print("[YEDEK] mirti68.m3u.bak olusturuldu.")
-    except Exception as e:
-        print(f"[UYARI] Yedek olusturulamadi: {e}")
+    with open(YAML_DOSYA, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
 
-    lines = clean_old_groups(lines, series_list)
-    if not lines or not lines[0].strip().startswith("#EXTM3U"):
-        lines.insert(0, "#EXTM3U")
+    kaynaklar = cfg.get("kaynaklar", []) or cfg.get("series", []) or []
 
-    basarili = 0
-    hatali = 0
-    toplam = 0
-    for sira, s in enumerate(series_list, 1):
-        name = str(s["name"]).strip()
-        group = str(s["group"]).strip()
-        url = str(s["url"]).strip()
-        logo = str(s.get("logo", "") or "").strip()
-        aranacak = str(s.get("aranacak", "") or "").strip()
-        if "logo:" in logo and "http" in logo:
-            logo = logo[logo.rfind("http"):]
-        print(f"\n[{sira}/{len(series_list)}] -> {name} | aranacak: [{aranacak}]")
+    # Hedef dosyayı oku
+    hedef_yol = None
+    for aday in HEDEF_DOSYALAR:
+        if os.path.exists(aday):
+            hedef_yol = aday
+            break
+    if not hedef_yol:
+        hedef_yol = HEDEF_DOSYALAR[0]
+
+    with open(hedef_yol, encoding="utf-8", errors="ignore") as f:
+        hedef_icerik = f.read()
+
+    # Mevcut URL'ler - duplicate engelle
+    mevcut_url = set(re.findall(r"^http.*$", hedef_icerik, re.M))
+    mevcut_isim_url = set()
+    for m in re.finditer(r",([^\n]+)\n(http[^\n]+)", hedef_icerik):
+        mevcut_isim_url.add((m.group(1).strip(), m.group(2).strip()))
+
+    eklenecekler = []
+
+    for k in kaynaklar:
+        name = (k.get("name") or "").strip()
+        grup = (k.get("group") or "").strip()
+        logo = (k.get("logo") or "").strip()
+        url = (k.get("url") or "").strip()
+        aranacak = (k.get("aranacak") or "").strip()
+        if not url or not grup:
+            continue
+
         try:
-            src_lines = fetch_m3u(url)
+            r = requests.get(url, timeout=30)
+            r.raise_for_status()
+            icerik = r.text
         except Exception as e:
-            print(f"  [ATLANDI] {e}")
-            hatali += 1
+            print(f"[HATA] {name} çekilemedi: {e}")
             continue
-        if not src_lines:
-            print("  [ATLANDI] Kaynak bos.")
-            hatali += 1
-            continue
-        try:
-            records, count, skipped = make_records(src_lines, name, group, logo, aranacak)
-        except Exception as e:
-            print(f"  [ATLANDI] Kayit hatasi: {e}")
-            hatali += 1
-            continue
-        if not records:
-            print(f"  [ATLANDI] Bolum bulunamadi. Atlanan: {skipped}")
-            hatali += 1
-            continue
-        lines = insert_into_group(lines, group, records)
-        toplam += count
-        basarili += 1
-        print(f"  [OK] {count} bolum eklendi, {skipped} atlandi -> grubun icine yazildi.")
-    with open(M3U_FILE, "w", encoding="utf-8", newline="") as f:
-        f.write("\n".join(lines) + "\n")
-    print("\n=======================================================")
-    print(f"Basarili: {basarili} | Atlanan: {hatali} | Toplam bolum: {toplam}")
-    print("=======================================================")
+
+        for extinf, stream_url, kaynak_isim in m3u_parse(icerik):
+            if not stream_url or stream_url in mevcut_url:
+                continue
+
+            # Aranacak filtre - varsa uygula
+            if aranacak:
+                if norm(aranacak) not in norm(extinf + " " + kaynak_isim):
+                    continue
+
+            kod = bolum_kodu_bul(kaynak_isim)
+            if not kod:
+                continue
+
+            dizi = dizi_adi_bul(kaynak_isim)
+
+            # KRİTİK DÜZELTME:
+            # Eğer kaynak toplu TABII ise ve dizi adı TABII / TABİİ / boş ise
+            # o satırı TABİİ diye yazma, kaynak ismini olduğu gibi koru
+            if not dizi or norm(dizi) in ("TABII", "TAB", "DIZI"):
+                print(f"[ATLA - DİZİ ADI YOK] {kaynak_isim} -> {stream_url}")
+                continue
+
+            # Yeni isim: DiziAdı + Kod, örn: Adalett S01E01
+            # Kaynakta isim zaten büyük/küçük karışıksa aynen koru, sadece S01 E01 -> S01E01 yap
+            yeni_isim = f"{dizi} {kod}"
+
+            # TABII için grup sabit kalsın ama isim dizi adı olsun
+            # Diğer dizilerde de aynı mantık: isim kaynaktan gelsin
+            yeni_extinf = extinf_yap(extinf, yeni_isim, grup, logo)
+
+            if (yeni_isim + " ⭕▶", stream_url) in mevcut_isim_url:
+                continue
+
+            eklenecekler.append((grup, yeni_extinf, stream_url))
+            mevcut_url.add(stream_url)
+
+    if not eklenecekler:
+        print("[BOŞ] Eklenecek yeni bölüm yok")
+        return
+
+    # Her grubu kendi grubunun altına ekle
+    for grup, yeni_extinf, stream_url in eklenecekler:
+        # Grubun sonunu bul
+        pattern = re.compile(rf'group-title="{re.escape(grup)}"')
+        matches = list(pattern.finditer(hedef_icerik))
+        if matches:
+            # Bu gruptaki son URL satırının sonuna ekle
+            # Basit yöntem: grubun son geçtiği yerden sonraki ilk URL sonu
+            son = matches[-1].start()
+            # Sonrasındaki ilk URL'yi bul
+            m_url = re.search(r"^http.*$", hedef_icerik[son:], re.M)
+            if m_url:
+                insert_pos = son + m_url.end()
+                hedef_icerik = hedef_icerik[:insert_pos] + f"\n{yeni_extinf}\n{stream_url}" + hedef_icerik[insert_pos:]
+                print(f"[EKLE] {grup} altına -> {yeni_extinf.split(',')[-1]}")
+                continue
+        # Grup yoksa en sona ekle
+        hedef_icerik = hedef_icerik.rstrip() + f"\n{yeni_extinf}\n{stream_url}\n"
+        print(f"[EKLE SONA] {grup} -> {yeni_extinf.split(',')[-1]}")
+
+    with open(hedef_yol, "w", encoding="utf-8") as f:
+        f.write(hedef_icerik)
+
+    print(f"TOPLAM {len(eklenecekler)} bölüm eklendi -> {hedef_yol}")
 
 if __name__ == "__main__":
     main()
