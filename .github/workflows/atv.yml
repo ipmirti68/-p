@@ -1,5 +1,4 @@
-
-name: atv
+name: atv canlı
 
 on:
   workflow_dispatch:
@@ -56,7 +55,7 @@ jobs:
           echo "MIRTI68 ATV 1080P YAYIN BASLIYOR"
           echo "=================================="
 
-          python -u atv1.py
+          python -u atvcnl.py
           SONUC=$?
 
           echo "ATV_EXIT_CODE=$SONUC" >> "$GITHUB_OUTPUT"
@@ -151,4 +150,4 @@ jobs:
             echo "ATV: BASARISIZ / ESKI KAYIT KORUNDU"
           fi
 
-          echo "=================================="
+          echo "=================
