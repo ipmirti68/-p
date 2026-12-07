@@ -1,8 +1,8 @@
-# ytube_radio.py - RADYO grubunu mirti68.m3u icinde yerinde gunceller
-# Grup: ⏹ RADYO | YOUTUBE  ▶️⭕
+# radio.py - RADYO grubunu mirti68.m3u icinde yerinde gunceller
+# Grup: ⏹️ RADYO | YOUTUBE  ▶⭕
 # Kural: Grup varsa yerinde guncelle / Grup yoksa BENZER GRUBUN YANINA git / Benzer yoksa en sona ekle
 # Baska gruba, siraya, isme, EPG basligina DOKUNMAZ
-# Calistirma: python ytube_radio.py
+# Calistirma: python radio.py
 import json, re, subprocess, sys, urllib.request, urllib.parse
 from pathlib import Path
 
