@@ -14,7 +14,7 @@ PAGE = f"{BASE}/{SLUG}/bolumler"
 LOGO = "https://i.tmgrup.com.tr/atv/vod/muge-anli-ile-tatli-sert.jpg"
 
 OUTPUT = "atv3.m3u"
-LIMIT = 30
+LIMIT = 100
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/121.0.0.0 Safari/537.36",
