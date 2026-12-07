@@ -51,14 +51,10 @@ jobs:
         timeout-minutes: 10
         run: python iptv1.py || echo "iptv failed"
 
-      
-
       - name: 3 - DİZİLER YAML
         continue-on-error: true
         timeout-minutes: 10
         run: python sdiziler.py || echo "sdiziler failed"
-
-  
 
       - name: 5 - MAHSUN
         continue-on-error: true
@@ -85,6 +81,11 @@ jobs:
         timeout-minutes: 10
         run: python ard.py || echo "arda failed"
 
+      - name: 10 - RADYO YOUTUBE
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python radio.py || echo "radyo failed"
+
       - name: Dosyaları kaydet
         if: always()
         run: |
@@ -95,7 +96,6 @@ jobs:
           rm -f *.bak *.tmp.m3u
           git rebase --abort || true
 
-          # .bak ve tmp dosyalari bir daha commitlenmesin
           touch .gitignore
           grep -qx "*.bak" .gitignore || echo "*.bak" >> .gitignore
           grep -qx "*.tmp.m3u" .gitignore || echo "*.tmp.m3u" >> .gitignore
@@ -105,11 +105,7 @@ jobs:
           git add -f -- *.m3u || true
           git add -f -- *.json || true
           git add -f -- .gitignore || true
-          git add -f -- mirti68.m3u hatali_url_listesi.txt || true
-
-          # DIKKAT: ytube.yml ve .github/workflows/* burada eklenmiyor
-          # Workflow dosyasini workflow icinden push etmek
-          # "workflows permission" hatasi veriyor
+          git add -f -- mirti68.m3u radyo.m3u radyo_ytube.yml hatali_url_listesi.txt || true
 
           git status --short
 
@@ -120,7 +116,6 @@ jobs:
 
           git commit -m "MIRTI68 update $(date +'%d.%m %H:%M')"
 
-          # Push + rebase dongusu - force push YOK
           for i in 1 2 3; do
             if git push origin HEAD:main; then
               echo "Push OK"
@@ -130,8 +125,6 @@ jobs:
             echo "Push cakisti, tekrar deneniyor $i"
             git fetch origin main || true
 
-            # Kendi degisikligini kaybetmeden rebase et
-            # -X ours: cakismada bizim dosyayi koru
             if git rebase -X ours origin/main; then
               echo "Rebase OK"
               continue
