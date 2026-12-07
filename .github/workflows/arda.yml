@@ -31,8 +31,9 @@ jobs:
 
       - name: Bağımlılıkları kur
         run: |
-          pip install -U pip
-          pip install requests pyyaml aiohttp beautifulsoup4
+          python -m pip install --upgrade pip
+          python -m pip install requests pyyaml aiohttp beautifulsoup4 playwright
+          python -m playwright install --with-deps chromium
 
       - name: Muge Anli listesini güncelle
         run: |
