@@ -1,40 +1,28 @@
-name: YT1 Guncelle
+name: YT1 LISTE DUZENLE
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 */3 * * *"
+  push:
+    paths:
+      - "yt1.py"
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  duzenle:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Python kur
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: yt-dlp kur
-        run: pip install -U yt-dlp
-
-      - name: Liste olustur
+          python-version: "3.12"
+      - name: Listeyi duzenle
         run: python yt1.py
-
-      - name: Dosyayi kontrol et
-        run: |
-          ls -lh mirti68.m3u
-          head -n 20 mirti68.m3u
-
-      - name: Commit ve Push
+      - name: Kaydet
         run: |
           git config user.name "MIRTI68 Bot"
-          git config user.email "mirti68bot@github.com"
-          git add mirti68.m3u
-          git commit -m "yt1 guncelle [skip ci]" || echo "degisiklik yok"
+          git config user.email "mirti68@users.noreply.github.com"
+          git add mirti68test.m3u
+          git diff --cached --quiet || git commit -m "yt1 liste duzenlendi"
           git push
