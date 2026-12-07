@@ -1,0 +1,245 @@
+#EXTM3U
+# Bu yayın YOUTUBE yayını
+
+#EXTINF:-1 tvg-id="sozcu.tv" group-title="🟦◆ HABER 📰",SOZCU TV
+https://yt1-m3u8-redirect.onrender.com/yt1/szctv.m3u8
+
+#EXTINF:-1 tvg-id="cnn.turk" group-title="🟦◆ HABER 📰",CNN TURK
+https://yt1-m3u8-redirect.onrender.com/yt1/cnn.m3u8
+
+#EXTINF:-1 tvg-id="beinspor.haber" group-title="🟦◆ HABER 📰",BEİNSPOR HABER
+https://yt1-m3u8-redirect.onrender.com/yt1/bh.m3u8
+
+#EXTINF:-1 tvg-id="ntv" group-title="🟦◆ HABER 📰",NTV
+https://yt1-m3u8-redirect.onrender.com/yt1/ntv.m3u8
+
+#EXTINF:-1 tvg-id="a.haber" group-title="🟦◆ HABER 📰",A HABER
+https://yt1-m3u8-redirect.onrender.com/yt1/ah.m3u8
+
+#EXTINF:-1 tvg-id="haber.turk" group-title="🟦◆ HABER 📰",HABER TÜRK
+https://yt1-m3u8-redirect.onrender.com/yt1/ht.m3u8
+
+#EXTINF:-1 tvg-id="tgrt.haber" group-title="🟦◆ HABER 📰",TGRT HABER
+https://yt1-m3u8-redirect.onrender.com/yt1/tgrt.m3u8
+
+#EXTINF:-1 tvg-id="tv100" group-title="🟦◆ HABER 📰",TV100
+https://yt1-m3u8-redirect.onrender.com/yt1/tv100.m3u8
+
+#EXTINF:-1 tvg-id="haber.global" group-title="🟦◆ HABER 📰",HABER GLOBAL
+https://yt1-m3u8-redirect.onrender.com/yt1/hg.m3u8
+
+#EXTINF:-1 tvg-id="24.tv" group-title="🟦◆ HABER 📰",24 TV
+https://yt1-m3u8-redirect.onrender.com/yt1/24tv.m3u8
+
+#EXTINF:-1 tvg-id="medya.haber" group-title="🟦◆ HABER 📰",MEDYA HABER
+https://yt1-m3u8-redirect.onrender.com/yt1/mh.m3u8
+
+#EXTINF:-1 tvg-id="krt.haber" group-title="🟦◆ HABER 📰",KRT HABER
+https://yt1-m3u8-redirect.onrender.com/yt1/krt.m3u8
+
+#EXTINF:-1 tvg-id="apara" group-title="🟦◆ HABER 📰",APARA
+https://yt1-m3u8-redirect.onrender.com/yt1/apara.m3u8
+
+#EXTINF:-1 tvg-id="a.news" group-title="🟦◆ HABER 📰",A NEWS
+https://yt1-m3u8-redirect.onrender.com/yt1/anews.m3u8
+
+#EXTINF:-1 tvg-id="akit.tv" group-title="🟦◆ HABER 📰",AKİT TV
+https://yt1-m3u8-redirect.onrender.com/yt1/akit.m3u8
+
+#EXTINF:-1 tvg-id="flash.tv.medya" group-title="🟦◆ HABER 📰",FLASH TV MEDYA
+https://yt1-m3u8-redirect.onrender.com/yt1/flashtvmedya.m3u8
+
+#EXTINF:-1 tvg-id="abb.web.tv" group-title="🟦◆ HABER 📰",ABB WEB TV
+https://yt1-m3u8-redirect.onrender.com/yt1/abb.m3u8
+
+#EXTINF:-1 tvg-id="eys.tv" group-title="🟦◆ HABER 📰",EYS TV
+https://yt1-m3u8-redirect.onrender.com/yt1/eystv.m3u8
+
+#EXTINF:-1 tvg-id="tvnet" group-title="🟦◆ HABER 📰",TVNET
+https://yt1-m3u8-redirect.onrender.com/yt1/tvnet.m3u8
+
+#EXTINF:-1 tvg-id="vav.tv" group-title="⬜◆ DİNİ 🤲",VAV TV
+https://yt1-m3u8-redirect.onrender.com/yt1/vav.m3u8
+
+#EXTINF:-1 tvg-id="bizim.ev" group-title="⬜◆ DİNİ 🤲",BİZİM EV
+https://yt1-m3u8-redirect.onrender.com/yt1/bizimev.m3u8
+
+#EXTINF:-1 tvg-id="diyanet.cocuk" group-title="⬜◆ DİNİ 🤲",DİYANET COCUK
+https://yt1-m3u8-redirect.onrender.com/yt1/diyanet.m3u8
+
+#EXTINF:-1 tvg-id="nat.geo.kids" group-title="🟥◆ ÇOCUK 🧒",NAT GEO KİDS
+https://yt1-m3u8-redirect.onrender.com/yt1/natgeokids.m3u8
+
+#EXTINF:-1 tvg-id="sealook" group-title="🟥◆ ÇOCUK 🧒",SEALOOK
+https://yt1-m3u8-redirect.onrender.com/yt1/seal.m3u8
+
+#EXTINF:-1 tvg-id="tom.jerry" group-title="🟥◆ ÇOCUK 🧒",TOM JERRY
+https://yt1-m3u8-redirect.onrender.com/yt1/tj.m3u8
+
+#EXTINF:-1 tvg-id="my.little.pony" group-title="🟥◆ ÇOCUK 🧒",MY LİTTLE PONY
+https://yt1-m3u8-redirect.onrender.com/yt1/pony.m3u8
+
+#EXTINF:-1 tvg-id="cartoonnetwork" group-title="🟥◆ ÇOCUK 🧒",CARTOONNETWORK
+https://yt1-m3u8-redirect.onrender.com/yt1/cartoon.m3u8
+
+#EXTINF:-1 tvg-id="cartoonito.turkiye" group-title="🟥◆ ÇOCUK 🧒",CARTOONİTO TÜRKİYE
+https://yt1-m3u8-redirect.onrender.com/yt1/Cartoonito.m3u8
+
+#EXTINF:-1 tvg-id="bebefinn" group-title="🟥◆ ÇOCUK 🧒",BEBEFİNN
+https://yt1-m3u8-redirect.onrender.com/yt1/bebefin.m3u8
+
+#EXTINF:-1 tvg-id="sirinler" group-title="🟥◆ ÇOCUK 🧒",ŞİRİNLER
+https://yt1-m3u8-redirect.onrender.com/yt1/sirinler.m3u8
+
+#EXTINF:-1 tvg-id="cartoon.network.turkiye" group-title="🟥◆ ÇOCUK 🧒",CARTOON NETWORK TÜRKİYE
+https://yt1-m3u8-redirect.onrender.com/yt1/cnt.m3u8
+
+#EXTINF:-1 tvg-id="kral.sakir" group-title="🟥◆ ÇOCUK 🧒",KRAL ŞAKİR
+https://yt1-m3u8-redirect.onrender.com/yt1/kralsakir.m3u8
+
+#EXTINF:-1 tvg-id="where.s.chicky.tv" group-title="🟥◆ ÇOCUK 🧒",WHERE'S CHICKY TV
+https://yt1-m3u8-redirect.onrender.com/yt1/wctv.m3u8
+
+#EXTINF:-1 tvg-id="trt.cocuk" group-title="🟥◆ ÇOCUK 🧒",TRT  COCUK
+https://yt1-m3u8-redirect.onrender.com/yt1/trtcocuk.m3u8
+
+#EXTINF:-1 tvg-id="niloya" group-title="🟥◆ ÇOCUK 🧒",NİLOYA
+https://yt1-m3u8-redirect.onrender.com/yt1/niloya.m3u8
+
+#EXTINF:-1 tvg-id="gumball.3.sezon" group-title="🟥◆ ÇOCUK 🧒",GUMBALL 3 SEZON
+https://yt1-m3u8-redirect.onrender.com/yt1/gumball3.m3u8
+
+#EXTINF:-1 tvg-id="rafadan.tayfa" group-title="🟥◆ ÇOCUK 🧒",RAFADAN TAYFA
+https://yt1-m3u8-redirect.onrender.com/yt1/rafadan.m3u8
+
+#EXTINF:-1 tvg-id="guzel.koylu" group-title="🎭◆ DİZİ - 7/24  ⭕▶",GÜZEL KÖYLÜ
+https://yt1-m3u8-redirect.onrender.com/yt1/gk.m3u8
+
+#EXTINF:-1 tvg-id="menajerimi.ara" group-title="🎭◆ DİZİ - 7/24  ⭕▶",MENAJERİMİ ARA
+https://yt1-m3u8-redirect.onrender.com/yt1/ma.m3u8
+
+#EXTINF:-1 tvg-id="ask.yeniden" group-title="🎭◆ DİZİ - 7/24  ⭕▶",AŞK YENİDEN
+https://yt1-m3u8-redirect.onrender.com/yt1/ay.m3u8
+
+#EXTINF:-1 tvg-id="kardes.payi" group-title="🎭◆ DİZİ - 7/24  ⭕▶",KARDEŞ PAYI
+https://yt1-m3u8-redirect.onrender.com/yt1/kardes.m3u8
+
+#EXTINF:-1 tvg-id="yargi" group-title="🎭◆ DİZİ - 7/24  ⭕▶",YARGI
+https://yt1-m3u8-redirect.onrender.com/yt1/yargi.m3u8
+
+#EXTINF:-1 tvg-id="gelsin.hayat.bildigi.gibi" group-title="🎭◆ DİZİ - 7/24  ⭕▶",GELSİN HAYAT BİLDİĞİ GİBİ
+https://yt1-m3u8-redirect.onrender.com/yt1/gelsinhayat.m3u8
+
+#EXTINF:-1 tvg-id="guldur.guldur.show" group-title="🎭◆ DİZİ - 7/24  ⭕▶",GÜLDÜR GÜLDÜR SHOW
+https://yt1-m3u8-redirect.onrender.com/yt1/gg.m3u8
+
+#EXTINF:-1 tvg-id="cicek.taksi" group-title="🎭◆ DİZİ - 7/24  ⭕▶",ÇİÇEK TAKSİ
+https://yt1-m3u8-redirect.onrender.com/yt1/cicektaksi.m3u8
+
+#EXTINF:-1 tvg-id="seksenler" group-title="🎭◆ DİZİ - 7/24  ⭕▶",SEKSENLER
+https://yt1-m3u8-redirect.onrender.com/yt1/Seksenler.m3u8
+
+#EXTINF:-1 tvg-id="avrupa.yakasi" group-title="🎭◆ DİZİ - 7/24  ⭕▶",AVRUPA YAKASI
+https://yt1-m3u8-redirect.onrender.com/yt1/avrupayakasi.m3u8
+
+#EXTINF:-1 tvg-id="yedi.numara" group-title="🎭◆ DİZİ - 7/24  ⭕▶",YEDİ NUMARA
+https://yt1-m3u8-redirect.onrender.com/yt1/7numara.m3u8
+
+#EXTINF:-1 tvg-id="bizimkiler" group-title="🎭◆ DİZİ - 7/24  ⭕▶",BİZİMKİLER
+https://yt1-m3u8-redirect.onrender.com/yt1/bizimkiler.m3u8
+
+#EXTINF:-1 tvg-id="leyla.ile.mecnun" group-title="🎭◆ DİZİ - 7/24  ⭕▶",LEYLA İLE MECNUN
+https://yt1-m3u8-redirect.onrender.com/yt1/leylamecnun.m3u8
+
+#EXTINF:-1 tvg-id="cukur" group-title="🎭◆ DİZİ - 7/24  ⭕▶",ÇUKUR
+https://yt1-m3u8-redirect.onrender.com/yt1/cukur.m3u8
+
+#EXTINF:-1 tvg-id="cennet.mahallesi" group-title="🎭◆ DİZİ - 7/24  ⭕▶",CENNET MAHALLESİ
+https://yt1-m3u8-redirect.onrender.com/yt1/cennetmah.m3u8
+
+#EXTINF:-1 tvg-id="esref.ruya" group-title="🎭◆ DİZİ - 7/24  ⭕▶",EŞREF RÜYA
+https://yt1-m3u8-redirect.onrender.com/yt1/esref.m3u8
+
+#EXTINF:-1 tvg-id="yetenek.sizsiniz" group-title="🎭◆ DİZİ - 7/24  ⭕▶",YETENEK SİZSİNİZ
+https://yt1-m3u8-redirect.onrender.com/yt1/yetenek.m3u8
+
+#EXTINF:-1 tvg-id="gaddar" group-title="🎭◆ DİZİ - 7/24  ⭕▶",GADDAR
+https://yt1-m3u8-redirect.onrender.com/yt1/gaddar.m3u8
+
+#EXTINF:-1 tvg-id="selena" group-title="🎭◆ DİZİ - 7/24  ⭕▶",SELENA
+https://yt1-m3u8-redirect.onrender.com/yt1/selena.m3u8
+
+#EXTINF:-1 tvg-id="classic.mr.bean" group-title="🎭◆ DİZİ - 7/24  ⭕▶",CLASSİC MR BEAN
+https://yt1-m3u8-redirect.onrender.com/yt1/mrbean.m3u8
+
+#EXTINF:-1 tvg-id="mr.bean.live" group-title="🎭◆ DİZİ - 7/24  ⭕▶",MR BEAN LIVE
+https://yt1-m3u8-redirect.onrender.com/yt1/mrbean1.m3u8
+
+#EXTINF:-1 tvg-id="tolgshow.yildizlar" group-title="🎭◆ DİZİ - 7/24  ⭕▶",TOLGSHOW YILDIZLAR
+https://yt1-m3u8-redirect.onrender.com/yt1/tolgashow.m3u8
+
+#EXTINF:-1 tvg-id="ibrahim.selim.ile.bu.gece" group-title="🎭◆ DİZİ - 7/24  ⭕▶",İBRAHİM SELİM İLE BU GECE
+https://yt1-m3u8-redirect.onrender.com/yt1/ibrahim.m3u8
+
+#EXTINF:-1 tvg-id="mehmed.fetihler.sultani" group-title="🎭◆ DİZİ - 7/24  ⭕▶",MEHMED: FETİHLER SULTANI
+https://yt1-m3u8-redirect.onrender.com/yt1/fetihlersultani.m3u8
+
+#EXTINF:-1 tvg-id="ikinci.el.krallari" group-title="🎭◆ DİZİ - 7/24  ⭕▶",İKİNCİ EL KRALLARI
+https://yt1-m3u8-redirect.onrender.com/yt1/2el.m3u8
+
+#EXTINF:-1 tvg-id="kanal.d.arsiv" group-title="🎭◆ DİZİ - 7/24  ⭕▶",KANAL D ARŞİV
+https://yt1-m3u8-redirect.onrender.com/yt1/kanald.m3u8
+
+#EXTINF:-1 tvg-id="dirilis.ertugrul" group-title="🎭◆ DİZİ - 7/24  ⭕▶",DİRİLİŞ ERTUĞRUL
+https://yt1-m3u8-redirect.onrender.com/yt1/dirilis.m3u8
+
+#EXTINF:-1 tvg-id="mucize.doktor" group-title="🎭◆ DİZİ - 7/24  ⭕▶",MUCİZE DOKTOR
+https://yt1-m3u8-redirect.onrender.com/yt1/mucize.m3u8
+
+#EXTINF:-1 tvg-id="adanali" group-title="🎭◆ DİZİ - 7/24  ⭕▶",ADANALI
+https://yt1-m3u8-redirect.onrender.com/yt1/adanali.m3u8
+
+#EXTINF:-1 tvg-id="arzu.film" group-title="⬛◆  SİNEMA  🎬",ARZU FİLM
+https://yt1-m3u8-redirect.onrender.com/yt1/arzufilm.m3u8
+
+#EXTINF:-1 tvg-id="kemal.sunal.filmleri" group-title="⬛◆  SİNEMA  🎬",KEMAL SUNAL FİLMLERİ
+https://yt1-m3u8-redirect.onrender.com/yt1/kemalsunal.m3u8
+
+#EXTINF:-1 tvg-id="koza.tv" group-title="⬛◆  SİNEMA  🎬",KOZA TV
+https://yt1-m3u8-redirect.onrender.com/yt1/koza.m3u8
+
+#EXTINF:-1 tvg-id="kemal.sunal.filmleri" group-title="⬛◆  SİNEMA  🎬",KEMAL SUNAL | FİLMLERİ
+https://yt1-m3u8-redirect.onrender.com/yt1/kmsf.m3u8
+
+#EXTINF:-1 tvg-id="film.atolyesi" group-title="⬛◆  SİNEMA  🎬",FİLM ATÖLYESİ
+https://yt1-m3u8-redirect.onrender.com/yt1/filmatolyesi.m3u8
+
+#EXTINF:-1 tvg-id="warner.bros.classics" group-title="⬛◆  SİNEMA  🎬",WARNER BROS. CLASSİCS
+https://yt1-m3u8-redirect.onrender.com/yt1/warners.m3u8
+
+#EXTINF:-1 tvg-id="aksiyon.filmleri.yesilcam" group-title="⬛◆  SİNEMA  🎬",AKSİYON FİLMLERİ YEŞİLÇAM
+https://yt1-m3u8-redirect.onrender.com/yt1/aksiyon.m3u8
+
+#EXTINF:-1 tvg-id="turk.filmleri" group-title="⬛◆  SİNEMA  🎬",TÜRK FİLMLERİ
+https://yt1-m3u8-redirect.onrender.com/yt1/turkfilm.m3u8
+
+#EXTINF:-1 tvg-id="naturetime.turkce" group-title="🟫◆  BELGESEL 🏔",NATURETİME TÜRKÇE
+https://yt1-m3u8-redirect.onrender.com/yt1/naturtime.m3u8
+
+#EXTINF:-1 tvg-id="naturetime.turkce2" group-title="🟫◆  BELGESEL 🏔",NATURETİME TÜRKÇE2
+https://yt1-m3u8-redirect.onrender.com/yt1/naturtime2.m3u8
+
+#EXTINF:-1 tvg-id="nat.geo.animals" group-title="🟫◆  BELGESEL 🏔",NAT GEO ANİMALS
+https://yt1-m3u8-redirect.onrender.com/yt1/nga.m3u8
+
+#EXTINF:-1 tvg-id="surviving.animal" group-title="🟫◆  BELGESEL 🏔",SURVİVİNG ANİMAL
+https://yt1-m3u8-redirect.onrender.com/yt1/natgeo.m3u8
+
+#EXTINF:-1 tvg-id="inside.the.world" group-title="🟫◆  BELGESEL 🏔",INSİDE THE WORLD
+https://yt1-m3u8-redirect.onrender.com/yt1/natgeo1.m3u8
+
+#EXTINF:-1 tvg-id="gez.dolas" group-title="🟫◆  BELGESEL 🏔",GEZ DOLAŞ
+https://yt1-m3u8-redirect.onrender.com/yt1/antik.m3u8
+
+#EXTINF:-1 tvg-id="gez.dolas.avrupa" group-title="🟫◆  BELGESEL 🏔",GEZ DOLAŞ AVRUPA
+https://yt1-m3u8-redirect.onrender.com/yt1/gda.m3u8
