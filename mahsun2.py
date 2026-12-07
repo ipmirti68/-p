@@ -237,94 +237,48 @@ def get_andro_content():
     return results, active_site
 
 # ==================================================
-# GUVENLI M3U GUNCELLEME SISTEMI
+
+# ==================================================
+# MIRTI68 MAHSUN - GUVENLI MARKER TABANLI M3U
 # ==================================================
 
 def parse_blocks(lines):
-    starts = [i for i, line in enumerate(lines) if line.startswith("#EXTINF:")]
+    starts = [
+        i for i, line in enumerate(lines)
+        if line.startswith("#EXTINF:")
+    ]
+
     blocks = []
+
     for pos, start in enumerate(starts):
         if pos + 1 < len(starts):
             end = starts[pos + 1]
         else:
             end = len(lines)
+
         blocks.append((start, end))
+
     return blocks
+
 
 def parse_extinf_group(line):
     match = re.search(r'group-title="([^"]*)"', line)
     return match.group(1) if match else None
 
-def find_managed_block(lines, channel_id):
-    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    for start, end in parse_blocks(lines):
-        block = lines[start:end]
-        if marker in block:
-            return start, end
-    return None
 
-def update_managed_block(lines, start, end, channel_id, entry, active_site):
-    new_entry = entry.splitlines()
-    new_extinf = new_entry[0]
-    new_url = new_entry[-1]
-    block = lines[start:end]
-    block[0] = new_extinf
-    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    if marker not in block:
-        block.insert(1, marker)
-    referrer = f"#EXTVLCOPT:http-referrer={active_site}/"
-    referrer_found = False
-    for i, line in enumerate(block):
-        if line.startswith("#EXTVLCOPT:http-referrer="):
-            block[i] = referrer
-            referrer_found = True
-            break
-    if not referrer_found:
-        block.insert(2, referrer)
-    url_found = False
-    for i, line in enumerate(block):
-        if line.startswith(("http://", "https://")):
-            block[i] = new_url
-            url_found = True
-            break
-    if not url_found:
-        block.append(new_url)
-    lines[start:end] = block
-
-def insert_new_channel(lines, group, entry, channel_id):
-    new_block = entry.splitlines()
-    marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    new_block.insert(1, marker)
-    blocks = parse_blocks(lines)
-    matching_blocks = []
-    for start, end in blocks:
-        existing_group = parse_extinf_group(lines[start])
-        if existing_group == group:
-            matching_blocks.append((start, end))
 # ==================================================
-# GUVENLI M3U GUNCELLEME SISTEMI
+# TVG-REC AYARLA
 # ==================================================
-
-def parse_blocks(lines):
-    starts = [i for i, line in enumerate(lines) if line.startswith("#EXTINF:")]
-    blocks = []
-    for pos, start in enumerate(starts):
-        if pos + 1 < len(starts):
-            end = starts[pos + 1]
-        else:
-            end = len(lines)
-        blocks.append((start, end))
-    return blocks
-
-def parse_extinf_group(line):
-    match = re.search(r'group-title="([^"]*)"', line)
-    return match.group(1) if match else None
 
 def ensure_tvg_rec(extinf_line, rec_value="3"):
-    # Zaten tvg-rec varsa degerini 3 yap
+
     if 'tvg-rec="' in extinf_line:
-        return re.sub(r'tvg-rec="[^"]*"', f'tvg-rec="{rec_value}"', extinf_line)
-    # Yoksa group-title sonrasina ekle
+        return re.sub(
+            r'tvg-rec="[^"]*"',
+            f'tvg-rec="{rec_value}"',
+            extinf_line
+        )
+
     if 'group-title="' in extinf_line:
         return re.sub(
             r'(group-title="[^"]*")',
@@ -332,7 +286,7 @@ def ensure_tvg_rec(extinf_line, rec_value="3"):
             extinf_line,
             count=1
         )
-    # group-title da yoksa tvg-logo sonrasina ekle
+
     if 'tvg-logo="' in extinf_line:
         return re.sub(
             r'(tvg-logo="[^"]*")',
@@ -340,7 +294,7 @@ def ensure_tvg_rec(extinf_line, rec_value="3"):
             extinf_line,
             count=1
         )
-    # Hicbiri yoksa #EXTINF:-1 sonrasina ekle
+
     return re.sub(
         r'(#EXTINF:-?\d+)',
         rf'\1 tvg-rec="{rec_value}"',
@@ -348,174 +302,396 @@ def ensure_tvg_rec(extinf_line, rec_value="3"):
         count=1
     )
 
+
+# ==================================================
+# MARKER ILE KANAL BUL
+# ==================================================
+
 def find_managed_block(lines, channel_id):
+
     marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
+
     for start, end in parse_blocks(lines):
+
         block = lines[start:end]
+
         if marker in block:
             return start, end
+
     return None
 
-def update_managed_block(lines, start, end, channel_id, entry, active_site):
+
+# ==================================================
+# MEVCUT KANALI AYNI YERINDE GUNCELLE
+# ==================================================
+
+def update_managed_block(
+    lines, start, end, channel_id, entry, active_site
+):
+
     new_entry = entry.splitlines()
+
+    if not new_entry or not new_entry[0].startswith("#EXTINF:"):
+        print(f"[GECERSIZ KAYIT - ATLANDI] {channel_id}")
+        return False
+
     new_extinf = ensure_tvg_rec(new_entry[0], "3")
-    new_url = new_entry[-1]
+
+    new_url = next(
+        (
+            line for line in reversed(new_entry)
+            if line.startswith(("http://", "https://"))
+        ),
+        None
+    )
+
+    if not new_url:
+        print(f"[YENI URL BULUNAMADI - ATLANDI] {channel_id}")
+        return False
+
     block = lines[start:end]
+
+    # Sadece kendi EXTINF satirini guncelle
     block[0] = new_extinf
+
     marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
+
     if marker not in block:
         block.insert(1, marker)
+
+    # Referer guncelle
     referrer = f"#EXTVLCOPT:http-referrer={active_site}/"
+
     referrer_found = False
+
     for i, line in enumerate(block):
+
         if line.startswith("#EXTVLCOPT:http-referrer="):
             block[i] = referrer
             referrer_found = True
             break
+
     if not referrer_found:
         block.insert(2, referrer)
+
+    # Sadece kendi yayin adresini degistir
     url_found = False
+
     for i, line in enumerate(block):
+
         if line.startswith(("http://", "https://")):
             block[i] = new_url
             url_found = True
             break
+
     if not url_found:
         block.append(new_url)
+
+    # Eski konumuna geri yaz
     lines[start:end] = block
 
+    print(f"[AYNI YERDE GUNCELLENDI] {channel_id}")
+
+    return True
+
+
+# ==================================================
+# YENI KANALI ILGILI GRUBUN EN USTUNE EKLE
+# ==================================================
+
 def insert_new_channel(lines, group, entry, channel_id):
+
     new_block = entry.splitlines()
-    # Yeni kanalda da EXTINF satirina tvg-rec="3" ekle
+
+    if not new_block or not new_block[0].startswith("#EXTINF:"):
+        print(f"[GECERSIZ YENI KANAL - ATLANDI] {channel_id}")
+        return False
+
     new_block[0] = ensure_tvg_rec(new_block[0], "3")
+
     marker = f"#MIRTI68-MAHSUN-ID:{channel_id}"
-    new_block.insert(1, marker)
-    blocks = parse_blocks(lines)
+
+    # Marker ekle
+    if marker not in new_block:
+        new_block.insert(1, marker)
+
+    # Ayni kanal daha once eklenmis mi?
+    if find_managed_block(lines, channel_id):
+
+        print(f"[ZATEN MEVCUT - TEKRAR EKLENMEDI] {channel_id}")
+        return False
+
+    # Ilgili grubu bul
     matching_blocks = []
-    for start, end in blocks:
+
+    for start, end in parse_blocks(lines):
+
         existing_group = parse_extinf_group(lines[start])
+
         if existing_group == group:
             matching_blocks.append((start, end))
+
     if matching_blocks:
-        # GRUBUN EN BASINA EKLE
+
+        # GRUBUN EN USTUNE EKLE
         insert_position = matching_blocks[0][0]
+
         lines[insert_position:insert_position] = new_block
-        print(f"[YENI EKLENDI - GRUP BASI] {group}")
+
+        print(f"[YENI KANAL - GRUP EN USTU] {group}")
+
     else:
+
+        # Grup bulunamazsa listenin sonuna ekle
         if lines and lines[-1].strip():
             lines.append("")
+
         lines.extend(new_block)
+
         print(f"[YENI GRUP EKLENDI] {group}")
+
+    return True
+
 
 # ==================================================
 # ANA PROGRAM
 # ==================================================
 
 def main():
+
     print("========================================")
     print("       MIRTI68 MAHSUN M3U GUNCELLEYICI")
     print("========================================")
+
     if not os.path.isfile(OUTPUT_FILENAME):
+
         print("HATA: mirti68.m3u bulunamadi.")
         print("Dosyaya dokunulmadi.")
         return
+
+    # ==================================================
+    # MEVCUT LISTEYI OKU
+    # ==================================================
+
     try:
-        with open(OUTPUT_FILENAME, "r", encoding="utf-8-sig") as f:
+
+        with open(
+            OUTPUT_FILENAME,
+            "r",
+            encoding="utf-8-sig"
+        ) as f:
+
             original_content = f.read()
+
     except Exception as e:
+
         print(f"Dosya okunamadi: {e}")
         return
+
     if "#EXTM3U" not in original_content:
+
         print("HATA: Gecerli M3U basligi bulunamadi.")
         return
+
     if original_content.count("#EXTINF:") < 10:
+
         print("HATA: M3U dosyasi beklenenden kucuk.")
         print("Dosyaya dokunulmadi.")
         return
+
+    # ==================================================
+    # YENI KANALLARI AL
+    # ==================================================
+
     channels_result, active_site = get_andro_content()
+
     if not channels_result:
+
         print("\nHicbir calisan kanal bulunamadi.")
         print("Mevcut liste aynen korundu.")
         return
-    old_lines = original_content.splitlines()
-    headers = [line for line in old_lines if line.startswith("#EXTM3U")]
-    final_lines = [line for line in old_lines if not line.startswith("#EXTM3U")]
+
+    # ==================================================
+    # LISTEYI OLDUGU GIBI KORU
+    # ==================================================
+
+    # EPG, EXTINF ve diger tum satirlar korunur.
+    # Sadece marker sahibi kanallarin blogu degistirilir.
+
+    final_lines = original_content.splitlines()
+
+    old_channel_count = sum(
+        1 for line in final_lines
+        if line.startswith("#EXTINF:")
+    )
+
     updated = 0
     added = 0
+    skipped = 0
+
     print("\n========================================")
     print("       GUVENLI GUNCELLEME BASLADI")
     print("========================================")
+
+    # ==================================================
+    # KANALLARI ISLE
+    # ==================================================
+
     for channel_id, channel_name, group, entry in channels_result:
-        print(f"\nKontrol: {channel_name}")
-        found = find_managed_block(final_lines, channel_id)
+
+        print("\n----------------------------------------")
+        print(f"KANAL: {channel_name}")
+        print(f"ID: {channel_id}")
+
+        found = find_managed_block(
+            final_lines,
+            channel_id
+        )
+
         if found:
+
+            # DAHA ONCE EKLENMIS KANAL
+            # YENI KAYIT ACMA, AYNI YERINDE GUNCELLE
+
             start, end = found
-            update_managed_block(final_lines, start, end, channel_id, entry, active_site)
-            updated += 1
-            print(f"[GUNCELLENDI] {channel_name}")
+
+            result = update_managed_block(
+                final_lines,
+                start,
+                end,
+                channel_id,
+                entry,
+                active_site
+            )
+
+            if result:
+                updated += 1
+            else:
+                skipped += 1
+
         else:
-            insert_new_channel(final_lines, group, entry, channel_id)
-            added += 1
-    old_channel_count = original_content.count("#EXTINF:")
-    new_channel_count = sum(1 for line in final_lines if line.startswith("#EXTINF:"))
+
+            # ILK DEFA EKLENEN KANAL
+            # MARKER ILE KAYDET VE GRUBUN BASINA EKLE
+
+            result = insert_new_channel(
+                final_lines,
+                group,
+                entry,
+                channel_id
+            )
+
+            if result:
+                added += 1
+            else:
+                skipped += 1
+
+    # ==================================================
+    # GUVENLIK KONTROLLERİ
+    # ==================================================
+
+    new_channel_count = sum(
+        1 for line in final_lines
+        if line.startswith("#EXTINF:")
+    )
+
     if new_channel_count < old_channel_count:
+
         print("\nGUVENLIK HATASI!")
         print("Kanal sayisi azaldi.")
         print("Dosya yazilmadi.")
         return
-    if len(final_lines) < len(old_lines) * 0.90:
+
+    if len(final_lines) < len(original_content.splitlines()) * 0.90:
+
         print("\nGUVENLIK HATASI!")
         print("Liste beklenmedik sekilde kuculdu.")
         print("Dosya yazilmadi.")
         return
-    backup = OUTPUT_FILENAME + ".bak"
-    try:
-        shutil.copy2(OUTPUT_FILENAME, backup)
-        print(f"\nYedek alindi: {backup}")
-    except Exception as e:
-        print(f"Yedek alinamadi: {e}")
-        print("Islem durduruldu.")
-        return
+
+    # ==================================================
+    # GECICI DOSYAYA YAZ
+    # ==================================================
+
     temp_file = OUTPUT_FILENAME + ".tmp"
+
     try:
-        with open(temp_file, "w", encoding="utf-8", newline="\n") as f:
-            for header in headers:
-                f.write(header + "\n")
+
+        with open(
+            temp_file,
+            "w",
+            encoding="utf-8",
+            newline="\n"
+        ) as f:
+
             f.write("\n".join(final_lines))
             f.write("\n")
-        with open(temp_file, "r", encoding="utf-8") as f:
+
+        # Yazilan dosyayi kontrol et
+        with open(
+            temp_file,
+            "r",
+            encoding="utf-8"
+        ) as f:
+
             check = f.read()
+
         if "#EXTM3U" not in check:
             raise ValueError("M3U basligi bulunamadi.")
+
         if check.count("#EXTINF:") < old_channel_count:
             raise ValueError("Mevcut kanal sayisi korunamadi.")
+
+        # Kontroller basariliysa ayni dosyayi guncelle
         os.replace(temp_file, OUTPUT_FILENAME)
+
     except Exception as e:
+
         if os.path.exists(temp_file):
             os.remove(temp_file)
+
         print(f"\nDOSYA YAZMA HATASI: {e}")
-        print("Orijinal dosya korunuyor.")
+        print("Mevcut liste korunuyor.")
         return
+
+    # ==================================================
+    # SONUC
+    # ==================================================
+
     print("\n========================================")
     print("          BASARIYLA TAMAMLANDI")
     print("========================================")
+
     print(f"Guncellenen kanal : {updated}")
     print(f"Yeni eklenen kanal: {added}")
+    print(f"Atlanan kanal     : {skipped}")
     print(f"Bulunan kanal     : {len(channels_result)}")
+
     print(f"Onceki kanal      : {old_channel_count}")
     print(f"Son kanal         : {new_channel_count}")
+
     print("----------------------------------------")
-    print("MEVCUT GRUPLAR KORUNDU")
-    print("ULUSAL KANALLARA DOKUNULMADI")
-    print("FILM VE DIZI GRUPLARI KORUNDU")
+
+    print("MARKER SISTEMI AKTIF")
+    print("YENI KANALLAR GRUP BASINA EKLENDI")
+    print("ESKI KANALLARIN YERI KORUNDU")
+    print("AYNI KANAL TEKRAR EKLENMEDI")
+    print("SADECE MARKERLI KANALLAR GUNCELLENDI")
+
     print("EPG BASLIGI KORUNDU")
-    print("MEVCUT KANALLAR SILINMEDI")
-    print("SADECE KENDI KANALLARI GUNCELLENDI")
-    print("TVG-REC=3 EKLENDI")
+    print("DIGER GRUPLARA DOKUNULMADI")
+    print("DIGER KANALLARA DOKUNULMADI")
+    print("TVG-REC=3 AYARLANDI")
+
     print("----------------------------------------")
     print(f"Dosya: {OUTPUT_FILENAME}")
-    print(f"Yedek: {backup}")
+    print("YEDEK OLUSTURULMADI")
     print("========================================")
+
+
+# ==================================================
+# PROGRAMI BASLAT
+# ==================================================
 
 if __name__ == "__main__":
     main()
