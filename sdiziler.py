@@ -2,7 +2,6 @@ import re
 import os
 import sys
 import requests
-import yaml
 
 YAML_DOSYA = "sdiziler.yaml"
 HEDEF_DOSYA = "mirti68.m3u"
@@ -14,6 +13,48 @@ def norm(s):
     s = s.replace("İ", "I").replace("Ş", "S").replace("Ğ", "G").replace("Ü", "U").replace("Ö", "O").replace("Ç", "C")
     s = re.sub(r"[^A-Z0-9]", "", s)
     return s
+
+def deger_al(satir):
+    # group: "xxx"  -> xxx
+    # group: ''      -> ""
+    # group:         -> ""
+    satir = satir.strip()
+    if ":" not in satir:
+        return ""
+    v = satir.split(":", 1)[1].strip()
+    if len(v) >= 2 and v[0] == '"' and v[-1] == '"':
+        return v[1:-1]
+    if len(v) >= 2 and v[0] == "'" and v[-1] == "'":
+        return v[1:-1]
+    return v.strip('"').strip("'")
+
+def yaml_oku(yol):
+    # Girintiye bakmadan okur: - name: ile başlayan her blok bir kaynak
+    kaynaklar = []
+    cur = None
+    with open(yol, encoding="utf-8") as f:
+        for ham in f:
+            satir = ham.strip()
+            if not satir or satir.startswith("#"):
+                continue
+            if satir.startswith("kaynaklar:"):
+                continue
+            # Yeni kaynak: - name: "XXX"  veya  - name: XXX
+            if re.match(r"-\s*name\s*:", satir):
+                if cur:
+                    kaynaklar.append(cur)
+                cur = {"name": "", "group": "", "logo": "", "url": "", "aranacak": ""}
+                cur["name"] = deger_al(satir.replace("-", "", 1).strip())
+                continue
+            if cur is None:
+                continue
+            for key in ("group", "logo", "url", "aranacak"):
+                if re.match(rf"{key}\s*:", satir):
+                    cur[key] = deger_al(satir)
+                    break
+    if cur:
+        kaynaklar.append(cur)
+    return kaynaklar
 
 def bolum_kodu_bul(isim):
     m = re.search(r"S\s*(\d+)\s*E\s*(\d+)", isim, re.I)
@@ -55,14 +96,15 @@ def main():
         print("Dosyalar:", sorted(os.listdir(".")))
         sys.exit(1)
 
-    with open(YAML_DOSYA, encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-
-    kaynaklar = cfg.get("kaynaklar", [])
+    kaynaklar = yaml_oku(YAML_DOSYA)
     print(f"[BILGI] YAML: {YAML_DOSYA} | Hedef: {HEDEF_DOSYA} | Kaynak: {len(kaynaklar)}")
 
+    if not kaynaklar:
+        print("[HATA] YAML bos okundu, icini kontrol et")
+        sys.exit(1)
+
     if not os.path.exists(HEDEF_DOSYA):
-        print(f"[HATA] {HEDEF_DOSYA} yok! Once ana liste olmali.")
+        print(f"[HATA] {HEDEF_DOSYA} yok!")
         sys.exit(1)
 
     with open(HEDEF_DOSYA, encoding="utf-8", errors="ignore") as f:
