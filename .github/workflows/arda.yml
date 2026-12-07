@@ -1,3 +1,4 @@
+
 name: Muge Anli M3U
 
 on:
@@ -37,41 +38,55 @@ jobs:
         run: |
           python mugeanli.py
 
-      - name: Değişiklik var mı kontrol et
+      - name: Dosya kontrolü ve Git'e ekleme
         id: check
         run: |
-          if git diff --quiet -- atv3.m3u; then
+          echo "Dosya kontrol ediliyor..."
+
+          if [ ! -f atv3.m3u ]; then
+            echo "HATA: atv3.m3u oluşturulmamış!"
+            exit 1
+          fi
+
+          ls -lh atv3.m3u
+
+          git add atv3.m3u
+
+          if git diff --cached --quiet -- atv3.m3u; then
             echo "changed=false" >> $GITHUB_OUTPUT
+            echo "Değişiklik bulunamadı."
           else
             echo "changed=true" >> $GITHUB_OUTPUT
+            echo "Yeni veya güncellenmiş içerik bulundu."
           fi
 
       - name: Commit + Pull Rebase + Push
         if: steps.check.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add atv3.m3u
-          git commit -m "Update atv3.m3u - Muge Anli" || exit 0
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Remote'de yeni commit varsa önce al, sonra pushla
+          git commit -m "Update atv3.m3u - Muge Anli"
+
           for i in 1 2 3 4 5; do
-            echo "Deneme $i: pull --rebase yapılıyor..."
-            git pull --rebase origin main || {
-              echo "Rebase çakıştı, abort ediliyor..."
-              git rebase --abort || true
-              git pull origin main
-            }
+            echo "Deneme $i: Remote güncelleniyor..."
 
-            echo "Deneme $i: push yapılıyor..."
+            if ! git pull --rebase origin main; then
+              echo "Rebase başarısız!"
+              git rebase --abort || true
+              exit 1
+            fi
+
+            echo "Deneme $i: Push yapılıyor..."
+
             if git push origin main; then
-              echo "Push başarılı"
+              echo "MÜGE ANLI LİSTESİ GITHUB'A KAYDEDİLDİ."
               exit 0
             fi
 
-            echo "Push reddedildi, 10 sn bekleniyor..."
+            echo "Push başarısız, tekrar denenecek..."
             sleep 10
           done
 
-          echo "Push 5 denemede de başarısız oldu"
+          echo "Push 5 denemede de başarısız oldu!"
           exit 1
