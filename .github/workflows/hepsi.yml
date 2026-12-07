@@ -10,14 +10,13 @@ permissions:
 
 concurrency:
   group: mirti68-main
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
-    # --- EKLENEN YER: COOKIES SADECE SECRET'TAN ---
     env:
       YT_COOKIES: ${{ secrets.YT_COOKIES }}
 
@@ -30,13 +29,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      # YOUTUBE JAVASCRIPT DESTEĞİ
       - name: Deno kur
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
 
-      # PAKETLER - pyyaml EKLENDI
       - name: Paketleri kur
         continue-on-error: true
         run: |
@@ -44,69 +41,50 @@ jobs:
           python -m pip install --upgrade --pre "yt-dlp[default]" requests beautifulsoup4 lxml playwright pyyaml
           playwright install chromium || echo "playwright chromium failed, devam"
 
-      # AKTAR
       - name: AKTAR
         continue-on-error: true
         timeout-minutes: 10
         run: python aktar.py || echo "aktar failed"
 
-      # 1 - IPTV ULUSAL
       - name: 1 - IPTV ULUSAL
         continue-on-error: true
         timeout-minutes: 10
         run: python iptv1.py || echo "iptv failed"
 
-      # 2 - YTUBE - BURAYA EKLENDI
-      - name: 2 - YTUBE ALENKARA
-        continue-on-error: true
-        timeout-minutes: 10
-        env:
-          YT_COOKIES: ${{ secrets.YT_COOKIES }}
-        run: python y.py || echo "ytube failed"
+      
 
-      # 3 - DİZİLER
       - name: 3 - DİZİLER YAML
         continue-on-error: true
         timeout-minutes: 10
         run: python sdiziler.py || echo "sdiziler failed"
 
-      # 4 - 7/24 YOUTUBE DİZİ
-      - name: 4 - 7/24 YOUTUBE DİZİ 2026
-        continue-on-error: true
-        timeout-minutes: 10
-        run: python 7.py || echo "724y failed"
+  
 
-      # 5 - MAHSUN
       - name: 5 - MAHSUN
         continue-on-error: true
         timeout-minutes: 10
         run: python mahsun2.py || echo "mahsun failed"
 
-      # 6 - GOLLER
       - name: 6 - GOLLER
         continue-on-error: true
         timeout-minutes: 10
         run: python lig.py || echo "lig failed"
 
-      # 7 - ATOM
       - name: 7 - ATOM
         continue-on-error: true
         timeout-minutes: 10
         run: python atom1.py || echo "atom1 failed"
 
-      # 8 - DİZİ ÇEVİR
       - name: 8 - DİZİ CEVİR
         continue-on-error: true
         timeout-minutes: 10
         run: python dizicevir.py || echo "dizicevir failed"
 
-      # 9 - ARDA ÇEVİR
       - name: 9 - ARDA CEVİR
         continue-on-error: true
         timeout-minutes: 10
         run: python ard.py || echo "arda failed"
 
-      # DOSYALARI KAYDET
       - name: Dosyaları kaydet
         if: always()
         run: |
@@ -114,42 +92,54 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
 
           rm -rf __pycache__ .pytest_cache/
-
+          rm -f *.bak *.tmp.m3u
           git rebase --abort || true
-          git fetch origin main || true
 
-          ls -lh *.m3u *.json *.yml hatali_url_listesi.txt 2>/dev/null || true
+          # .bak ve tmp dosyalari bir daha commitlenmesin
+          touch .gitignore
+          grep -qx "*.bak" .gitignore || echo "*.bak" >> .gitignore
+          grep -qx "*.tmp.m3u" .gitignore || echo "*.tmp.m3u" >> .gitignore
+
+          ls -lh *.m3u *.json hatali_url_listesi.txt 2>/dev/null || true
 
           git add -f -- *.m3u || true
           git add -f -- *.json || true
-          git add -f -- ytube.yml || true
+          git add -f -- .gitignore || true
           git add -f -- mirti68.m3u hatali_url_listesi.txt || true
+
+          # DIKKAT: ytube.yml ve .github/workflows/* burada eklenmiyor
+          # Workflow dosyasini workflow icinden push etmek
+          # "workflows permission" hatasi veriyor
 
           git status --short
 
           if git diff --cached --quiet; then
-            echo "Değişiklik yok"
+            echo "Degisiklik yok"
             exit 0
           fi
 
           git commit -m "MIRTI68 update $(date +'%d.%m %H:%M')"
 
+          # Push + rebase dongusu - force push YOK
           for i in 1 2 3; do
             if git push origin HEAD:main; then
               echo "Push OK"
               break
             fi
 
-            echo "Push çakıştı, tekrar deneniyor $i"
-            git rebase --abort || true
-            git fetch origin main
+            echo "Push cakisti, tekrar deneniyor $i"
+            git fetch origin main || true
 
+            # Kendi degisikligini kaybetmeden rebase et
+            # -X ours: cakismada bizim dosyayi koru
             if git rebase -X ours origin/main; then
-              echo "Rebase OK, tekrar push deneniyor"
+              echo "Rebase OK"
               continue
             fi
 
+            echo "Rebase patladi, abort + tekrar dene"
             git rebase --abort || true
-            git push --force-with-lease origin HEAD:main && echo "Force push OK" && break
-            sleep 3
+            sleep 5
           done
+
+          git status --short
