@@ -1,313 +1,290 @@
 import requests
 import re
 import time
-import json
 
-def get_all_series():
-    """Hem güncel hem eski dizileri al"""
-    base = "https://www.atv.com.tr"
-    series_dict = {}
+# ==================================================
+# MIRTI68 - SADECE MUGE ANLI
+# ==================================================
 
-    for page_name, page_url in [("Güncel Diziler", "/diziler"),
-                                ("Eski Diziler", "/eski-diziler")]:
-        try:
-            print(f"{page_name} sayfası taranıyor...")
-            r = requests.get(f"{base}{page_url}", headers={'User-Agent': 'Mozilla/5.0'}, timeout=10)
+BASE_URL = "https://www.atv.com.tr"
+SERIES_NAME = "Müge Anlı ile Tatlı Sert"
+SERIES_SLUG = "muge-anli-ile-tatli-sert"
+SERIES_URL = f"{BASE_URL}/{SERIES_SLUG}"
+SERIES_LOGO = "https://i.tmgrup.com.tr/atv/vod/muge-anli-ile-tatli-sert.jpg"
 
-            pattern = r'<a href="/([^"]+)"[^>]*?class="[^"]*blankpage[^"]*"[^>]*?>.*?<img[^>]*?src="([^"]+)"[^>]*?alt="([^"]+)"'
-            matches = re.findall(pattern, r.text, re.DOTALL)
+OUTPUT_FILE = "atv2.m3u"
+EPISODE_LIMIT = 30
 
-            for slug, logo, name in matches:
-                if any(x in slug.lower() for x in ['canli-yayin', 'fragman', 'programlar', 'haber']):
-                    continue
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/121.0.0.0 Safari/537.36"
+    ),
+    "Referer": "https://www.atv.com.tr/"
+}
 
-                clean_logo = logo.split('?u=')[1] if '?u=' in logo else logo
-                group = "ATV-Güncel-Diziler" if page_url == "/diziler" else "【entity-ATV¦canonical_name=atv】-Eski-Diziler"
 
-                if slug not in series_dict:
-                    series_dict[slug] = {
-                        'name': name.strip(),
-                        'slug': slug,
-                        'url': f"{base}/{slug}",
-                        'logo': clean_logo,
-                        'group': group
-                    }
-
-            print(f"  {len(matches)} dizi bulundu, {len(series_dict)} benzersiz dizi eklendi")
-        except Exception as e:
-            print(f"  Hata: {e}")
-            continue
-
-    return list(series_dict.values())
-
-def get_episodes(series_slug, series_name, limit=0):
-    """Dizinin bölümlerini al - limit varsa son N tanesi"""
+def get_episodes():
+    """Müge Anlı'nın bölüm sayfasından bölüm adreslerini al."""
     episodes = []
+    url = f"{SERIES_URL}/bolumler"
 
     try:
-        bolumler_url = f"https://www.atv.com.tr/{series_slug}/bolumler"
-        r = requests.get(bolumler_url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=10)
+        print("Müge Anlı bölüm sayfası taranıyor...")
+        response = requests.get(url, headers=HEADERS, timeout=20)
+        response.raise_for_status()
 
-        dropdown_pattern = r'<option[^>]*value="/([^/]+)/(\d+)-bolum/izle"[^>]*>'
-        dropdown_matches = re.findall(dropdown_pattern, r.text)
+        pattern = r'<option[^>]*value="/([^/]+)/(\d+)-bolum/izle"[^>]*>'
+        matches = re.findall(pattern, response.text)
 
-        if dropdown_matches:
-            for slug, ep_num_str in dropdown_matches:
-                if slug == series_slug:
-                    ep_url = f"https://www.atv.com.tr/{slug}/{ep_num_str}-bolum/izle"
-                    episodes.append((ep_url, int(ep_num_str)))
+        for slug, episode_number in matches:
+            if slug == SERIES_SLUG:
+                episode_url = (
+                    f"{BASE_URL}/{slug}/{episode_number}-bolum/izle"
+                )
+                episodes.append((episode_url, int(episode_number)))
+
+        # Aynı bölüm birden fazla kez geldiyse tekilleştir.
+        unique = {}
+        for episode_url, number in episodes:
+            unique[number] = episode_url
+
+        episodes = sorted(unique.items(), key=lambda item: item[0])
 
         if not episodes:
-            print(f"    ⚠️  Dropdown bulunamadı, bölüm sayısı tahmin ediliyor...")
+            print("Bölüm listesi sayfada bulunamadı.")
+            print("Sayfa yapısı değişmiş olabilir.")
+            return []
 
-            max_episodes = {
-                'avrupa-yakasi': 300,
-                'eskiya-dunyaya-hukmdar-olmaz': 200,
+        # Yalnızca son 30 bölüm.
+        episodes = episodes[-EPISODE_LIMIT:]
 
-            }
+        print(f"Toplam {len(episodes)} bölüm işlenecek.")
+        return [
+            (episode_url, number)
+            for number, episode_url in episodes
+        ]
 
-            max_to_check = max_episodes.get(series_slug, 100)
-            found_count = 0
-            for i in range(1, max_to_check + 1):
-                test_url = f"https://www.atv.com.tr/{series_slug}/{i}-bolum/izle"
-                try:
-                    test_r = requests.head(test_url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=3, allow_redirects=True)
-                    if test_r.status_code < 400:
-                        episodes.append((test_url, i))
-                        found_count += 1
-                        if found_count % 20 == 0:
-                            print(f"      {found_count} bölüm bulundu...")
-                except:
-                    pass
+    except Exception as error:
+        print(f"Bölüm listesi alınamadı: {error}")
+        return []
 
-                if i % 50 == 0:
-                    time.sleep(0.1)
-
-            print(f"    ✅ {found_count} bölüm bulundu")
-
-        if episodes:
-            episodes.sort(key=lambda x: x[1])
-            if limit:
-                episodes = episodes[-limit:]
-            return [ep[0] for ep in episodes]
-
-    except Exception as e:
-        print(f"    Hata: {e}")
-
-    return []
 
 def fix_fake_url(video_url):
-    """Fake URL'leri gerçek URL'lere çevir"""
+    """ATV sahte video adreslerini mümkünse gerçek VOD adresine çevir."""
     if not video_url:
         return video_url
 
-    if 'i.tmgrup.com.trvideo/' in video_url:
+    if "i.tmgrup.com.trvideo/" in video_url:
         try:
-            filename = video_url.split('/')[-1]
-            match = re.match(r'([a-zA-Z0-9-]+)_(\d+)_', filename)
+            filename = video_url.split("/")[-1]
+            match = re.match(r"([a-zA-Z0-9-]+)_(\d+)_", filename)
+
             if match:
-                dizi_adı = match.group(1)
-                bölüm_no = match.group(2)
-                bölüm_no_int = int(bölüm_no)
-                real_url = f"https://atv-vod.ercdn.net/{dizi_adı}/{bölüm_no_int:03d}/{dizi_adı}_{bölüm_no_int:03d}.smil/playlist.m3u8"
-                print(f"      🔄 Fake URL düzeltildi: {real_url}")
+                series_id = match.group(1)
+                episode_number = int(match.group(2))
+
+                real_url = (
+                    f"https://atv-vod.ercdn.net/{series_id}/"
+                    f"{episode_number:03d}/"
+                    f"{series_id}_{episode_number:03d}."
+                    f"smil/playlist.m3u8"
+                )
+
+                print(f"      Sahte URL dönüştürüldü: {real_url}")
                 return real_url
-        except Exception as e:
-            print(f"      ⚠️  URL düzeltme hatası: {e}")
+
+        except Exception as error:
+            print(f"      URL düzeltme hatası: {error}")
 
     fake_patterns = [
-        (r'i\.tmgrup\.com\.trvideo/([^/]+)_(\d+)_',
-         lambda m: f"https://atv-vod.ercdn.net/{m.group(1)}/{int(m.group(2)):03d}/{m.group(1)}_{int(m.group(2)):03d}.smil/playlist.m3u8"),
-        (r'//i\.tmgrup\.com\.tr/([^/]+)/(\d+)/',
-         lambda m: f"https://atv-vod.ercdn.net/{m.group(1)}/{int(m.group(2)):03d}/{m.group(1)}_{int(m.group(2)):03d}.smil/playlist.m3u8"),
+        (
+            r"i\.tmgrup\.com\.trvideo/([^/]+)_(\d+)_",
+            lambda match: (
+                f"https://atv-vod.ercdn.net/{match.group(1)}/"
+                f"{int(match.group(2)):03d}/"
+                f"{match.group(1)}_{int(match.group(2)):03d}."
+                f"smil/playlist.m3u8"
+            )
+        ),
+        (
+            r"//i\.tmgrup\.com\.tr/([^/]+)/(\d+)/",
+            lambda match: (
+                f"https://atv-vod.ercdn.net/{match.group(1)}/"
+                f"{int(match.group(2)):03d}/"
+                f"{match.group(1)}_{int(match.group(2)):03d}."
+                f"smil/playlist.m3u8"
+            )
+        )
     ]
 
-    for pattern, replacement_func in fake_patterns:
+    for pattern, replacement in fake_patterns:
         match = re.search(pattern, video_url)
         if match:
             try:
-                real_url = replacement_func(match)
-                print(f"      🔄 Fake URL düzeltildi: {real_url}")
-                return real_url
-            except:
+                return replacement(match)
+            except Exception:
                 pass
 
     return video_url
 
+
 def extract_video_url(episode_url):
-    """Video URL'sini çıkar - Fake URL'leri düzelt"""
+    """Bölüm sayfasından MP4 veya M3U8 video adresini çıkar."""
     try:
-        headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            'Referer': 'https://www.atv.com.tr/'
-        }
+        response = requests.get(
+            episode_url,
+            headers=HEADERS,
+            timeout=20
+        )
+        response.raise_for_status()
+        page = response.text
 
-        r = requests.get(episode_url, headers=headers, timeout=15)
+        # Önce schema contentUrl alanlarını kontrol et.
+        content_matches = re.findall(
+            r'"contentUrl"\s*:\s*"([^"]+)"',
+            page
+        )
 
-        pattern = r'"contentUrl"\s*:\s*"([^"]+)"'
-        matches = re.findall(pattern, r.text)
+        for video_url in content_matches:
+            video_url = video_url.replace("\\/", "/")
+            video_url = fix_fake_url(video_url)
 
-        if matches:
-            for url in matches:
-                url = fix_fake_url(url)
-                if any(x in url.lower() for x in ['.mp4', '.m3u8', '//']):
-                    return url
+            if (
+                video_url.startswith("http")
+                and any(ext in video_url.lower()
+                        for ext in [".mp4", ".m3u8", ".smil"])
+            ):
+                if "fragman" not in video_url.lower():
+                    return video_url
 
-        video_patterns = [
+        # Sayfa içindeki olası video adresleri.
+        patterns = [
             r'(https?://[^\s"\']+\.mp4[^\s"\']*)',
             r'(https?://[^\s"\']+\.m3u8[^\s"\']*)',
             r'src="(https?://[^"]+\.(?:mp4|m3u8)[^"]*)"',
             r'video-src="([^"]+)"'
         ]
 
-        for pattern in video_patterns:
-            video_matches = re.findall(pattern, r.text, re.IGNORECASE)
-            for url in video_matches:
-                if 'fragman' not in url.lower():
-                    url = fix_fake_url(url)
-                    return url
+        for pattern in patterns:
+            matches = re.findall(pattern, page, re.IGNORECASE)
 
-        if 'atv-vod.ercdn.net' in r.text:
-            ercdn_pattern = r'(https?://atv-vod\.ercdn\.net/[^\s"\']+\.(?:mp4|m3u8|smil)[^\s"\']*)'
-            ercdn_matches = re.findall(ercdn_pattern, r.text)
-            if ercdn_matches:
-                return ercdn_matches[0]
+            for video_url in matches:
+                if "fragman" in video_url.lower():
+                    continue
 
-        url_pattern = r'(https?://[^\s"\']+/[^\s"\']+\.(?:mp4|m3u8|smil)[^\s"\']*)'
-        all_urls = re.findall(url_pattern, r.text)
-        for url in all_urls:
-            if 'fragman' not in url.lower():
-                url = fix_fake_url(url)
-                return url
+                video_url = fix_fake_url(video_url)
 
-    except Exception as e:
-        print(f"      Video URL hatası: {e}")
+                if video_url.startswith("http"):
+                    return video_url
+
+        # ATV VOD adreslerini ayrıca ara.
+        ercdn_pattern = (
+            r'(https?://atv-vod\.ercdn\.net/'
+            r'[^\s"\']+\.(?:mp4|m3u8|smil)[^\s"\']*)'
+        )
+
+        ercdn_matches = re.findall(
+            ercdn_pattern,
+            page,
+            re.IGNORECASE
+        )
+
+        for video_url in ercdn_matches:
+            if "fragman" not in video_url.lower():
+                return fix_fake_url(video_url)
+
+    except Exception as error:
+        print(f"      Video adresi alınamadı: {error}")
 
     return None
 
-def slugify(text):
-    """Metni ID olarak kullanılabilecek formata çevirir"""
-    text = text.lower()
-    text = text.replace('ı', 'i').replace('ğ', 'g').replace('ü', 'u')
-    text = text.replace('ş', 's').replace('ö', 'o').replace('ç', 'c')
-    text = re.sub(r'[^a-z0-9]', '-', text)
-    text = re.sub(r'-+', '-', text)
-    return text.strip('-')
 
-def clean_image_url(url):
-    """Resim URL'sini temizle"""
-    if not url:
-        return ""
-    if "?" in url:
-        url = url.split("?")[0]
-    return url.strip()
-
-def create_m3u_file(data, processed_count, total_count):
-    """M3U dosyasını oluştur"""
+def create_m3u_file(episodes):
+    """Yalnızca Müge Anlı bölümlerinden M3U oluştur."""
     lines = ["#EXTM3U"]
 
-    for dizi_id, dizi in data.items():
-        poster = dizi.get("resim", "")
-        grup = dizi_id.replace("-", " ").upper()
+    for episode in episodes:
+        episode_number = episode["number"]
+        video_url = episode["link"]
 
-        for bolum in dizi.get("bolumler", []):
-            ad = bolum.get("ad", "")
-            link = bolum.get("link", "")
-            if not link:
-                continue
-            lines.append(f'#EXTINF:-1 tvg-logo="{poster}" group-title="{grup}",{grup} - {ad}')
-            lines.append(link)
-
-    with open("atv2.m3u", "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-
-    toplam = sum(len(v['bolumler']) for v in data.values())
-    print(f"\n✅ atv.m3u oluşturuldu! {processed_count}/{total_count} dizi, toplam {toplam} bölüm")
-
-def main():
-    print("ATV TÜM DİZİLER M3U OLUŞTURUCU")
-    print("=" * 60)
-
-    all_series = get_all_series()
-
-    # Müge Anlı - program olduğu için diziler sayfasında yok, elle ekliyoruz
-    all_series.append({
-        'name': 'Müge Anlı ile Tatlı Sert',
-        'slug': 'muge-anli-ile-tatli-sert',
-        'url': 'https://www.atv.com.tr/muge-anli-ile-tatli-sert',
-        'logo': 'https://i.tmgrup.com.tr/atv/vod/muge-anli-ile-tatli-sert.jpg',
-        'group': 'ATV-Programlar'
-    })
-
-    print(f"\nTOPLAM {len(all_series)} DİZİ BULUNDU")
-    print("-" * 40)
-
-    diziler_data = {}
-    successful_series = 0
-
-    for idx, series in enumerate(all_series, 1):
-        group_icon = "🆕" if series['group'] == "ATV-Güncel-Diziler" else "📼"
-        print(f"\n[{idx}/{len(all_series)}] {group_icon} {series['name']} ({series['group']})")
-
-        # Müge Anlı için son 30, diğerleri için hepsi
-        if series['slug'] == 'muge-anli-ile-tatli-sert':
-            episodes = get_episodes(series['slug'], series['name'], limit=30)
-        else:
-            episodes = get_episodes(series['slug'], series['name'], limit=0)
-
-        if not episodes:
-            print(f"  ⚠️  Bölüm bulunamadı")
+        if not video_url:
             continue
 
-        print(f"  📺 {len(episodes)} bölüm bulundu")
-        successful_series += 1
+        title = f"MÜGE ANLI İLE TATLI SERT - {episode_number}. BÖLÜM"
 
-        bolum_list = []
-        added_count = 0
+        lines.append(
+            f'#EXTINF:-1 tvg-logo="{SERIES_LOGO}" '
+            f'group-title="MÜGE ANLI",{title}'
+        )
+        lines.append(video_url)
 
-        for ep_url in episodes:
-            ep_num = "?"
-            match = re.search(r'/(\d+)-bolum', ep_url)
-            if match:
-                ep_num = match.group(1)
+    if len(lines) == 1:
+        print("M3U oluşturulmadı: Geçerli video bağlantısı bulunamadı.")
+        return False
 
-            video_url = extract_video_url(ep_url)
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as file:
+        file.write("\n".join(lines) + "\n")
 
-            if video_url:
-                if 'i.tmgrup.com.trvideo/' in video_url:
-                    print(f"    ⚠️  Bölüm {ep_num}: Fake URL tespit edildi, düzeltiliyor...")
-                    video_url = fix_fake_url(video_url)
+    print()
+    print("=" * 50)
+    print(f"BAŞARILI: {OUTPUT_FILE} oluşturuldu.")
+    print(f"Eklenen Müge Anlı bölümü: {len(episodes)}")
+    print("Başka dizi veya program eklenmedi.")
+    print("=" * 50)
 
-                bolum_list.append({
-                    "ad": f"{ep_num}. Bölüm",
-                    "link": video_url
-                })
-                added_count += 1
+    return True
 
-                url_type = "Fake" if 'i.tmgrup.com.tr' in video_url else ('MP4' if '.mp4' in video_url else 'M3U8')
-                print(f"    ✓ Bölüm {ep_num} ({url_type})")
-            else:
-                print(f"    ✗ Bölüm {ep_num} (video bulunamadı)")
 
-            time.sleep(0.1)
+def main():
+    print("=" * 50)
+    print("MIRTI68 - SADECE MÜGE ANLI GÜNCELLEYİCİ")
+    print("=" * 50)
 
-        if added_count > 0:
-            dizi_id = slugify(series['name'])
-            poster_url = clean_image_url(series['logo'])
-            if not poster_url:
-                poster_url = f"https://via.placeholder.com/300x450/15161a/ffffff?text={series['name'].replace(' ', '+')}"
+    episode_list = get_episodes()
 
-            diziler_data[dizi_id] = {
-                "resim": poster_url,
-                "bolumler": bolum_list
-            }
+    if not episode_list:
+        print("Bölüm bulunamadı. Mevcut listeye dokunulmadı.")
+        return
 
-            print(f"  ✅ {added_count} bölüm M3U'ya eklendi")
+    collected = []
 
-    if diziler_data:
-        create_m3u_file(diziler_data, successful_series, len(all_series))
-    else:
-        print("\n❌ Hiç video bulunamadı!")
+    for index, (episode_url, episode_number) in enumerate(
+        episode_list, 1
+    ):
+        print(
+            f"\n[{index}/{len(episode_list)}] "
+            f"Müge Anlı - {episode_number}. Bölüm"
+        )
+
+        video_url = extract_video_url(episode_url)
+
+        if video_url:
+            collected.append({
+                "number": episode_number,
+                "link": video_url
+            })
+
+            url_type = (
+                "M3U8" if ".m3u8" in video_url.lower()
+                else "MP4" if ".mp4" in video_url.lower()
+                else "VOD"
+            )
+
+            print(f"      OK - {url_type}")
+        else:
+            print("      Video bağlantısı bulunamadı.")
+
+        time.sleep(0.2)
+
+    if not collected:
+        print("\nHiç video bağlantısı alınamadı.")
+        print("Mevcut M3U dosyasına dokunulmadı.")
+        return
+
+    create_m3u_file(collected)
+
 
 if __name__ == "__main__":
     main()
