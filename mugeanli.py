@@ -23,7 +23,7 @@ SLUG = "muge-anli-ile-tatli-sert"
 PAGE = f"{BASE}/{SLUG}/bolumler"
 
 OUTPUT = "atv3.m3u"
-GROUP = "🟪◆ HANIM PROGRAMLARI"
+GROUP = ""
 
 LIMIT = 50
 
