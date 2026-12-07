@@ -2,8 +2,8 @@ series:
       - name: "KONUŞANLAR "
     group: "❖ REALTİY | KONUŞANLAR ⭕"
     logo: ""
-    url: "https://raw.githubusercontent.com/ipmirti68/-p/refs/heads/main/dizi/K/Konusanlar.m3u"
-    aranacak: ""
+    url: "https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/tum_icerikler.m3u"
+    aranacak: "Konuşanlar"
     
      - name: "MÜGE ANLI "
     group: "❖ REALTİY | MÜGE ANLI ⭕"
