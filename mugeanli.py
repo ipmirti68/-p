@@ -12,7 +12,7 @@ SERIES_SLUG = "muge-anli-ile-tatli-sert"
 SERIES_URL = f"{BASE_URL}/{SERIES_SLUG}"
 SERIES_LOGO = "https://i.tmgrup.com.tr/atv/vod/muge-anli-ile-tatli-sert.jpg"
 
-OUTPUT_FILE = "atv2.m3u"
+OUTPUT_FILE = "atv3.m3u"
 EPISODE_LIMIT = 30
 
 HEADERS = {
