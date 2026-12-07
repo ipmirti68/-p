@@ -25,7 +25,7 @@ PAGE = f"{BASE}/{SLUG}/bolumler"
 OUTPUT = "atv3.m3u"
 GROUP = ""
 
-LIMIT = 
+LIMIT = 999
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
