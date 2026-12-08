@@ -1,0 +1,25 @@
+name: DEBUG KANALD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu cek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Requests kur
+        run: pip install requests
+
+      - name: Debug calistir
+        run: python debug.py
