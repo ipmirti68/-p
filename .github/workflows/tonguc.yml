@@ -1,0 +1,37 @@
+name: TONGUC 5-7 - OMER + IKRA
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  tonguc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: yt-dlp kur
+        run: pip install -U yt-dlp
+
+      - name: Calistir - OMER + IKRA
+        run: python tonguc_5_7.py
+
+      - name: Commit
+        run: |
+          git config user.name "MIRTI68 Bot"
+          git config user.email "mirti68@users.noreply.github.com"
+          git fetch origin
+          git pull --rebase origin main || true
+          git add tonguc5_omer.m3u tonguc7_ikra.m3u tonguc5_omer_test.m3u tonguc7_ikra_test.m3u
+          git commit -m "TONGUC 5-7 guncelle" || echo "degisiklik yok"
+          git push origin main || git push origin HEAD:main
