@@ -322,7 +322,8 @@ https://cdn.codenet.lol/streamgo/stremgo123/4866.m3u8
 https://cdn.codenet.lol/streamgo/stremgo123/4867.m3u8
 #EXTINF:-1 tvg-id="beinsports 5.tr" tvg-name="beinsports 5.tr" tvg-logo="https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/mirtispor.png" group-title="🟩◆  beIN SPORTS 🖥",beIN SPORTS 5 Mırtıspor
 https://cdn.codenet.lol/streamgo/stremgo123/4868.m3u8
-#EXTINF:-1 tvg-id="beinsports 1.tr" tvg-name="BEINSPORTS 1.tr" tvg-logo="https://i.imgur.com/FZyAWkI.jpeg" group-title="🟩◆  beIN SPORTS 🖥",beIN SPORTS 1 Arda
+#EXTINF:-1 tvg-id="beinsports 1.tr" tvg-name="BEINSPORTS 1.tr" tvg-logo="https://i.imgur.com/FZyAWkI.jpeg" group-title="🟩◆  beIN SPORTS 🖥" http-referrer="https://ardaspor43.top/" referrer="https://ardaspor43.top/",beIN SPORTS 1 Arda
+#EXTVLCOPT:http-referrer=https://ardaspor43.top/
 ds.s6e1tss9e06100.help//hls/arda.m3u8
 #EXTINF:-1 tvg-id="beinsports 1.tr" tvg-name="beinsports 1.tr" tvg-logo="https://i.imgur.com/BUwTKBI.jpeg" tvg-country="TR" tvg-language="Turkish" group-title="🟩◆  beIN SPORTS 🖥",beIN SPORTS 1 Zeus
 https://zeus645423.cfd/b1/index.txt
