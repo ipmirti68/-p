@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Kodu cek
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Python kur
         uses: actions/setup-python@v5
@@ -31,15 +33,17 @@ jobs:
 
       - name: Kanal D dizileri cek
         run: python dizikanald.py
-        
+
       - name: ATV dizileri cek
         run: python diziatv.py
 
-   
       - name: Kaydet
         run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "bot@mirti68.local"
-          git add diziatv.m3u dizikanald.m3u
-          git commit -m "dizi guncellendi" || echo "degisiklik yok"
-          git push
+          git fetch origin main
+          git pull --rebase origin main || git rebase --abort
+          git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u
+          git diff --cached --quiet && echo "degisiklik yok" && exit 0
+          git commit -m "dizi guncellendi"
+          git push origin main
