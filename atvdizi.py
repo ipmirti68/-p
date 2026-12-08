@@ -2,16 +2,14 @@ import requests
 import re
 import time
 
-HEDEF = "atvdizi.m3u"
+HEDEF = "diziatv.m3u"
 BEKLEME = 0.1
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 
 def get_all_series():
     base = "https://www.atv.com.tr"
     series_dict = {}
-    # SADECE GUNCEL DIZILER
     url = "https://www.atv.com.tr/diziler"
-    grup = "ATV-Guncel-Diziler"
     try:
         print("GUNCEL DIZILER taraniyor...")
         r = requests.get(url, headers={"User-Agent": UA}, timeout=10)
@@ -27,7 +25,6 @@ def get_all_series():
                     "slug": slug,
                     "url": f"{base}/{slug}",
                     "logo": clean_logo,
-                    "group": grup,
                     "limit": 0,
                 }
         print(f"  {len(series_dict)} guncel dizi bulundu")
@@ -127,7 +124,7 @@ def main():
     diziler_data = {}
     ok = 0
     for idx, series in enumerate(all_series, 1):
-        print(f"\n[{idx}/{len(all_series)}] {series['name']} ({series['group']})")
+        print(f"\n[{idx}/{len(all_series)}] {series['name']}")
         episodes = get_episodes(series["slug"], limit=0)
         if not episodes:
             print("  Bolum bulunamadi")
@@ -148,10 +145,14 @@ def main():
         if bolum_list:
             dizi_id = slugify(series["name"])
             poster = series.get("logo", "").split("?")[0] if series.get("logo") else ""
-            diziler_data[dizi_id] = {"resim": poster, "bolumler": bolum_list, "grup": series["group"]}
+            diziler_data[dizi_id] = {
+                "isim": series["name"].strip().upper(),
+                "resim": poster,
+                "bolumler": bolum_list,
+            }
     lines = ["#EXTM3U"]
     for dizi_id, dizi in diziler_data.items():
-        grup = dizi.get("grup", dizi_id.replace("-", " ").upper())
+        grup = dizi.get("isim", dizi_id.replace("-", " ").upper())
         poster = dizi.get("resim", "")
         for bolum in dizi.get("bolumler", []):
             if not bolum.get("link"):
