@@ -23,7 +23,6 @@ def logo_al(page):
     return ""
 
 def gecerli_mi(url):
-    # mncdn linki gerçekten playlist mi? Boş / 403 / reklam mı?
     try:
         req = urllib.request.Request(url, headers=HEADERS, method="GET")
         with urllib.request.urlopen(req, timeout=15) as r:
@@ -37,7 +36,6 @@ def video_yakala(page, url):
 
     def yakala(resp):
         u = resp.url
-        # SADECE mncdn smil - 2mdn / blob / mp4 kabul etme
         if "mncdn" in u and "smil" in u and "playlist.m3u8" in u:
             if "2mdn" not in u:
                 bulunan.append(u)
@@ -46,7 +44,6 @@ def video_yakala(page, url):
     try:
         page.goto(url, timeout=60000)
         page.wait_for_timeout(5000)
-        # Player istek atmayınca mncdn gelmiyor, play'e basmak şart
         for sel in ["video", "button[class*='play']", "[class*='player']"]:
             try:
                 page.click(sel, timeout=2500)
@@ -86,7 +83,7 @@ def main():
             if not nums:
                 print("  bolum bulunamadi", flush=True)
                 continue
-            logo = logo_al(page, slug)
+            logo = logo_al(page)
             print(f"  Logo: {logo or 'YOK'} | Bolum: {len(nums)}", flush=True)
             yazilan = 0
             for n in sorted(nums):
