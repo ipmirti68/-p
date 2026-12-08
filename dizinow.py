@@ -6,16 +6,16 @@ import html
 BASE = "https://www.nowtv.com.tr"
 HEDEF = "dizinow.m3u"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-BEKLEME = 0.2
+BEKLEME = 0.15
 
 ELLE = [
-    ("Yeralti", "https://www.nowtv.com.tr/Yeralti/izle"),
-    ("Omur Usta", "https://www.nowtv.com.tr/Omur-Usta/izle"),
-    ("Anne Yarisi", "https://www.nowtv.com.tr/Anne-Yarisi/izle"),
-    ("Halef Koklerin Cagrisi", "https://www.nowtv.com.tr/Halef-Koklerin-Cagrisi/izle"),
-    ("Sevdam Karadeniz", "https://www.nowtv.com.tr/Sevdam-Karadeniz/izle"),
-    ("Sapkaci Kadinlar", "https://www.nowtv.com.tr/Sapkaci-Kadinlar/izle"),
-    ("Adana Ayazi", "https://www.nowtv.com.tr/Adana-Ayazi/izle"),
+    ("Yeralti", "Yeralti"),
+    ("Omur Usta", "Omur-Usta"),
+    ("Anne Yarisi", "Anne-Yarisi"),
+    ("Halef Koklerin Cagrisi", "Halef-Koklerin-Cagrisi"),
+    ("Sevdam Karadeniz", "Sevdam-Karadeniz"),
+    ("Sapkaci Kadinlar", "Sapkaci-Kadinlar"),
+    ("Adana Ayazi", "Adana-Ayazi"),
 ]
 
 def temiz_url(u):
@@ -27,142 +27,103 @@ def temiz_url(u):
         u = BASE + u
     return u
 
-def get_logo(text, slug=""):
-    for pat in [
-        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
-        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
-    ]:
-        m = re.search(pat, text, re.I)
-        if m:
-            u = temiz_url(m.group(1))
-            print(f"    Logo: {u}")
-            return u
+def get_logo(text):
+    m = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', text, re.I)
+    if not m:
+        m = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', text, re.I)
+    if m:
+        u = temiz_url(m.group(1))
+        print(f"    Logo: {u}")
+        return u
     return ""
 
-def gecerli_bolum_mu(u):
-    u2 = u.lower()
-    # Haber / galeri / fragman asla bolum degil
-    if any(x in u2 for x in ["/haber", "haber/", "fragman", "foto", "galeri", "tanitim", "ozet"]):
-        return False
-    if "bolum" not in u2 and "/izle" not in u2:
-        return False
-    return True
+def son_bolum_no(text):
+    # 1. Bolum_No en guvenilir - son bolum
+    m = re.search(r"setTargeting\(['\"]Bolum_No['\"],\s*\[\"(\d+)\"\]", text)
+    if m:
+        return int(m.group(1))
+    # 2. JSON-LD numberOfEpisodes
+    m = re.search(r'numberOfEpisodes["\']?\s*[:]\s*["\']?(\d+)', text, re.I)
+    if m:
+        return int(m.group(1))
+    return 0
 
-def get_episodes(dizi_url, slug):
-    found = {}
-    logo = ""
-    try:
-        r = requests.get(dizi_url, headers={"User-Agent": UA}, timeout=15)
-        print(f"    Izle sayfasi {r.status_code} uzunluk {len(r.text)}")
-        text = html.unescape(r.text) if r.status_code == 200 else ""
-    except Exception as e:
-        print(f"    Dizi hatasi: {e}")
-        return [], ""
-    logo = get_logo(text, slug)
-
-    # DEBUG - sayfada ne var?
-    print("    --- DEBUG href ornekleri ---")
-    hrefs = re.findall(r'href=["\']([^"\']+)["\']', text, re.I)
-    for h in hrefs[:40]:
-        print(f"      href: {temiz_url(h)}")
-    print("    --- DEBUG bolum / episode / api gecen satirlar ---")
-    for kw in ["bolum", "episode", "Bolum", "api/", "nowtv", "videoId", "contentId"]:
-        for m in re.finditer(kw, text):
-            s = text[max(0, m.start()-100):m.start()+200].replace("\n", " ").replace("\r", " ")
-            print(f"      [{kw}] ...{s[:280]}")
-            break
-    print("    --- DEBUG son ---")
-
-    # 1. href bolum linkleri - haber haric
-    for h in hrefs:
-        u = temiz_url(h)
-        if not gecerli_bolum_mu(u):
-            continue
-        # Sadece kendi dizisinin linki
-        if slug.lower() not in u.lower():
-            continue
-        if "ilk-bolum" in u.lower():
-            found[1] = u
-            continue
-        m = re.search(r'(\d+)[\.\-_ ]*bolum', u, re.I)
-        if m:
-            n = int(m.group(1))
-            if 1 <= n <= 500:
-                found[n] = u
-    # 2. Ham metindeki /Slug/...bolum... linkleri
-    for u in re.findall(r'https?://www\.nowtv\.com\.tr[^\s"\'\\]+', text, re.I):
-        u = temiz_url(u)
-        if not gecerli_bolum_mu(u):
-            continue
-        if slug.lower() not in u.lower():
-            continue
-        if "ilk-bolum" in u.lower():
-            found[1] = u
-            continue
-        m = re.search(r'(\d+)[\.\-_ ]*bolum', u, re.I)
-        if m:
-            n = int(m.group(1))
-            if 1 <= n <= 500:
-                found[n] = u
-    # 3. API linki sayfada varsa dene
-    for api in re.findall(r'https?://[^\s"\'\\]*api[^\s"\'\\]*', text, re.I):
-        print(f"    API adayi: {temiz_url(api)[:150]}")
-        break
-
-    if not found:
-        print("    Bolum bulunamadi")
-        return [], logo
-    eps = sorted(found.items())
-    print(f"    {len(eps)} bolum: {list(found.keys())}")
-    return [u for _, u in eps], logo
-
-def get_real_m3u8(bolum_url):
+def get_video(bolum_url):
     try:
         r = requests.get(bolum_url, headers={"User-Agent": UA, "Referer": f"{BASE}/"}, timeout=15)
-        print(f"      Bolum sayfasi {r.status_code} uzunluk {len(r.text)}")
         if r.status_code != 200:
-            return None
+            return None, f"sayfa {r.status_code}"
         text = html.unescape(r.text)
-        tum = []
-        for m in re.finditer(r'https?://[^\s"\'\\]+\.m3u8', text):
-            u = temiz_url(m.group(0))
-            if u not in tum and "fragman" not in u.lower():
-                tum.append(u)
-        for i, u in enumerate(tum):
-            print(f"      m3u8 [{i}]: {u}")
-        if tum:
-            return tum[0]
-        for key in ["videoUrl", "video_url", "file", "source", "streamUrl", "contentUrl", "videoId"]:
-            for m in re.finditer(rf'["\']{key}["\']\s*[:=]\s*["\']([^"\']+)["\']', text, re.I):
-                print(f"      JSON {key}: {temiz_url(m.group(1))[:150]}")
-        return None
+        # Sayfa gercek bolum mu? Bolum_No / Now_Kategori var mi, 404 / bulunamadi var mi?
+        if "bulunamadi" in text.lower() and "Bolum_No" not in text:
+            return None, "bos sayfa"
+        # 1. Direkt m3u8 / mp4
+        for pat in [r'https?://[^\s"\'\\]+\.m3u8', r'https?://[^\s"\'\\]+\.mp4']:
+            mm = re.search(pat, text)
+            if mm:
+                u = temiz_url(mm.group(0))
+                if "fragman" not in u.lower():
+                    return u, "direkt"
+        # 2. YouTube
+        mm = re.search(r'https?://www\.youtube\.com/watch\?v=([A-Za-z0-9\-_]{11})', text)
+        if mm:
+            return f"https://mirti68.alwaysdata.net/youtube/youtube.php?ID={mm.group(1)}", "youtube"
+        mm = re.search(r'youtube\.com/embed/([A-Za-z0-9\-_]{11})', text)
+        if mm:
+            return f"https://mirti68.alwaysdata.net/youtube/youtube.php?ID={mm.group(1)}", "youtube"
+        # 3. JSON video / source / file
+        for key in ["videoUrl", "video_url", "file", "source", "streamUrl", "contentUrl", "video"]:
+            for mm in re.finditer(rf'["\']{key}["\']\s*[:=]\s*["\']([^"\']+)["\']', text, re.I):
+                u = temiz_url(mm.group(1))
+                if any(x in u.lower() for x in [".m3u8", ".mp4", "youtube", "merlin", "gospock", "cdn"]):
+                    return u, f"json {key}"
+        # 4. DEBUG - ilk bolumde ne var goster
+        return None, "video bulunamadi"
     except Exception as e:
-        print(f"      Video hatasi: {e}")
-        return None
+        return None, str(e)
 
 def main():
-    print("NOW TV - DEBUG DUZELTMELI")
+    print("NOW TV - BOLUM_NO ILE 1'den SONA KADAR")
     diziler_data = {}
-    for idx, (isim, dizi_url) in enumerate(ELLE, 1):
+    for idx, (isim, slug) in enumerate(ELLE, 1):
         isim_u = html.unescape(isim).strip().upper()
-        slug = dizi_url.rstrip("/").split("/")[-2]
+        izle_url = f"{BASE}/{slug}/izle"
         print(f"\n[{idx}/{len(ELLE)}] {isim_u} - {slug}")
-        ep_urls, logo = get_episodes(dizi_url, slug)
-        if not ep_urls:
+        try:
+            r = requests.get(izle_url, headers={"User-Agent": UA}, timeout=15)
+            text = html.unescape(r.text) if r.status_code == 200 else ""
+        except Exception as e:
+            print(f"    Izle hatasi: {e}")
             continue
+        logo = get_logo(text)
+        son = son_bolum_no(text)
+        print(f"    Son bolum: {son}")
+        if son == 0:
+            # Sapkaci / Adana gibi yeni dizilerde Bolum_No yok - 1'i dene
+            print("    Bolum_No yok - 1. bolum deneniyor")
+            son = 1
         bolum_list = []
-        for ep_url in ep_urls:
-            if "ilk-bolum" in ep_url.lower():
-                ep_num = "1"
-            else:
-                m = re.search(r'(\d+)[\.\-_ ]*bolum', ep_url, re.I)
-                ep_num = m.group(1) if m else "?"
-            video = get_real_m3u8(ep_url)
+        for n in range(1, son + 1):
+            bolum_url = f"{BASE}/{slug}/bolum/{n}"
+            video, neden = get_video(bolum_url)
             if video:
-                bolum_list.append({"ad": f"{ep_num}. Bolum", "link": video})
-                print(f"    Bolum {ep_num} OK")
+                bolum_list.append({"ad": f"{n}. Bolum", "link": video})
+                print(f"    Bolum {n} OK ({neden})")
             else:
-                print(f"    Bolum {ep_num} video yok -> {ep_url}")
+                print(f"    Bolum {n} yok ({neden}) -> {bolum_url}")
+                # Ilk 3 bolumde video yoksa debug icin 1. bolum sayfasini yazdir
+                if n == 1:
+                    try:
+                        rr = requests.get(bolum_url, headers={"User-Agent": UA}, timeout=15)
+                        t2 = html.unescape(rr.text) if rr.status_code == 200 else ""
+                        print(f"      DEBUG 1.bolum uzunluk {len(t2)}")
+                        for kw in ["m3u8", "mp4", "youtube", "video", "player", "merlin", "gospock"]:
+                            for mm in re.finditer(kw, t2, re.I):
+                                s = t2[max(0, mm.start()-120):mm.start()+200].replace("\n", " ")
+                                print(f"      [{kw}] ...{s[:300]}")
+                                break
+                    except Exception as e:
+                        print(f"      DEBUG hatasi: {e}")
             time.sleep(BEKLEME)
         if bolum_list:
             diziler_data[slug] = {"isim": isim_u, "logo": logo, "bolumler": bolum_list}
