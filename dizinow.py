@@ -1,143 +1,167 @@
-import re, time, urllib.request
+import re, time, urllib.request, json
 
 DIZILER = [
-    ("YERALTI", "Yeralti"),
-    ("OMUR USTA", "Omur-Usta"),
-    ("ANNE YARISI", "Anne-Yarisi"),
-    ("HALEF KOKLERIN CAGRISI", "Halef-Koklerin-Cagrisi"),
-    ("SEVDAM KARADENIZ", "Sevdam-Karadeniz"),
-    ("SAPKACI KADINLAR", "Sapkaci-Kadinlar"),
-    ("ADANA AYAZI", "Adana-Ayazi"),
+    ("YERALTI", "yeralti"),
 ]
 CIKTI = "dizinow.m3u"
 BASE = "https://www.nowtv.com.tr"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
-ERBVR_DOMAIN = "tdywsbbzdx.erbvr.com"
 
-def slug_kod(slug):
-    return re.sub(r"[^A-Z0-9]", "", slug.upper().replace("İ", "I").replace("Ğ", "G").replace("Ü", "U").replace("Ş", "S").replace("Ö", "O").replace("Ç", "C"))
-
-def son_bolum(page, slug):
-    html = page.content()
-    nums = [int(x) for x in re.findall(rf"/{re.escape(slug)}/bolum/(\d+)", html)]
-    nums += [int(x) for x in re.findall(r"Bolum_No[^0-9]{0,20}(\d+)", html)]
-    return max(nums) if nums else 0
-
-def logo_al(page):
-    html = page.content()
-    m = re.search(r'property="og:image" content="([^"]+)"', html)
-    return m.group(1) if m else ""
-
-def gecerli_mi(url, referer=""):
+def logo_al(page, slug):
     try:
-        h = dict(HEADERS)
-        if referer:
-            h["Referer"] = referer
-        req = urllib.request.Request(url, headers=h, method="GET")
+        html = page.content()
+    except Exception:
+        return ""
+    m = re.search(r'https://[^"\s]*merlincdn[^"\s]*\.jpg', html)
+    return m.group(0) if m else ""
+
+def bolumleri_bul(page, slug):
+    # NOW: /dizi/{slug}/bolumler sayfasi + JSON
+    tum, gorulen = [], set()
+    urls = [
+        f"{BASE}/dizi/{slug}",
+        f"{BASE}/{slug}/bolumler",
+        f"{BASE}/dizi/{slug}/bolumler",
+        f"{BASE}/programlar/{slug}",
+    ]
+    for u in urls:
+        try:
+            page.goto(u, timeout=60000)
+            page.wait_for_timeout(3000)
+            html = page.content()
+            # 1. Linklerden: /Yeralti/bolumler/26/PDTYERALTI...
+            for bolum, kod in re.findall(rf"/{slug}/bolumler/(\d+)/([A-Z0-9]+)", html, re.I):
+                b = int(bolum)
+                if b not in gorulen:
+                    gorulen.add(b)
+                    tum.append((b, kod, f"{BASE}/{slug}/bolumler/{bolum}/{kod}"))
+            # 2. JSON icinden
+            for bolum, kod in re.findall(r'"episode[^"]*?(\d+)[^"]*?([A-Z0-9]{10,})', html):
+                b = int(bolum)
+                if b not in gorulen:
+                    gorulen.add(b)
+                    tum.append((b, kod, f"{BASE}/{slug}/bolumler/{bolum}/{kod}"))
+            # 3. Daha fazla / scroll
+            for _ in range(5):
+                try:
+                    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                except Exception:
+                    pass
+                page.wait_for_timeout(1500)
+                html = page.content()
+                for bolum, kod in re.findall(rf"/{slug}/bolumler/(\d+)/([A-Z0-9]+)", html, re.I):
+                    b = int(bolum)
+                    if b not in gorulen:
+                        gorulen.add(b)
+                        tum.append((b, kod, f"{BASE}/{slug}/bolumler/{bolum}/{kod}"))
+        except Exception as e:
+            print(f"    liste hata {u}: {e}", flush=True)
+    tum = sorted(set(tum))
+    print(f"  DEBUG bolumler: {len(tum)} -> {[b for b,_,_ in tum][:40]}", flush=True)
+    return tum
+
+def gecerli_mi(url):
+    try:
+        req = urllib.request.Request(url, headers=HEADERS, method="GET")
         with urllib.request.urlopen(req, timeout=15) as r:
-            ilk = r.read(500).decode("utf-8", "ignore")
+            ilk = r.read(1000).decode("utf-8", "ignore")
             return "#EXTM3U" in ilk or "#EXT-X" in ilk
     except Exception:
         return False
 
-def gercek_st_mi(s):
-    # Gerçek token: harf içerir, 15+ karakter, saf sayı değil
-    # Yanlış: 1796735744548 (13 haneli zaman damgası)
-    # Doğru: 02vGXmZtSiK_hFUk0yACDQ
-    if not s or len(s) < 15:
-        return False
-    if s.isdigit():
-        return False
-    if not re.search(r"[A-Za-z]", s):
-        return False
-    return True
-
-def gercek_e_mi(s):
-    # Gerçek e: 10 haneli, 179... ile başlayan bitiş zamanı
-    # Yanlış: e=1
-    return bool(s and re.fullmatch(r"179\d{7}", s))
-
-def video_yakala(page, url, slug, n):
+def video_yakala(page, burl, kod):
     bulunan = []
-    st_list, e_list = [], []
+    tokenlu = []
 
     def yakala(resp):
         u = resp.url
-        if ".m3u8" in u:
+        # NOW CDN: merlin / nowtv / fox + m3u8 + st= + e=
+        if ".m3u8" in u and ("merlin" in u or "nowtv" in u or "fox" in u or "cdn" in u):
             bulunan.append(u)
-            print(f"    NET m3u8: {u[:160]}", flush=True)
-        # st: sadece harfli token
-        m = re.search(r"st=([A-Za-z0-9_\-]{15,})", u)
-        if m and gercek_st_mi(m.group(1)) and m.group(1) not in st_list:
-            st_list.append(m.group(1))
-            print(f"    NET st GERCEK: {m.group(1)}", flush=True)
-        m2 = re.search(r"[?&]e=(179\d{7})", u)
-        if m2 and m2.group(1) not in e_list:
-            e_list.append(m2.group(1))
-            print(f"    NET e GERCEK: {m2.group(1)}", flush=True)
-        # API cevabının gövdesinde m3u8 / st var mı?
-        try:
-            ct = resp.headers.get("content-type", "")
-            if "json" in ct or "text" in ct:
-                txt = resp.text()
-                if "erbvr" in txt and ".m3u8" in txt:
-                    for mm in re.findall(r'https://[^"\s]*erbvr\.com[^"\s]*\.m3u8[^"\s]*', txt):
-                        bulunan.append(mm.replace("\\u0026", "&"))
-                for mm in re.findall(r"st=([A-Za-z0-9_\-]{15,})", txt):
-                    if gercek_st_mi(mm) and mm not in st_list:
-                        st_list.append(mm)
-        except Exception:
-            pass
+            if "st=" in u and "e=" in u:
+                tokenlu.append(u)
+        # Token API'si de olabilir
+        if "token" in u.lower() and "st=" in u:
+            bulunan.append(u)
 
     page.on("response", yakala)
-    kod_bu = ""
     try:
-        page.goto(url, timeout=60000)
+        page.goto(burl, timeout=60000)
         page.wait_for_timeout(5000)
-        for _ in range(2):
-            for sel in ["video", "button[class*='play']", "[class*='player']", ".play-button", "text=İzle", "text=Oynat"]:
+
+        # 1. Player'i calistir - imza ancak o zaman uretiliyor
+        for tur in range(3):
+            for sel in ["video", "button[class*='play']", "[class*='player']", ".play-icon", "[class*='Play']", "button"]:
                 try:
                     page.click(sel, timeout=2000)
-                    page.wait_for_timeout(5000)
+                    page.wait_for_timeout(4000)
                     break
                 except Exception:
                     pass
-            if bulunan:
+            if tokenlu:
                 break
-        page.wait_for_timeout(3000)
-        html = page.content()
-        for m in re.findall(r'https://[^"\s]*erbvr\.com[^"\s]*\.smil[^"\s]*playlist\.m3u8[^"\s]*', html):
-            bulunan.append(m)
-        skod = slug_kod(slug)
-        pat = re.compile(rf"PDT{skod}{n}(?![0-9])[A-Z0-9_]+")
-        adaylar = pat.findall(html)
-        if adaylar:
-            kod_bu = max(adaylar, key=len)
-            print(f"    KOD: {kod_bu}", flush=True)
-        for m in re.findall(r"st=([A-Za-z0-9_\-]{15,})", html):
-            if gercek_st_mi(m) and m not in st_list:
-                st_list.append(m)
-        for m in re.findall(r"[?&]e=(179\d{7})", html):
-            if m not in e_list:
-                e_list.append(m)
-    except Exception:
-        pass
+            # Sayfa ici token ureten JS fonksiyonunu dene
+            try:
+                page.evaluate(f"() => {{ try {{ if(window.getToken) window.getToken('{kod}'); }} catch(e){{}} }}")
+            except Exception:
+                pass
+            page.wait_for_timeout(3000)
+
+        # 2. HTML icinde imzali link var mi?
+        try:
+            html = page.content()
+            for m in re.findall(r'https://[^"\s]*\.m3u8[^"\s]*', html):
+                m = m.replace("\\/", "/").replace("&amp;", "&")
+                bulunan.append(m)
+                if "st=" in m and "e=" in m:
+                    tokenlu.append(m)
+        except Exception:
+            pass
+
+        # 3. localStorage / JS degiskenlerinde token var mi?
+        try:
+            js = page.evaluate("""() => {
+                let out = [];
+                try { out.push(JSON.stringify(localStorage)); } catch(e){}
+                try { out.push(JSON.stringify(sessionStorage)); } catch(e){}
+                try { out.push(document.documentElement.outerHTML.slice(0,20000)); } catch(e){}
+                return out.join('\\n');
+            }""")
+            for m in re.findall(r'https://[^"\s]*\.m3u8[^"\s]*', js):
+                m = m.replace("\\/", "/").replace("&amp;", "&")
+                bulunan.append(m)
+                if "st=" in m and "e=" in m:
+                    tokenlu.append(m)
+            # st= e= ayri ayri saklaniyorsa birlestir
+            m_st = re.search(r'st=([^&"\s]+)', js)
+            m_e = re.search(r'\be=([^&"\s]+)', js)
+            if m_st and m_e:
+                print(f"    JS token bulundu: st={m_st.group(1)[:10]}... e={m_e.group(1)[:10]}...", flush=True)
+        except Exception:
+            pass
+
+    except Exception as e:
+        print(f"    video yakala hata: {e}", flush=True)
     finally:
         try:
             page.remove_listener("response", yakala)
         except Exception:
             pass
 
-    for u in dict.fromkeys(bulunan):
-        if "erbvr" in u and gecerli_mi(u, referer=url):
+    # ONCE tokenlu olanlari dene - tokensuz hic deneme, zaten acilmiyor
+    sirali = sorted(dict.fromkeys(tokenlu), key=lambda u: len(u))
+    print(f"    KOD: {kod}", flush=True)
+    if not sirali:
+        print(f"    Token yok: st=0 e=0 - KOD var ama imza yok - ATLANDI (player token uretmedi)", flush=True)
+        return ""
+    print(f"    Tokenlu link: {sirali[0][:120]}...", flush=True)
+    for u in sirali:
+        if gecerli_mi(u):
             return u
-    if kod_bu and st_list and e_list:
-        kurulu = f"https://{ERBVR_DOMAIN}/{slug}/bolumler/{n}/{kod_bu}.smil/playlist.m3u8?st={st_list[0]}&e={e_list[0]}"
-        print(f"    Kurulu: {kurulu}", flush=True)
-        if gecerli_mi(kurulu, referer=url):
-            return kurulu
-    elif kod_bu:
-        print(f"    Token yok: st={len(st_list)} e={len(e_list)} - KOD var ama imza yok", flush=True)
+    # Tokenlu var ama gecerli degilse tokensuzlari da dene
+    for u in sorted(dict.fromkeys(bulunan), key=lambda x: len(x)):
+        if gecerli_mi(u):
+            return u
     return ""
 
 def main():
@@ -151,28 +175,30 @@ def main():
         for ad, slug in DIZILER:
             print(f"[{ad}]", flush=True)
             try:
-                page.goto(f"{BASE}/{slug}", timeout=60000)
-                page.wait_for_timeout(3000)
-                logo = logo_al(page)
-                son = son_bolum(page, slug)
+                bolumler = bolumleri_bul(page, slug)
+                page.goto(f"{BASE}/dizi/{slug}", timeout=60000)
+                page.wait_for_timeout(2000)
+                logo = logo_al(page, slug)
             except Exception as e:
-                print(f"  dizi sayfasi alinamadi: {e}", flush=True)
+                print(f"  liste alinamadi: {e}", flush=True)
                 continue
+            son = max([b for b, _, _ in bolumler], default=0)
             print(f"  Logo: {logo or 'YOK'} | Son bolum: {son}", flush=True)
-            if son == 0:
-                son = 1
+            if not bolumler:
+                print("  Bolum bulunamadi", flush=True)
+                continue
             yazilan = 0
-            for n in range(1, son + 1):
-                v = video_yakala(page, f"{BASE}/{slug}/bolum/{n}", slug, n)
+            for bolum, kod, burl in bolumler:
+                v = video_yakala(page, burl, kod)
                 if not v:
-                    print(f"  Bolum {n} video yok - ATLANDI", flush=True)
+                    print(f"  Bolum {bolum} video yok - ATLANDI", flush=True)
                     time.sleep(1)
                     continue
                 grup = f"NOW TV - {ad}"
-                out.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} {n}. BOLUM')
+                out.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} {bolum}. BOLUM')
                 out.append(v)
                 yazilan += 1
-                print(f"  Bolum {n} OK", flush=True)
+                print(f"  Bolum {bolum} OK", flush=True)
             print(f"  -> {yazilan} bolum yazildi", flush=True)
             toplam += yazilan
         br.close()
