@@ -4,9 +4,10 @@ import time
 import html
 
 BASE = "https://www.trt1.com.tr"
-HEDEF = "dizitrt.m3u"
+HEDEF = "dizitrt1.m3u"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 BEKLEME = 0.2
+WORKER = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 
 DIZILER = [
     ("Teskilat", "https://www.trt1.com.tr/diziler/teskilat"),
@@ -51,7 +52,7 @@ def get_logo(text, slug=""):
             return u
     for u in adaylar:
         if u.endswith((".jpg", ".jpeg", ".png", ".webp")) and not genel_logo_mu(u):
-            if any(x in u.lower() for x in ["poster", "banner", "afis", "cover", "dizi"]):
+            if any(x in u.lower() for x in ["poster", "banner", "afis", "cover", "dizi", "headline"]):
                 print(f"    Logo (afis): {u}")
                 return u
     print("    Logo bulunamadi - genel TRT logosu atlandi")
@@ -59,12 +60,10 @@ def get_logo(text, slug=""):
 
 def gecerli_bolum_mu(u):
     u2 = u.lower()
-    # OZET ASLA BOLUM DEGIL
     if "/ozet/" in u2 or "ozet" in u2:
         return False
     if any(x in u2 for x in ["fragman", "tanitim", "foto", "galeri"]):
         return False
-    # SADECE /bolum/ olanlar
     if "/bolum/" not in u2:
         return False
     return True
@@ -96,53 +95,55 @@ def get_episodes(dizi_url, slug):
         except Exception as e:
             print(f"    Sayfa hatasi {sayfa}: {e}")
     if 1 not in found:
-        for aday in [f"{BASE}/diziler/{slug}/bolum/1-bolum", f"{BASE}/diziler/{slug}/bolum/{slug}-ilk-bolum"]:
-            try:
-                rr = requests.get(aday, headers={"User-Agent": UA}, timeout=10)
-                if rr.status_code == 200:
-                    found[1] = aday
-                    print(f"    Ilk bolum bulundu: {aday}")
-                    break
-            except:
-                pass
+        aday = f"{BASE}/diziler/{slug}/bolum/1-bolum"
+        try:
+            rr = requests.get(aday, headers={"User-Agent": UA}, timeout=10)
+            if rr.status_code == 200:
+                found[1] = aday
+                print(f"    Ilk bolum bulundu: {aday}")
+        except:
+            pass
     if not found:
-        print("    Bolum bulunamadi - sadece ozet sayfasi var gibi")
+        print("    Bolum bulunamadi")
         return [], logo
     eps = sorted(found.items())
     print(f"    {len(eps)} GERCEK bolum: {list(found.keys())}")
     return [u for _, u in eps], logo
 
-def get_real_m3u8(bolum_url):
+def get_video(bolum_url):
     try:
         r = requests.get(bolum_url, headers={"User-Agent": UA, "Referer": f"{BASE}/"}, timeout=15)
-        print(f"      Sayfa {r.status_code} uzunluk {len(r.text)}")
         if r.status_code != 200:
+            print(f"      Sayfa {r.status_code}")
             return None
         text = html.unescape(r.text)
-        tum = []
-        for m in re.finditer(r'https?://[^\s"\'\\]+\.m3u8', text):
+        # 1. Dogrudan m3u8 varsa onu al
+        m = re.search(r'https?://[^\s"\'\\]+\.m3u8', text)
+        if m:
             u = temiz_url(m.group(0))
-            if u not in tum and "fragman" not in u.lower():
-                tum.append(u)
-        for i, u in enumerate(tum):
-            print(f"      m3u8 [{i}]: {u}")
-        if tum:
-            return tum[0]
-        for key in ["videoUrl", "video_url", "file", "source", "streamUrl", "contentUrl", "videoId", "mediaUrl"]:
-            for m in re.finditer(rf'["\']{key}["\']\s*[:=]\s*["\']([^"\']+)["\']', text, re.I):
-                print(f"      JSON {key}: {temiz_url(m.group(1))[:150]}")
-        for kw in ["player", "trt", "video"]:
-            if kw in text.lower():
-                idx = text.lower().find(kw)
-                print(f"      DEBUG {kw}: ...{text[max(0,idx-80):idx+200].replace(chr(10),' ')[:250]}")
-                break
+            print(f"      Direkt m3u8: {u}")
+            return u
+        # 2. TRT = YouTube ID - contentUrl / embed / watch
+        for pat in [
+            r'contentUrl["\']?\s*[:=]\s*["\']https?://www\.youtube\.com/watch\?v=([A-Za-z0-9\-_]{11})',
+            r'https?://www\.youtube\.com/watch\?v=([A-Za-z0-9\-_]{11})',
+            r'https?://youtu\.be/([A-Za-z0-9\-_]{11})',
+            r'youtube\.com/embed/([A-Za-z0-9\-_]{11})',
+        ]:
+            mm = re.search(pat, text, re.I)
+            if mm:
+                ytid = mm.group(1)
+                video = f"{WORKER}{ytid}"
+                print(f"      YouTube ID: {ytid} -> {video}")
+                return video
+        print("      Video / YouTube ID yok")
         return None
     except Exception as e:
         print(f"      Video hatasi: {e}")
         return None
 
 def main():
-    print("TRT1 - OZET HARIC - LOGOLU")
+    print("TRT1 - YOUTUBE ID -> WORKER - LOGOLU")
     diziler_data = {}
     for idx, (isim, dizi_url) in enumerate(DIZILER, 1):
         isim_u = html.unescape(isim).strip().upper()
@@ -159,13 +160,15 @@ def main():
                 m = re.search(r'/(\d+)-bolum', ep_url, re.I)
                 ep_num = m.group(1) if m else "?"
             print(f"    Bolum {ep_num} -> {ep_url}")
-            video = get_real_m3u8(ep_url)
+            video = get_video(ep_url)
             if video:
                 bolum_list.append({"ad": f"{ep_num}. Bolum", "link": video})
                 print(f"    Bolum {ep_num} OK")
             else:
-                print(f"    Bolum {ep_num} video yok")
+                print(f"    Bolum {ep_num} video yok - ATLANDI")
             time.sleep(BEKLEME)
+        # Kucukten buyuge sirala - 1, 188...196
+        bolum_list = sorted(bolum_list, key=lambda b: int(re.search(r'(\d+)', b["ad"]).group(1)))
         if bolum_list:
             diziler_data[slug] = {"isim": isim_u, "logo": logo, "bolumler": bolum_list}
     lines = ["#EXTM3U"]
