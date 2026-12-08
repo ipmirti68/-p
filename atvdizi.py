@@ -1,437 +1,181 @@
-import asyncio
-import os
+import requests
 import re
-import shutil
-import codecs
 import time
-from html import unescape
-from urllib.parse import urlparse
-from playwright.async_api import async_playwright
+import yaml
 
-# ==================================================
-# MIRTI68 - ATV DİZİ OTOMATİK GÜNCELLEYİCİ
-# BAĞIMSIZ SÜRÜM
-# ==================================================
+with open("【entity-atv¦canonical_name=ATV】.yml", "r", encoding="utf-8") as f:
+    CFG = yaml.safe_load(f)
 
-M3U_FILE = "atvdizi.m3u"
-BASE = "https://www.atv.com.tr"
+AYAR = CFG.get("ayarlar", {})
+HEDEF = AYAR.get("hedef_dosya", "atvdizi.m3u")
+BEKLEME = float(AYAR.get("bekleme", 0.1))
+UA = AYAR.get("user_agent", "Mozilla/5.0")
+LIMITLER = {str(x.get("slug")): int(x.get("max", 100)) for x in CFG.get("limitler", [])}
 
-TARGET_GROUP = "🟪◆ DİZİ - 【entity-ATV¦canonical_name=ATV】 📺⭕"
+def get_all_series():
+    base = "https://www.atv.com.tr"
+    series_dict = {}
+    for k in CFG.get("kaynaklar", []):
+        try:
+            print(f"{k['name']} taraniyor...")
+            r = requests.get(k["url"], headers={"User-Agent": UA}, timeout=10)
+            pattern = r'<a href="/([^"]+)"[^>]*?class="[^"]*blankpage[^"]*"[^>]*?>.*?<img[^>]*?src="([^"]+)"[^>]*?alt="([^"]+)"'
+            matches = re.findall(pattern, r.text, re.DOTALL)
+            for slug, logo, name in matches:
+                if any(x in slug.lower() for x in ["canli-yayin", "fragman", "programlar", "haber"]):
+                    continue
+                clean_logo = logo.split("?u=")[1] if "?u=" in logo else logo
+                if slug not in series_dict:
+                    series_dict[slug] = {
+                        "name": name.strip(),
+                        "slug": slug,
+                        "url": f"{base}/{slug}",
+                        "logo": clean_logo,
+                        "group": k["grup"],
+                        "limit": 0,
+                    }
+            print(f"  {len(series_dict)} benzersiz dizi")
+        except Exception as e:
+            print(f"  Hata: {e}")
+    for o in CFG.get("ozel_diziler", []):
+        series_dict[o["slug"]] = {
+            "name": o["name"],
+            "slug": o["slug"],
+            "url": o["url"],
+            "logo": o.get("logo", ""),
+            "group": o.get("grup", "ATV-Programlar"),
+            "limit": int(o.get("limit", 0)),
+        }
+    return list(series_dict.values())
 
-INFO_URL = (
-    "https://raw.githubusercontent.com/"
-    "ipmirti68/-p/main/bilgi.mp4"
-)
+def get_episodes(series_slug, limit=0):
+    episodes = []
+    try:
+        bolumler_url = f"https://www.atv.com.tr/{series_slug}/bolumler"
+        r = requests.get(bolumler_url, headers={"User-Agent": UA}, timeout=10)
+        dropdown_pattern = r'<option[^>]*value="/([^/]+)/(\d+)-bolum/izle"[^>]*>'
+        dropdown_matches = re.findall(dropdown_pattern, r.text)
+        for slug, ep_num_str in dropdown_matches:
+            if slug == series_slug:
+                episodes.append((f"https://www.atv.com.tr/{slug}/{ep_num_str}-bolum/izle", int(ep_num_str)))
+        if not episodes:
+            print("    Dropdown yok, tek tek kontrol ediliyor...")
+            max_to_check = LIMITLER.get(series_slug, 100)
+            for i in range(1, max_to_check + 1):
+                test_url = f"https://www.atv.com.tr/{series_slug}/{i}-bolum/izle"
+                try:
+                    test_r = requests.head(test_url, headers={"User-Agent": UA}, timeout=3, allow_redirects=True)
+                    if test_r.status_code < 400:
+                        episodes.append((test_url, i))
+                except:
+                    pass
+                if i % 50 == 0:
+                    time.sleep(0.1)
+        if episodes:
+            episodes.sort(key=lambda x: x[1])
+            if limit:
+                episodes = episodes[-limit:]
+            return [ep[0] for ep in episodes]
+    except Exception as e:
+        print(f"    Hata: {e}")
+    return []
 
-INFO_LOGO = (
-    "https://www.freepnglogos.com/uploads/"
-    "turk-bayragi-png/turk-bayragi-hareketli-"
-    "bayrak-gif-turkey-wavy-flag-png-27.png"
-)
-
-UA = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-    "AppleWebKit/537.36 Chrome/130.0 Safari/537.36"
-)
-
-MAX_EPISODES = 1
-
-DIZILER = [
-    {
-        "slug": "alti-ustu-istanbul",
-        "name": "ALTı ÜSTÜ İSTANBUL",
-        "url": BASE + "/alti-ustu-istanbul"
-    },
-    {
-        "slug": "gunesin-dogdugu-yer",
-        "name": "GÜNEŞİN DOĞDUĞU YER",
-        "url": BASE + "/gunesin-dogdugu-yer"
-    }
-]
-
-# ==================================================
-# YARDIMCI FONKSİYONLAR
-# ==================================================
-
-def temizle(value):
-    return unescape(str(value or "")).strip()
-
-def guvenli(value):
-    return (
-        temizle(value)
-        .replace('"', "'")
-        .replace("\r", " ")
-        .replace("\n", " ")
-    )
-
-def hls_duzelt(url):
-    return (
-        temizle(url)
-        .replace("\\/", "/")
-        .replace("\\u0026", "&")
-        .replace("&amp;", "&")
-        .strip(" \t\r\n\"'")
-    )
-
-def grup_bul(record):
-    for line in record:
-        if line.startswith("#EXTINF:"):
-            m = re.search(r'group-title="([^"]*)"', line)
-            return m.group(1) if m else ""
-    return ""
-
-def kanal_adi(record):
-    for line in record:
-        if line.startswith("#EXTINF:"):
-            return line.split(",", 1)[-1].strip()
-    return ""
-
-def info_kaydi():
-    return [
-        (
-            f'#EXTINF:-1 tvg-name="***** ATV DİZİ *****" '
-            f'tvg-logo="{INFO_LOGO}" '
-            f'group-title="{TARGET_GROUP}",BİLGİLENDİRME'
-        ),
-        INFO_URL
+def fix_fake_url(video_url):
+    if not video_url:
+        return video_url
+    if "i.tmgrup.com.trvideo/" in video_url or "i.tmgrup.com.tr/" in video_url:
+        try:
+            filename = video_url.split("/")[-1]
+            m = re.match(r"([a-zA-Z0-9-]+)_(\d+)_", filename)
+            if m:
+                dizi = m.group(1)
+                no = int(m.group(2))
+                return f"https://atv-vod.ercdn.net/{dizi}/{no:03d}/{dizi}_{no:03d}.smil/playlist.m3u8"
+        except:
+            pass
+    patterns = [
+        (r"i\.tmgrup\.com\.trvideo/([^/]+)_(\d+)_", lambda m: f"https://atv-vod.ercdn.net/{m.group(1)}/{int(m.group(2)):03d}/{m.group(1)}_{int(m.group(2)):03d}.smil/playlist.m3u8"),
+        (r"//i\.tmgrup\.com\.tr/([^/]+)/(\d+)/", lambda m: f"https://atv-vod.ercdn.net/{m.group(1)}/{int(m.group(2)):03d}/{m.group(1)}_{int(m.group(2)):03d}.smil/playlist.m3u8"),
     ]
+    for pattern, fn in patterns:
+        m = re.search(pattern, video_url)
+        if m:
+            try:
+                return fn(m)
+            except:
+                pass
+    return video_url
 
-def dizi_kaydi(d):
-    ad = d["name"] + " - " + d["episode"]
-    if d.get("date"):
-        ad += " - " + d["date"]
-    extinf = (
-        f'#EXTINF:-1 '
-        f'tvg-id="" '
-        f'tvg-name="{guvenli(ad)}" '
-        f'tvg-logo="{guvenli(d.get("logo", ""))}" '
-        f'tvg-description="{guvenli(d.get("description", ""))}" '
-        f'group-title="{TARGET_GROUP}",'
-        f'{guvenli(ad)}'
-    )
-    return [extinf, d["url"]]
-
-def html_hls_bul(html):
-    html = (
-        temizle(html)
-        .replace("\\/", "/")
-        .replace("\\u0026", "&")
-        .replace("&amp;", "&")
-    )
-    adresler = re.findall(
-        r'https?://[^"\'<>\s\\]+?\.m3u8(?:\?[^"\'<>\s\\]*)?',
-        html,
-        re.I
-    )
-    return [hls_duzelt(x) for x in adresler if ".m3u8" in x.lower()]
-
-def en_iyi_hls(adresler):
-    adresler = list(set(adresler))
-    if not adresler:
-        return None
-    adresler.sort(key=lambda x: ("master.m3u8" not in x.lower(), -len(x)))
-    return adresler[0]
-
-# ==================================================
-# ESKİ M3U KAYITLARINI OKU
-# ==================================================
-
-def eski_listeyi_oku():
-    if not os.path.exists(M3U_FILE):
-        return ["#EXTM3U"], [], False, "\n"
-    with open(M3U_FILE, "rb") as f:
-        raw = f.read()
-    bom = raw.startswith(codecs.BOM_UTF8)
-    metin = raw.decode("utf-8-sig", errors="replace")
-    newline = "\r\n" if "\r\n" in metin else "\n"
-    satirlar = metin.splitlines()
-    ilk_extinf = next((i for i, s in enumerate(satirlar) if s.startswith("#EXTINF:")), len(satirlar))
-    baslik = satirlar[:ilk_extinf]
-    if not baslik:
-        baslik = ["#EXTM3U"]
-    govde = satirlar[ilk_extinf:]
-    records = []
-    current = []
-    for line in govde:
-        if line.startswith("#EXTINF:") and current:
-            records.append(current)
-            current = []
-        current.append(line)
-    if current:
-        records.append(current)
-    return baslik, records, bom, newline
-
-# ==================================================
-# DİZİ KAYDINI ESKİ KAYITLA EŞLEŞTİR
-# ==================================================
-
-def dizi_eslesiyor(record, dizi):
-    if grup_bul(record) != TARGET_GROUP:
-        return False
-    ad = kanal_adi(record).lower()
-    hedef = dizi["name"].lower()
-    ad = ad.replace("ı", "i")
-    hedef = hedef.replace("ı", "i")
-    return hedef in ad
-
-def eski_dizi_kayitlari(records, dizi):
-    return [r for r in records if dizi_eslesiyor(r, dizi)]
-
-def eski_bolum_no(record):
-    ad = kanal_adi(record)
-    m = re.search(r'(\d+)\s*\.?\s*BÖLÜM', ad, re.I)
-    if m:
-        return int(m.group(1))
+def extract_video_url(episode_url):
+    try:
+        headers = {"User-Agent": UA, "Referer": "https://www.atv.com.tr/"}
+        r = requests.get(episode_url, headers=headers, timeout=15)
+        matches = re.findall(r'"contentUrl"\s*:\s*"([^"]+)"', r.text)
+        for url in matches:
+            url = fix_fake_url(url)
+            if any(x in url.lower() for x in [".mp4", ".m3u8", "//"]):
+                return url
+        for pattern in [r"(https?://[^\s\"']+\.mp4[^\s\"']*)", r"(https?://[^\s\"']+\.m3u8[^\s\"']*)", r'src="(https?://[^"]+\.(?:mp4|m3u8)[^"]*)"', r'video-src="([^"]+)"']:
+            for url in re.findall(pattern, r.text, re.IGNORECASE):
+                if "fragman" not in url.lower():
+                    return fix_fake_url(url)
+        if "atv-vod.ercdn.net" in r.text:
+            m = re.findall(r"(https?://atv-vod\.ercdn\.net/[^\s\"']+\.(?:mp4|m3u8|smil)[^\s\"']*)", r.text)
+            if m:
+                return m[0]
+    except Exception as e:
+        print(f"      Video URL hatasi: {e}")
     return None
 
-# ==================================================
-# BÖLÜM LİNKLERİNİ BUL
-# DÜZELTME: /bolumler sayfası boş geliyor, bölüm sayfasından
-# numarayı alıp /slug/N-bolum/izle URL'sini kendimiz kuruyoruz
-# ==================================================
+def slugify(text):
+    text = text.lower()
+    text = text.replace("ı", "i").replace("ğ", "g").replace("ü", "u").replace("ş", "s").replace("ö", "o").replace("ç", "c")
+    text = re.sub(r"[^a-z0-9]", "-", text)
+    text = re.sub(r"-+", "-", text)
+    return text.strip("-")
 
-async def bolumleri_bul(page, dizi):
-    # Önce dizi ana sayfası, sonra /bolumler - ikisini de dene
-    denenecek = [
-        dizi["url"].rstrip("/"),
-        dizi["url"].rstrip("/") + "/bolumler",
-    ]
-    adaylar = {}
-    for liste_url in denenecek:
-        print("[BÖLÜM LİSTESİ]", liste_url)
-        try:
-            await page.goto(liste_url, wait_until="domcontentloaded", timeout=60000)
-            await page.wait_for_timeout(3000)
-        except Exception as e:
-            print("[LİSTE HATASI]", str(e))
+def main():
+    print("ATV TUM DIZILER - YML LI")
+    all_series = get_all_series()
+    print(f"\nTOPLAM {len(all_series)} DIZI")
+    diziler_data = {}
+    ok = 0
+    for idx, series in enumerate(all_series, 1):
+        print(f"\n[{idx}/{len(all_series)}] {series['name']} ({series['group']})")
+        episodes = get_episodes(series["slug"], limit=int(series.get("limit", 0)))
+        if not episodes:
+            print("  Bolum bulunamadi")
             continue
-        try:
-            links = await page.locator("a[href]").evaluate_all(
-                """els => els.map(a => ({url: a.href, text: (a.innerText || a.textContent || '').trim()}))"""
-            )
-        except Exception as e:
-            print("[LINK HATASI]", str(e))
-            links = []
-        for item in links:
-            link = item.get("url", "")
-            text = item.get("text", "")
-            if not link:
+        print(f"  {len(episodes)} bolum bulundu")
+        ok += 1
+        bolum_list = []
+        for ep_url in episodes:
+            m = re.search(r"/(\d+)-bolum", ep_url)
+            ep_num = m.group(1) if m else "?"
+            video_url = extract_video_url(ep_url)
+            if video_url:
+                bolum_list.append({"ad": f"{ep_num}. Bolum", "link": video_url})
+                print(f"    Bolum {ep_num} OK")
+            else:
+                print(f"    Bolum {ep_num} video yok")
+            time.sleep(BEKLEME)
+        if bolum_list:
+            dizi_id = slugify(series["name"])
+            poster = series.get("logo", "").split("?")[0] if series.get("logo") else ""
+            diziler_data[dizi_id] = {"resim": poster, "bolumler": bolum_list, "grup": series["group"]}
+    lines = ["#EXTM3U"]
+    for dizi_id, dizi in diziler_data.items():
+        grup = dizi.get("grup", dizi_id.replace("-", " ").upper())
+        poster = dizi.get("resim", "")
+        for bolum in dizi.get("bolumler", []):
+            if not bolum.get("link"):
                 continue
-            low_link = link.lower()
-            low_text = text.lower()
-            # Fragmanları atla
-            if "fragman" in low_link or "fragman" in low_text:
-                continue
-            path = urlparse(link).path.lower()
-            if dizi["slug"] not in path:
-                continue
-            match = re.search(r'/(\d+)-bolum(?:/izle)?/?$', path)
-            if not match:
-                continue
-            bolum_no = int(match.group(1))
-            adaylar[bolum_no] = link
-        if adaylar:
-            break
-        # Link yoksa sayfa metninden numara çıkar
-        try:
-            html = await page.content()
-            for m in re.finditer(r'(\d+)\s*\.?\s*BÖLÜM', html, re.I):
-                start = max(0, m.start() - 150)
-                context = html[start:m.end() + 150].lower()
-                if "fragman" in context:
-                    continue
-                no = int(m.group(1))
-                adaylar[no] = f"{BASE}/{dizi['slug']}/{no}-bolum/izle"
-        except Exception as e:
-            print("[METİN TARAMA HATASI]", str(e))
-        if adaylar:
-            break
-    sirali = sorted(adaylar.items(), key=lambda x: x[0], reverse=True)
-    print("[BULUNAN BÖLÜMLER]", [no for no, url in sirali])
-    return sirali[:MAX_EPISODES]
-
-# ==================================================
-# BÖLÜM SAYFASINDAN HLS BUL
-# ==================================================
-
-async def bolum_tara(browser, dizi, bolum_no, bolum_url):
-    page = await browser.new_page(user_agent=UA)
-    hls_adresleri = set()
-    def yakala(url):
-        url = hls_duzelt(url)
-        if url.startswith("http") and ".m3u8" in url.lower():
-            hls_adresleri.add(url)
-    def request_yakala(request):
-        try: yakala(request.url)
-        except Exception: pass
-    def response_yakala(response):
-        try: yakala(response.url)
-        except Exception: pass
-    page.on("request", request_yakala)
-    page.on("response", response_yakala)
-    logo = ""
-    description = ""
-    tarih = ""
-    try:
-        print("\n[BÖLÜM]", dizi["name"], bolum_no)
-        await page.goto(bolum_url, wait_until="domcontentloaded", timeout=60000)
-        await page.wait_for_timeout(5000)
-        for selector in ['meta[property="og:image"]', 'meta[name="twitter:image"]']:
-            try:
-                logo = await page.locator(selector).first.get_attribute("content")
-                if logo:
-                    break
-            except Exception:
-                pass
-        if not logo:
-            logo = BASE + "/favicon.ico"
-        try:
-            description = await page.locator('meta[name="description"]').first.get_attribute("content") or ""
-        except Exception:
-            pass
-        for selector in ['meta[property="article:published_time"]', 'meta[property="og:updated_time"]']:
-            try:
-                tarih = await page.locator(selector).first.get_attribute("content") or ""
-                if tarih:
-                    break
-            except Exception:
-                pass
-        if tarih:
-            tarih = tarih[:10]
-        html = await page.content()
-        for adres in html_hls_bul(html):
-            yakala(adres)
-        for selector in [".jw-icon-play", ".vjs-big-play-button", ".plyr__control--overlaid", "button[aria-label*='Oynat']"]:
-            try:
-                button = page.locator(selector).first
-                if await button.count():
-                    await button.click(timeout=3000, force=True)
-                    await page.wait_for_timeout(6000)
-                    break
-            except Exception:
-                pass
-        try:
-            await page.locator("video").first.evaluate("(v) => v.play()")
-            await page.wait_for_timeout(6000)
-        except Exception:
-            pass
-        html = await page.content()
-        for adres in html_hls_bul(html):
-            yakala(adres)
-        sonuc = en_iyi_hls(hls_adresleri)
-        if not sonuc:
-            print("[HLS BULUNAMADI]", bolum_no)
-            return None
-        print("[HLS BULUNDU]", sonuc)
-        return {"name": dizi["name"], "episode": f"{bolum_no}. BÖLÜM", "episode_no": bolum_no, "date": tarih, "logo": logo, "description": description, "url": sonuc}
-    except Exception as e:
-        print("[BÖLÜM HATASI]", bolum_no, str(e))
-        return None
-    finally:
-        await page.close()
-
-# ==================================================
-# DİZİNİN SON BÖLÜMÜNÜ TARA
-# ==================================================
-
-async def dizi_bul(browser, dizi):
-    print("\n====================================")
-    print("[ATV DİZİ]", dizi["name"])
-    print("====================================")
-    page = await browser.new_page(user_agent=UA)
-    try:
-        bolumler = await bolumleri_bul(page, dizi)
-    finally:
-        await page.close()
-    if not bolumler:
-        print("[BÖLÜM BULUNAMADI]", dizi["name"])
-        return []
-    print("[SON BÖLÜMLER]", [no for no, url in bolumler])
-    sonuclar = []
-    for bolum_no, bolum_url in bolumler:
-        sonuc = await bolum_tara(browser, dizi, bolum_no, bolum_url)
-        if sonuc:
-            sonuclar.append(sonuc)
-        await asyncio.sleep(1)
-    sonuclar.sort(key=lambda x: x["episode_no"], reverse=True)
-    return sonuclar[:MAX_EPISODES]
-
-# ==================================================
-# M3U DOSYASINI GÜNCELLE
-# ==================================================
-
-def listeyi_guncelle(yeni_sonuclar):
-    baslik, records, bom, newline = eski_listeyi_oku()
-    basarili = {dizi["slug"]: yeni_sonuclar.get(dizi["slug"], []) for dizi in DIZILER}
-    if not any(basarili.values()):
-        print("\n[İPTAL] Yeni HLS bulunamadı.")
-        print("Mevcut dosya değiştirilmedi.")
-        return False
-    diger_kayitlar = [r for r in records if grup_bul(r) != TARGET_GROUP]
-    eski_atv = [r for r in records if grup_bul(r) == TARGET_GROUP]
-    info = None
-    for record in eski_atv:
-        if "BİLGİLENDİRME" in kanal_adi(record).upper():
-            info = record
-            break
-    if info is None:
-        info = info_kaydi()
-    yeni_atv = [info]
-    for dizi in DIZILER:
-        slug = dizi["slug"]
-        yeni = basarili[slug]
-        if yeni:
-            for sonuc in yeni:
-                yeni_atv.append(dizi_kaydi(sonuc))
-            print("[GÜNCELLENDİ]", dizi["name"], len(yeni), "bölüm")
-        else:
-            eski = eski_dizi_kayitlari(records, dizi)
-            yeni_atv.extend(eski)
-            print("[ESKİ KAYIT KORUNDU]", dizi["name"], len(eski), "kayıt")
-    if os.path.exists(M3U_FILE):
-        shutil.copy2(M3U_FILE, M3U_FILE + ".bak")
-    son_records = yeni_atv
-    sonuc_satirlari = list(baslik)
-    for record in son_records:
-        sonuc_satirlari.extend(record)
-    yeni_metin = newline.join(sonuc_satirlari) + newline
-    encoding = "utf-8-sig" if bom else "utf-8"
-    temp = M3U_FILE + ".tmp"
-    with open(temp, "wb") as f:
-        f.write(yeni_metin.encode(encoding))
-    os.replace(temp, M3U_FILE)
-    print("\n====================================")
-    print("ATV DİZİ GÜNCELLEME TAMAMLANDI")
-    print("====================================")
-    print("Dosya:", M3U_FILE)
-    print("Grup:", TARGET_GROUP)
-    print("Dizi sayısı:", len(DIZILER))
-    print("Son bölüm limiti:", MAX_EPISODES)
-    print("Bilgilendirme: KORUNDU")
-    print("Yedek:", M3U_FILE + ".bak")
-    print("====================================")
-    return True
-
-# ==================================================
-# ANA PROGRAM
-# ==================================================
-
-async def main():
-    print("====================================")
-    print("MIRTI68 - ATV DİZİ BOTU")
-    print("====================================")
-    yeni_sonuclar = {}
-    async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True, args=["--no-sandbox"])
-        try:
-            for dizi in DIZILER:
-                sonuc = await dizi_bul(browser, dizi)
-                yeni_sonuclar[dizi["slug"]] = sonuc
-        finally:
-            await browser.close()
-    toplam = sum(len(x) for x in yeni_sonuclar.values())
-    print("\nTOPLAM BULUNAN BÖLÜM:", toplam)
-    listeyi_guncelle(yeni_sonuclar)
+            lines.append(f'#EXTINF:-1 tvg-logo="{poster}" group-title="{grup}",{grup} - {bolum.get("ad", "")}')
+            lines.append(bolum["link"])
+    with open(HEDEF, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    toplam = sum(len(v["bolumler"]) for v in diziler_data.values())
+    print(f"\n✅ {HEDEF} olusturuldu! {ok}/{len(all_series)} dizi, toplam {toplam} bolum")
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
