@@ -17,6 +17,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Once senkron et
+        run: |
+          git config user.name "MIRTI68 Bot"
+          git config user.email "bot@mirti68.local"
+          git fetch origin main
+          git pull --rebase origin main
+
       - name: Python kur
         uses: actions/setup-python@v5
         with:
@@ -31,10 +38,10 @@ jobs:
       - name: Show dizileri cek
         run: python dizishow.py
 
-      - name: 【entity-Kanal D¦canonical_name=Kanal D】 dizileri cek
+      - name: Kanal D dizileri cek
         run: python dizikanald.py
 
-      - name: 【entity-ATV¦canonical_name=ATV】 dizileri cek
+      - name: ATV dizileri cek
         run: python diziatv.py
 
       - name: NOW dizileri cek
@@ -42,11 +49,7 @@ jobs:
 
       - name: Kaydet
         run: |
-          git config user.name "MIRTI68 Bot"
-          git config user.email "bot@mirti68.local"
-          git fetch origin main
-          git pull --rebase origin main || git rebase --abort
           git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u dizinow.m3u
           git diff --cached --quiet && echo "degisiklik yok" && exit 0
           git commit -m "dizi guncellendi"
-          git push origin main
+          git push origin main || (git fetch origin main && git pull --rebase origin main && git push origin main)
