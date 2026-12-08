@@ -1,4 +1,6 @@
 #EXTM3U
+#EXTINF:-1 tvg-logo="" group-title="UZAK SEHIR",UZAK SEHIR - 1. Bolum
+https://kanaldvod.duhnet.tv/hls/f/sn/us_1_blms/us_1_blms.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="UZAK SEHIR",UZAK SEHIR - 2. Bolum
 https://kanaldvod.duhnet.tv/hls/m/j7/us_2_bolum/us_2_bolum.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="UZAK SEHIR",UZAK SEHIR - 3. Bolum
@@ -139,6 +141,8 @@ https://kanaldvod.duhnet.tv/hls/6/MV/us_73blm/us_73blm.smil/playlist.m3u8
 https://kanaldvod.duhnet.tv/hls/a/ef/us_74blm/us_74blm.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="UZAK SEHIR",UZAK SEHIR - 75. Bolum
 https://kanaldvod.duhnet.tv/hls/m/Aa/uzaksehir_bolum_75/uzaksehir_bolum_75.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="GULLER VE GUNAHLAR",GULLER VE GUNAHLAR - 1. Bolum
+https://kanaldvod.duhnet.tv/hls/_/OS/gvg_1_blm/gvg_1_blm.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="GULLER VE GUNAHLAR",GULLER VE GUNAHLAR - 2. Bolum
 https://kanaldvod.duhnet.tv/hls/Z/rZ/gg_2_bolum_rev/gg_2_bolum_rev.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="GULLER VE GUNAHLAR",GULLER VE GUNAHLAR - 3. Bolum
@@ -221,6 +225,8 @@ https://kanaldvod.duhnet.tv/hls/k/0G/gg_bolum_41/gg_bolum_41.smil/playlist.m3u8
 https://kanaldvod.duhnet.tv/hls/a/EI/gvg_42blm/gvg_42blm.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="GULLER VE GUNAHLAR",GULLER VE GUNAHLAR - 43. Bolum
 https://kanaldvod.duhnet.tv/hls/g/kb/gvg_43blmm/gvg_43blmm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="HAYSIYET",HAYSIYET - 1. Bolum
+https://kanaldvod.duhnet.tv/hls/T/7k/haysiyet1_bolum/haysiyet1_bolum.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="HAYSIYET",HAYSIYET - 2. Bolum
 https://kanaldvod.duhnet.tv/hls/Y/sR/hay_2blm/hay_2blm.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="HAYSIYET",HAYSIYET - 3. Bolum
@@ -241,3 +247,59 @@ https://kanaldvod.duhnet.tv/hls/D/TI/h_9blm/h_9blm.smil/playlist.m3u8
 https://kanaldvod.duhnet.tv/hls/N/49/haysiyet_bolum_10/haysiyet_bolum_10.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="HAYSIYET",HAYSIYET - 11. Bolum
 https://kanaldvod.duhnet.tv/hls/m/Pd/haysiyet_11_bolum/haysiyet_11_bolum.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="SUSUZ YAZ",SUSUZ YAZ - 1. Bolum
+https://kanaldvod.duhnet.tv/hls/L/YU/sy_bolum_1_rev/sy_bolum_1_rev.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 1. Bolum
+https://kanaldvod.duhnet.tv/hls/e/3a/d17_1_bolum/d17_1_bolum.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 2. Bolum
+https://kanaldvod.duhnet.tv/hls/n/sX/daha17_bolum2/daha17_bolum2.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 3. Bolum
+https://kanaldvod.duhnet.tv/hls/Q/NT/daha17_3blm/daha17_3blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 4. Bolum
+https://kanaldvod.duhnet.tv/hls/E/iy/daha17_4blm/daha17_4blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 5. Bolum
+https://kanaldvod.duhnet.tv/hls/2/6x/d17_bolum_5/d17_bolum_5.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 6. Bolum
+https://kanaldvod.duhnet.tv/hls/N/Ud/daha17_bol6/daha17_bol6.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 7. Bolum
+https://kanaldvod.duhnet.tv/hls/f/jj/daha17_7blm/daha17_7blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 8. Bolum
+https://kanaldvod.duhnet.tv/hls/P/SS/daha17_8blm/daha17_8blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 9. Bolum
+https://kanaldvod.duhnet.tv/hls/V/qm/daha17_9_bolum/daha17_9_bolum.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 10. Bolum
+https://kanaldvod.duhnet.tv/hls/y/i_/doy_bol10/doy_bol10.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 11. Bolum
+https://kanaldvod.duhnet.tv/hls/u/sx/d17_11blm/d17_11blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 12. Bolum
+https://kanaldvod.duhnet.tv/hls/t/pX/daha17_12blm/daha17_12blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 13. Bolum
+https://kanaldvod.duhnet.tv/hls/d/nC/doy_bolum17/doy_bolum17.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 14. Bolum
+https://kanaldvod.duhnet.tv/hls/x/n6/d17_14_bolumm/d17_14_bolumm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 15. Bolum
+https://kanaldvod.duhnet.tv/hls/N/aU/doy17_blm/doy17_blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 16. Bolum
+https://kanaldvod.duhnet.tv/hls/Y/Px/doy_bolum16/doy_bolum16.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 17. Bolum
+https://kanaldvod.duhnet.tv/hls/c/1H/daha17_17_bolum/daha17_17_bolum.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 18. Bolum
+https://kanaldvod.duhnet.tv/hls/q/dn/doy18_blm/doy18_blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 19. Bolum
+https://kanaldvod.duhnet.tv/hls/j/7M/doy_19blm/doy_19blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 20. Bolum
+https://kanaldvod.duhnet.tv/hls/H/Nw/doy_bol20/doy_bol20.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 21. Bolum
+https://kanaldvod.duhnet.tv/hls/K/IC/daha17_21_bolum_rev/daha17_21_bolum_rev.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 22. Bolum
+https://kanaldvod.duhnet.tv/hls/i/QK/doy_22blm/doy_22blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 23. Bolum
+https://kanaldvod.duhnet.tv/hls/E/Q1/daha17_23blm/daha17_23blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 24. Bolum
+https://kanaldvod.duhnet.tv/hls/I/z9/doy_bolum24/doy_bolum24.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 25. Bolum
+https://kanaldvod.duhnet.tv/hls/V/Bd/daha17_bolum_25/daha17_bolum_25.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 26. Bolum
+https://kanaldvod.duhnet.tv/hls/9/8O/doy_26blm/doy_26blm.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="DAHA 17",DAHA 17 - 27. Bolum
+https://kanaldvod.duhnet.tv/hls/y/Jx/doy_27blm/doy_27blm.smil/playlist.m3u8
