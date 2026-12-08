@@ -28,9 +28,12 @@ def logo_al(page):
     m = re.search(r'property="og:image" content="([^"]+)"', html)
     return m.group(1) if m else ""
 
-def gecerli_mi(url):
+def gecerli_mi(url, referer=""):
     try:
-        req = urllib.request.Request(url, headers=HEADERS, method="GET")
+        h = dict(HEADERS)
+        if referer:
+            h["Referer"] = referer
+        req = urllib.request.Request(url, headers=h, method="GET")
         with urllib.request.urlopen(req, timeout=15) as r:
             ilk = r.read(500).decode("utf-8", "ignore")
             return "#EXTM3U" in ilk or "#EXT-X" in ilk
@@ -43,16 +46,18 @@ def video_yakala(page, url, slug, n):
 
     def yakala(resp):
         u = resp.url
-        # erbvr smil + st/e'yi network'ten de topla
-        if "erbvr.com" in u and "smil" in u and "playlist.m3u8" in u:
+        # ARTIK SADECE erbvr değil, st= içeren HER cevap
+        if ".m3u8" in u:
             bulunan.append(u)
+            print(f"    NET m3u8: {u[:140]}", flush=True)
         if "st=" in u:
             m = re.search(r"st=([A-Za-z0-9_\-]+)", u)
-            if m:
+            if m and m.group(1) not in st_list:
                 st_list.append(m.group(1))
+                print(f"    NET st: {m.group(1)[:30]}...", flush=True)
         if re.search(r"[?&]e=\d+", u):
             m = re.search(r"[?&]e=(\d+)", u)
-            if m:
+            if m and m.group(1) not in e_list:
                 e_list.append(m.group(1))
 
     page.on("response", yakala)
@@ -60,31 +65,40 @@ def video_yakala(page, url, slug, n):
     try:
         page.goto(url, timeout=60000)
         page.wait_for_timeout(5000)
-        for sel in ["video", "button[class*='play']", "[class*='player']", ".play-button"]:
-            try:
-                page.click(sel, timeout=2500)
-                page.wait_for_timeout(5000)
+        # Oynat butonunu yazıyla da dene
+        for _ in range(2):
+            for sel in ["video", "button[class*='play']", "[class*='player']", ".play-button", "text=İzle", "text=Oynat", "text=▶"]:
+                try:
+                    page.click(sel, timeout=2000)
+                    page.wait_for_timeout(5000)
+                    break
+                except Exception:
+                    pass
+            if bulunan:
                 break
-            except Exception:
-                pass
         page.wait_for_timeout(3000)
         html = page.content()
+        # Sayfa kaynağında tam erbvr linki var mı?
         for m in re.findall(r'https://[^"\s]*erbvr\.com[^"\s]*\.smil[^"\s]*playlist\.m3u8[^"\s]*', html):
             bulunan.append(m)
-        # DÜZELTME: sayıdan sonra rakam gelmemeli
-        # Yanlış: PDTYERALTI1 -> PDTYERALTI18'i de alır
-        # Doğru: PDTYERALTI1HD... -> (?![0-9]) ile 18'i eler
+        # Bu bölümün KOD'u
         skod = slug_kod(slug)
         pat = re.compile(rf"PDT{skod}{n}(?![0-9])[A-Z0-9_]+")
         adaylar = pat.findall(html)
         if adaylar:
             kod_bu = max(adaylar, key=len)
             print(f"    KOD: {kod_bu}", flush=True)
-            # st/e'yi sayfa kaynağında da ara
-            for m in re.findall(r"st=([A-Za-z0-9_\-]+)", html):
+        # Sayfa kaynağındaki st/e de yedek
+        for m in re.findall(r"st=([A-Za-z0-9_\-]+)", html):
+            if m not in st_list:
                 st_list.append(m)
-            for m in re.findall(r"[?&]e=(\d{9,10})", html):
+        for m in re.findall(r"[?&]e=(\d{9,10})", html):
+            if m not in e_list:
                 e_list.append(m)
+        # XHR cevabının gövdesinde st= var mı? (API JSON)
+        # Playwright response body okunamıyorsa, sayfadaki scriptlerde ara
+        for m in re.findall(r'"(?:videoUrl|url|src)"\s*:\s*"([^"]+m3u8[^"]*)"', html):
+            bulunan.append(m.replace("\\u0026", "&"))
     except Exception:
         pass
     finally:
@@ -93,17 +107,23 @@ def video_yakala(page, url, slug, n):
         except Exception:
             pass
 
+    # 1. Network'ten gelen tam link
     for u in dict.fromkeys(bulunan):
-        if gecerli_mi(u):
+        if "erbvr" in u and gecerli_mi(u, referer=url):
             return u
-    if kod_bu:
-        st_bu = st_list[0] if st_list else ""
-        e_bu = e_list[0] if e_list else ""
+    for u in dict.fromkeys(bulunan):
+        if gecerli_mi(u, referer=url):
+            return u
+    # 2. KOD + st + e ile kur
+    if kod_bu and st_list and e_list:
+        kurulu = f"https://{ERBVR_DOMAIN}/{slug}/bolumler/{n}/{kod_bu}.smil/playlist.m3u8?st={st_list[0]}&e={e_list[0]}"
+        print(f"    Kurulu: {kurulu}", flush=True)
+        if gecerli_mi(kurulu, referer=url):
+            return kurulu
+    elif kod_bu:
         kurulu = f"https://{ERBVR_DOMAIN}/{slug}/bolumler/{n}/{kod_bu}.smil/playlist.m3u8"
-        if st_bu and e_bu:
-            kurulu += f"?st={st_bu}&e={e_bu}"
-        print(f"    Kurulu: {kurulu[:120]}...", flush=True)
-        if gecerli_mi(kurulu):
+        print(f"    Kurulu tokensuz: {kurulu} | st bulundu: {len(st_list)} e bulundu: {len(e_list)}", flush=True)
+        if gecerli_mi(kurulu, referer=url):
             return kurulu
     return ""
 
