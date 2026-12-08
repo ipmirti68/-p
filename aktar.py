@@ -75,7 +75,7 @@ AKTARIMLAR = [
         "kaynak_grup": "",
         "aranacak": "",
         "hedef_grup": "🟩◆  beIN SPORTS 🇸🇦⚽",
-        "hedef_logo": "",
+        "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMdgjhAZWgL9hCPlRfE-gpDFyeCeXp9NNrHNVL8Fi5Fw&s=10",
         "ek_kod": "⭕",
         "grup_onek": True,
     },
