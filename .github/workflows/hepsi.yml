@@ -71,11 +71,7 @@ jobs:
         timeout-minutes: 10
         run: python atom1.py || echo "atom1 failed"
 
-      - name: 8 - DİZİ CEVİR
-        continue-on-error: true
-        timeout-minutes: 10
-        run: python dizicevir.py || echo "dizicevir failed"
-
+  
       - name: 9 - ARDA CEVİR
         continue-on-error: true
         timeout-minutes: 10
