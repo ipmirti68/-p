@@ -1,209 +1,298 @@
-import re, time, urllib.request, json
 
-DIZILER = [
-    ("YERALTI", "yeralti"),
-]
-CIKTI = "dizinow.m3u"
+import re
+import time
+import json
+from urllib.parse import urljoin, urlparse
+
+from playwright.sync_api import sync_playwright
+
 BASE = "https://www.nowtv.com.tr"
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+CIKTI = "dizinow.m3u"
 
-def logo_al(page, slug):
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 Chrome/120 Safari/537.36"
+    )
+}
+
+LISTELER = [
+    f"{BASE}/dizi-izle",
+    f"{BASE}/dizi-arsivi",
+]
+
+HARIC = {
+    "dizi-izle",
+    "dizi-arsivi",
+    "program-izle",
+    "program-arsivi",
+    "canli-yayin",
+    "yayin-akisi",
+    "now-haber",
+    "now-spor",
+    "filmler",
+    "diger",
+}
+
+def temiz_url(url):
+    return url.split("?")[0].split("#")[0].rstrip("/")
+
+
+def dizi_adini_bul(text, url):
+    text = (text or "").strip()
+    satirlar = [
+        x.strip()
+        for x in text.splitlines()
+        if x.strip()
+    ]
+
+    if satirlar:
+        return satirlar[0][:100]
+
+    return urlparse(url).path.split("/")[-1].replace("-", " ").title()
+
+
+def dizi_linklerini_bul(page):
+    diziler = {}
+
+    for liste_url in LISTELER:
+        print(f"\nListe taranıyor: {liste_url}")
+
+        try:
+            page.goto(liste_url, timeout=60000)
+            page.wait_for_timeout(4000)
+
+            for _ in range(5):
+                page.evaluate(
+                    "window.scrollTo(0, document.body.scrollHeight)"
+                )
+                page.wait_for_timeout(1000)
+
+            links = page.locator("a[href]").evaluate_all("""
+                els => els.map(a => ({
+                    href: a.href,
+                    text: a.innerText
+                }))
+            """)
+
+            for item in links:
+                url = temiz_url(item["href"])
+
+                parsed = urlparse(url)
+
+                if parsed.hostname not in (
+                    "www.nowtv.com.tr",
+                    "nowtv.com.tr"
+                ):
+                    continue
+
+                path = parsed.path.strip("/")
+
+                if not path or "/" in path:
+                    continue
+
+                slug = path.lower()
+
+                if slug in HARIC:
+                    continue
+
+                ad = dizi_adini_bul(item["text"], url)
+
+                if not ad or len(ad) < 2:
+                    continue
+
+                diziler[slug] = {
+                    "ad": ad,
+                    "slug": slug,
+                    "url": url
+                }
+
+            print(
+                f"Bulunan toplam dizi: {len(diziler)}",
+                flush=True
+            )
+
+        except Exception as e:
+            print(f"Liste hatası: {e}", flush=True)
+
+    return list(diziler.values())
+
+
+def logo_bul(page):
     try:
-        html = page.content()
+        return page.locator(
+            'meta[property="og:image"]'
+        ).get_attribute("content") or ""
     except Exception:
         return ""
-    m = re.search(r'https://[^"\s]*merlincdn[^"\s]*\.jpg', html)
-    return m.group(0) if m else ""
 
-def bolumleri_bul(page, slug):
-    # NOW: /dizi/{slug}/bolumler sayfasi + JSON
-    tum, gorulen = [], set()
-    urls = [
-        f"{BASE}/dizi/{slug}",
-        f"{BASE}/{slug}/bolumler",
-        f"{BASE}/dizi/{slug}/bolumler",
-        f"{BASE}/programlar/{slug}",
-    ]
-    for u in urls:
-        try:
-            page.goto(u, timeout=60000)
-            page.wait_for_timeout(3000)
-            html = page.content()
-            # 1. Linklerden: /Yeralti/bolumler/26/PDTYERALTI...
-            for bolum, kod in re.findall(rf"/{slug}/bolumler/(\d+)/([A-Z0-9]+)", html, re.I):
-                b = int(bolum)
-                if b not in gorulen:
-                    gorulen.add(b)
-                    tum.append((b, kod, f"{BASE}/{slug}/bolumler/{bolum}/{kod}"))
-            # 2. JSON icinden
-            for bolum, kod in re.findall(r'"episode[^"]*?(\d+)[^"]*?([A-Z0-9]{10,})', html):
-                b = int(bolum)
-                if b not in gorulen:
-                    gorulen.add(b)
-                    tum.append((b, kod, f"{BASE}/{slug}/bolumler/{bolum}/{kod}"))
-            # 3. Daha fazla / scroll
-            for _ in range(5):
-                try:
-                    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-                except Exception:
-                    pass
-                page.wait_for_timeout(1500)
-                html = page.content()
-                for bolum, kod in re.findall(rf"/{slug}/bolumler/(\d+)/([A-Z0-9]+)", html, re.I):
-                    b = int(bolum)
-                    if b not in gorulen:
-                        gorulen.add(b)
-                        tum.append((b, kod, f"{BASE}/{slug}/bolumler/{bolum}/{kod}"))
-        except Exception as e:
-            print(f"    liste hata {u}: {e}", flush=True)
-    tum = sorted(set(tum))
-    print(f"  DEBUG bolumler: {len(tum)} -> {[b for b,_,_ in tum][:40]}", flush=True)
-    return tum
 
-def gecerli_mi(url):
+def bolumleri_bul(page, dizi):
+    sonuc = {}
+
     try:
-        req = urllib.request.Request(url, headers=HEADERS, method="GET")
-        with urllib.request.urlopen(req, timeout=15) as r:
-            ilk = r.read(1000).decode("utf-8", "ignore")
-            return "#EXTM3U" in ilk or "#EXT-X" in ilk
-    except Exception:
-        return False
+        page.goto(dizi["url"], timeout=60000)
+        page.wait_for_timeout(3500)
 
-def video_yakala(page, burl, kod):
-    bulunan = []
-    tokenlu = []
+        for _ in range(8):
+            links = page.locator(
+                "a[href]"
+            ).evaluate_all(
+                "(els) => els.map(a => ({"
+                "href:a.href, text:a.innerText"
+                "}))"
+            )
 
-    def yakala(resp):
-        u = resp.url
-        # NOW CDN: merlin / nowtv / fox + m3u8 + st= + e=
-        if ".m3u8" in u and ("merlin" in u or "nowtv" in u or "fox" in u or "cdn" in u):
-            bulunan.append(u)
-            if "st=" in u and "e=" in u:
-                tokenlu.append(u)
-        # Token API'si de olabilir
-        if "token" in u.lower() and "st=" in u:
-            bulunan.append(u)
+            for item in links:
+                url = temiz_url(item["href"])
+                path = urlparse(url).path
 
-    page.on("response", yakala)
-    try:
-        page.goto(burl, timeout=60000)
-        page.wait_for_timeout(5000)
+                slug = re.escape(dizi["slug"])
 
-        # 1. Player'i calistir - imza ancak o zaman uretiliyor
-        for tur in range(3):
-            for sel in ["video", "button[class*='play']", "[class*='player']", ".play-icon", "[class*='Play']", "button"]:
-                try:
-                    page.click(sel, timeout=2000)
-                    page.wait_for_timeout(4000)
-                    break
-                except Exception:
-                    pass
-            if tokenlu:
-                break
-            # Sayfa ici token ureten JS fonksiyonunu dene
-            try:
-                page.evaluate(f"() => {{ try {{ if(window.getToken) window.getToken('{kod}'); }} catch(e){{}} }}")
-            except Exception:
-                pass
-            page.wait_for_timeout(3000)
+                desenler = [
+                    rf"/{slug}/bolum/(\d+)",
+                    rf"/{slug}/bolumler/(\d+)(?:/([^/]+))?"
+                ]
 
-        # 2. HTML icinde imzali link var mi?
-        try:
-            html = page.content()
-            for m in re.findall(r'https://[^"\s]*\.m3u8[^"\s]*', html):
-                m = m.replace("\\/", "/").replace("&amp;", "&")
-                bulunan.append(m)
-                if "st=" in m and "e=" in m:
-                    tokenlu.append(m)
-        except Exception:
-            pass
+                for desen in desenler:
+                    m = re.search(desen, path, re.I)
 
-        # 3. localStorage / JS degiskenlerinde token var mi?
-        try:
-            js = page.evaluate("""() => {
-                let out = [];
-                try { out.push(JSON.stringify(localStorage)); } catch(e){}
-                try { out.push(JSON.stringify(sessionStorage)); } catch(e){}
-                try { out.push(document.documentElement.outerHTML.slice(0,20000)); } catch(e){}
-                return out.join('\\n');
-            }""")
-            for m in re.findall(r'https://[^"\s]*\.m3u8[^"\s]*', js):
-                m = m.replace("\\/", "/").replace("&amp;", "&")
-                bulunan.append(m)
-                if "st=" in m and "e=" in m:
-                    tokenlu.append(m)
-            # st= e= ayri ayri saklaniyorsa birlestir
-            m_st = re.search(r'st=([^&"\s]+)', js)
-            m_e = re.search(r'\be=([^&"\s]+)', js)
-            if m_st and m_e:
-                print(f"    JS token bulundu: st={m_st.group(1)[:10]}... e={m_e.group(1)[:10]}...", flush=True)
-        except Exception:
-            pass
+                    if not m:
+                        continue
+
+                    no = int(m.group(1))
+
+                    if no <= 0:
+                        continue
+
+                    sonuc[no] = {
+                        "no": no,
+                        "url": url,
+                        "ad": item["text"].strip()
+                    }
+
+            page.evaluate(
+                "window.scrollTo(0, document.body.scrollHeight)"
+            )
+
+            page.wait_for_timeout(1200)
+
+        print(
+            f"  {dizi['ad']}: {len(sonuc)} bölüm",
+            flush=True
+        )
 
     except Exception as e:
-        print(f"    video yakala hata: {e}", flush=True)
-    finally:
-        try:
-            page.remove_listener("response", yakala)
-        except Exception:
-            pass
+        print(
+            f"  Bölüm hatası {dizi['ad']}: {e}",
+            flush=True
+        )
 
-    # ONCE tokenlu olanlari dene - tokensuz hic deneme, zaten acilmiyor
-    sirali = sorted(dict.fromkeys(tokenlu), key=lambda u: len(u))
-    print(f"    KOD: {kod}", flush=True)
-    if not sirali:
-        print(f"    Token yok: st=0 e=0 - KOD var ama imza yok - ATLANDI (player token uretmedi)", flush=True)
-        return ""
-    print(f"    Tokenlu link: {sirali[0][:120]}...", flush=True)
-    for u in sirali:
-        if gecerli_mi(u):
-            return u
-    # Tokenlu var ama gecerli degilse tokensuzlari da dene
-    for u in sorted(dict.fromkeys(bulunan), key=lambda x: len(x)):
-        if gecerli_mi(u):
-            return u
-    return ""
+    return sorted(
+        sonuc.values(),
+        key=lambda x: x["no"]
+    )
+
 
 def main():
-    from playwright.sync_api import sync_playwright
     out = ["#EXTM3U"]
-    toplam = 0
+
+    toplam_dizi = 0
+    toplam_bolum = 0
+
     with sync_playwright() as p:
-        br = p.chromium.launch(headless=True, args=["--no-sandbox"])
-        ctx = br.new_context(user_agent=HEADERS["User-Agent"])
-        page = ctx.new_page()
-        for ad, slug in DIZILER:
-            print(f"[{ad}]", flush=True)
+        browser = p.chromium.launch(
+            headless=True,
+            args=["--no-sandbox"]
+        )
+
+        context = browser.new_context(
+            user_agent=HEADERS["User-Agent"]
+        )
+
+        page = context.new_page()
+
+        diziler = dizi_linklerini_bul(page)
+
+        print("\n==============================")
+        print("NOW TÜM DİZİLER")
+        print("==============================")
+
+        print(
+            json.dumps(
+                diziler,
+                ensure_ascii=False,
+                indent=2
+            )
+        )
+
+        for dizi in diziler:
+            print(
+                f"\n[{dizi['ad']}]",
+                flush=True
+            )
+
             try:
-                bolumler = bolumleri_bul(page, slug)
-                page.goto(f"{BASE}/dizi/{slug}", timeout=60000)
+                page.goto(dizi["url"], timeout=60000)
                 page.wait_for_timeout(2000)
-                logo = logo_al(page, slug)
-            except Exception as e:
-                print(f"  liste alinamadi: {e}", flush=True)
-                continue
-            son = max([b for b, _, _ in bolumler], default=0)
-            print(f"  Logo: {logo or 'YOK'} | Son bolum: {son}", flush=True)
-            if not bolumler:
-                print("  Bolum bulunamadi", flush=True)
-                continue
-            yazilan = 0
-            for bolum, kod, burl in bolumler:
-                v = video_yakala(page, burl, kod)
-                if not v:
-                    print(f"  Bolum {bolum} video yok - ATLANDI", flush=True)
-                    time.sleep(1)
+
+                logo = logo_bul(page)
+
+                bolumler = bolumleri_bul(page, dizi)
+
+                if not bolumler:
+                    print(
+                        "  Bölüm bulunamadı",
+                        flush=True
+                    )
                     continue
-                grup = f"NOW TV - {ad}"
-                out.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} {bolum}. BOLUM')
-                out.append(v)
-                yazilan += 1
-                print(f"  Bolum {bolum} OK", flush=True)
-            print(f"  -> {yazilan} bolum yazildi", flush=True)
-            toplam += yazilan
-        br.close()
-    open(CIKTI, "w", encoding="utf-8").write("\n".join(out) + "\n")
-    print(f"✅ {CIKTI} olusturuldu! toplam {toplam} bolum")
+
+                grup = f"NOW TV - {dizi['ad']}"
+
+                for bolum in bolumler:
+                    ad = bolum["ad"]
+
+                    if not ad:
+                        ad = f"{dizi['ad']} {bolum['no']}. BÖLÜM"
+
+                    out.append(
+                        f'#EXTINF:-1 tvg-logo="{logo}" '
+                        f'group-title="{grup}",{ad}'
+                    )
+
+                    # Resmî bölüm sayfası
+                    out.append(bolum["url"])
+
+                    toplam_bolum += 1
+
+                toplam_dizi += 1
+
+            except Exception as e:
+                print(
+                    f"  Dizi hatası: {e}",
+                    flush=True
+                )
+
+            time.sleep(1)
+
+        browser.close()
+
+    with open(
+        CIKTI,
+        "w",
+        encoding="utf-8"
+    ) as f:
+        f.write("\n".join(out) + "\n")
+
+    print("\n==============================")
+    print("NOW M3U TAMAMLANDI")
+    print("==============================")
+    print(f"Bulunan diziler : {len(diziler)}")
+    print(f"İşlenen diziler : {toplam_dizi}")
+    print(f"Bulunan bölümler: {toplam_bolum}")
+    print(f"Dosya           : {CIKTI}")
+
 
 if __name__ == "__main__":
     main()
+                
