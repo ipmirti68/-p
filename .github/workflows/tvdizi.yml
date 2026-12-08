@@ -72,11 +72,11 @@ jobs:
           git pull --rebase origin main || true
           git push origin main || true
 
-      # --- 【entity-Kanal D¦canonical_name=Kanal D】 ---
-      - name: 【entity-Kanal D¦canonical_name=Kanal D】 dizileri cek
+      # ----Kanal D ---
+      - name: Kanal D dizileri cek
         continue-on-error: true
         run: python dizikanald.py || echo "KANALD HATA"
-      - name: 【entity-Kanal D¦canonical_name=Kanal D】 kaydet
+      - name: Kanal D kaydet
         if: always()
         run: |
           git add dizikanald.m3u 2>/dev/null || true
