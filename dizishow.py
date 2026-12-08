@@ -11,29 +11,44 @@ BASE = "https://www.showtv.com.tr"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
 
 def bolum_linkleri(page, slug):
-    # Ana sayfada sadece son bölüm var, tüm bölümler tum_bolumler sayfasında
     pat = re.compile(rf"/dizi/tum_bolumler/{re.escape(slug)}-sezon-(\d+)-bolum-(\d+)-izle/(\d+)")
     tum, gorulen = [], set()
-    liste_sayfalari = [
-        f"{BASE}/dizi/tum_bolumler/{slug}",
-        f"{BASE}/dizi/{slug}/tum-bolumler",
-        f"{BASE}/dizi/{slug}",
-    ]
-    for ls in liste_sayfalari:
+
+    def topla():
+        html = page.content()
+        for sezon, bolum, bid in pat.findall(html):
+            key = (int(sezon), int(bolum))
+            if key not in gorulen:
+                gorulen.add(key)
+                tum.append((int(sezon), int(bolum), f"{BASE}/dizi/tum_bolumler/{slug}-sezon-{sezon}-bolum-{bolum}-izle/{bid}"))
+
+    # 1. Dizi sayfası + tum_bolumler sayfası
+    for ls in [f"{BASE}/dizi/{slug}", f"{BASE}/dizi/tum_bolumler/{slug}"]:
         try:
             page.goto(ls, timeout=60000)
             page.wait_for_timeout(3000)
-            # Sayfayı aşağı kaydır, lazy-load bölümler gelsin
-            for _ in range(5):
+            topla()
+            # 2. Daha Fazla / Tümünü Göster butonuna 20 kez tıkla
+            for i in range(20):
+                once = len(tum)
+                tiklandi = False
+                for sel in ["text=Daha Fazla", "text=Tüm Bölümleri Gör", "text=Daha Fazla Göster", "[class*='load-more']", "[class*='show-more']", "button:has-text('Daha')"]:
+                    try:
+                        page.click(sel, timeout=2000)
+                        tiklandi = True
+                        break
+                    except Exception:
+                        pass
                 page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-                page.wait_for_timeout(1500)
-            html = page.content()
-            for sezon, bolum, bid in pat.findall(html):
-                key = (int(sezon), int(bolum))
-                if key not in gorulen:
-                    gorulen.add(key)
-                    tum.append((int(sezon), int(bolum), f"{BASE}/dizi/tum_bolumler/{slug}-sezon-{sezon}-bolum-{bolum}-izle/{bid}"))
-        except Exception:
+                page.wait_for_timeout(2000)
+                topla()
+                print(f"    Daha Fazla {i+1}: {once} -> {len(tum)}", flush=True)
+                if not tiklandi and len(tum) == once:
+                    break
+                if len(tum) == once and i > 3:
+                    break
+        except Exception as e:
+            print(f"    liste sayfasi hata: {e}", flush=True)
             continue
     tum = sorted(tum)
     print(f"  DEBUG tum_bolumler: {len(tum)} -> {[(s, b) for s, b, _ in tum][:30]}", flush=True)
@@ -41,14 +56,8 @@ def bolum_linkleri(page, slug):
 
 def logo_al(page, slug):
     html = page.content()
-    # Önce bu sluga ait logo: .../sevdan-bir-ates.jpg gibi
     m = re.search(rf'https://[^"\s]*{re.escape(slug)}[^"\s]*\.jpg', html)
-    if m:
-        return m.group(0)
-    m = re.search(r'property="og:image" content="([^"]+)"', html)
-    if m and "social" not in m.group(1).lower() and slug in m.group(1):
-        return m.group(1)
-    return ""
+    return m.group(0) if m else ""
 
 def gecerli_mi(url):
     try:
@@ -69,7 +78,6 @@ def video_yakala(page, url):
     try:
         page.goto(url, timeout=60000)
         page.wait_for_timeout(6000)
-        # Muhtemel Aşk'ta player geç açılıyor, 2 kez dene
         for _ in range(2):
             for sel in ["video", "button[class*='play']", "[class*='player']", ".play-icon"]:
                 try:
@@ -133,7 +141,7 @@ def main():
                 out.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} {bolum}. BOLUM')
                 out.append(v)
                 yazilan += 1
-                print(f"  S{sezon} B{bolum} OK -> {v[:100]}...", flush=True)
+                print(f"  S{sezon} B{bolum} OK", flush=True)
             print(f"  -> {yazilan} bolum yazildi", flush=True)
             toplam += yazilan
         br.close()
