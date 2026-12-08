@@ -11,6 +11,7 @@ permissions:
 jobs:
   guncelle:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Kodu cek
         uses: actions/checkout@v4
@@ -22,37 +23,46 @@ jobs:
           git config user.name "MIRTI68 Bot"
           git config user.email "bot@mirti68.local"
           git fetch origin main
-          git pull --rebase origin main
+          git pull --rebase origin main || git reset --hard origin/main
 
       - name: Python kur
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Requests kur
-        run: pip install requests
+      - name: Bagimliliklari kur
+        run: |
+          pip install --upgrade pip
+          pip install requests playwright
+          playwright install --with-deps chromium
 
       - name: TRT1 dizileri cek
-        run: python dizitrt.py  
+        continue-on-error: true
+        run: python dizitrt.py
 
       - name: Star dizileri cek
+        continue-on-error: true
         run: python dizistar.py
 
       - name: Show dizileri cek
+        continue-on-error: true
         run: python dizishow.py
 
       - name: Kanal D dizileri cek
+        continue-on-error: true
         run: python dizikanald.py
 
       - name: ATV dizileri cek
+        continue-on-error: true
         run: python diziatv.py
 
       - name: NOW dizileri cek
+        continue-on-error: true
         run: python dizinow.py
 
       - name: Kaydet
         run: |
-          git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u dizinow.m3u dizitrt.m3u
+          git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u dizinow.m3u dizitrt.m3u dizitrt.m3u || true
           git diff --cached --quiet && echo "degisiklik yok" && exit 0
           git commit -m "dizi guncellendi"
           git push origin main || (git fetch origin main && git pull --rebase origin main && git push origin main)
