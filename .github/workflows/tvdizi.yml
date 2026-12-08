@@ -23,6 +23,9 @@ jobs:
       - name: Requests kur
         run: pip install requests
 
+      - name: Star dizileri cek
+        run: python dizistar.py
+
       - name: Show dizileri cek
         run: python dizishow.py
 
