@@ -32,6 +32,9 @@ jobs:
       - name: Requests kur
         run: pip install requests
 
+      - name: TRT1 dizileri cek
+        run: python dizitrt1.py  
+
       - name: Star dizileri cek
         run: python dizistar.py
 
@@ -49,7 +52,7 @@ jobs:
 
       - name: Kaydet
         run: |
-          git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u dizinow.m3u
+          git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u dizinow.m3u dizitrt.m3u
           git diff --cached --quiet && echo "degisiklik yok" && exit 0
           git commit -m "dizi guncellendi"
           git push origin main || (git fetch origin main && git pull --rebase origin main && git push origin main)
