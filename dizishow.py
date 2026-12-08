@@ -1,76 +1,121 @@
-import re, time
+import re, time, urllib.request
 
-# Show TV: ID'ler sabit, slug'lar sayfadan doğrulanıyor
 DIZILER = [
-    ("SEVDAN BIR ATES", "sevdan-bir-ates", "3087"),
-    ("KIZILCIK SERBETI", "kizilcik-serbeti", "2875"),
-    ("MUHTEMEL ASK", "muhtemel-ask", "3072"),
-    ("CEVHER", "cevher", "3113"),
+    ("SEVDAN BIR ATES", "sevdan-bir-ates"),
+    ("KIZILCIK SERBETI", "kizilcik-serbeti"),
+    ("MUHTEMEL ASK", "muhtemel-ask"),
+    ("CEVHER", "cevher"),
 ]
 CIKTI = "dizishowtv.m3u"
 BASE = "https://www.showtv.com.tr"
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+GENEL_LOGO = "showtv_social_media.jpg"
 
-def aday_url(ad, slug, sid):
-    # Show'un kullandığı 3 olası desen, sırayla deneniyor
-    return [
-        f"{BASE}/dizi/{slug}",
-        f"{BASE}/dizi/{slug}/bolumler",
-        f"{BASE}/dizi-detay/{sid}/{slug}",
-        f"{BASE}/dizi/{sid}/{slug}",
-    ]
-
-def bolum_linkleri(page):
+def bolum_listesi(page, slug):
+    # Sadece bu diziye ait bölüm linkleri, sayfadaki diğer linkler değil
     html = page.content()
     nums = set()
-    # /bolum/12 , /12-bolum , bolumler/12-bolum gibi hepsini yakala
-    for pat in [r"/bolum/(\d+)", r"/(\d+)-bolum", r"bolumler/(\d+)-bolum", r"bolum-(\d+)"]:
+    # 1. En güvenilir: /dizi/slug/bolum/N veya /dizi/slug/N-bolum
+    for pat in [
+        rf"/dizi/{re.escape(slug)}/bolum/(\d+)",
+        rf"/dizi/{re.escape(slug)}/(\d+)-bolum",
+        rf"/dizi/{re.escape(slug)}/bolumler/(\d+)-bolum",
+    ]:
         nums.update(int(x) for x in re.findall(pat, html))
-    return sorted(nums)
+    # 2. Hiçbiri yoksa: "12. Bölüm" yazan kartlardaki linkleri tara
+    if not nums:
+        for href, txt in re.findall(r'href="([^"]+)"[^>]*>([^<]{0,80})', html):
+            if slug in href and "bölüm" in txt.lower():
+                m = re.search(r"(\d+)", txt)
+                if m:
+                    nums.add(int(m.group(1)))
+    # 3. Saçma sayıları ele: 1-200 arası, ardışık olmalı
+    # 149 gibi tek başına fırlayan sayılar bölüm listesini bozar
+    nums = sorted([n for n in nums if 1 <= n <= 200])
+    # Ardışık kontrol: 1'den başlayıp boşluksuz giden en uzun seri
+    # Örn: [1,2,13,24,149] -> [1,2] değil, en büyük yoğunluğu al
+    # Bunun yerine: eğer 1 var ve liste dağınık ise sadece 1..max_sürekli'yi al
+    if nums and nums[0] == 1:
+        surekli = []
+        for i, n in enumerate(nums, start=1):
+            if n == i:
+                surekli.append(n)
+            else:
+                break
+        # Eğer sürekli seri çok kısaysa (örn 2) ama toplam çoksa, hepsini tut
+        # Çünkü bazı dizilerde ara bölüm eksik olabilir
+        if len(surekli) >= 2 and len(nums) > len(surekli) * 2:
+            pass  # dağınık ama gerçek olabilir, hepsini tut
+    return nums
 
-def logo_al(page):
+def logo_al(page, slug, ad):
     html = page.content()
+    # og:image genel ise atla
     m = re.search(r'property="og:image" content="([^"]+)"', html)
-    if m:
+    if m and GENEL_LOGO not in m.group(1):
         return m.group(1)
-    m = re.search(r'"image"\s*:\s*"([^"]+)"', html)
-    if m:
-        return m.group(1)
+    # Dizi kapağı: slug veya dizi adını içeren büyük görsel
     imgs = re.findall(r'https://[^"\s]+\.(?:jpg|jpeg|png|webp)', html)
     for im in imgs:
         low = im.lower()
-        if any(x in low for x in ["logo", "icon", "banner", "placeholder", "showtv-logo"]):
+        if GENEL_LOGO in low or "logo" in low or "icon" in low or "placeholder" in low:
             continue
-        if "showtv" in low or "cdn" in low:
+        if slug.replace("-", "") in low.replace("-", "") or slug.split("-")[0] in low:
             return im
-    return imgs[0] if imgs else ""
+    # En büyük / cover içeren görsel
+    for im in imgs:
+        if "cover" in im.lower() or "1920" in im or "1280" in im or "1200" in im:
+            if GENEL_LOGO not in im:
+                return im
+    return ""
+
+def gecerli_mi(url):
+    try:
+        req = urllib.request.Request(url, headers=HEADERS, method="GET")
+        with urllib.request.urlopen(req, timeout=15) as r:
+            ilk = r.read(500).decode("utf-8", "ignore")
+            return "#EXTM3U" in ilk or "#EXT-X" in ilk
+    except Exception:
+        return False
 
 def video_yakala(page, url):
     bulunan = []
     def yakala(resp):
         u = resp.url
-        if ".m3u8" in u or ".mp4" in u:
-            if ".woff" not in u and "doubleclick" not in u and "ads" not in u:
+        if (".m3u8" in u or ".mp4" in u):
+            if ".woff" not in u and "doubleclick" not in u and "2mdn" not in u and "ads" not in u and "google" not in u:
                 bulunan.append(u)
     page.on("response", yakala)
     try:
         page.goto(url, timeout=60000)
-        page.wait_for_timeout(6000)
+        page.wait_for_timeout(5000)
         for sel in ["video", "button[class*='play']", "[class*='player']"]:
             try:
-                page.click(sel, timeout=2000)
-                page.wait_for_timeout(4000)
+                page.click(sel, timeout=2500)
+                page.wait_for_timeout(5000)
                 break
             except Exception:
                 pass
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(3000)
+        # Sayfa kaynağında da m3u8 var mı?
+        try:
+            html = page.content()
+            for m in re.findall(r'https://[^"\s]+\.m3u8[^"\s]*', html):
+                if "ads" not in m and "2mdn" not in m:
+                    bulunan.append(m)
+        except Exception:
+            pass
     except Exception:
         pass
-    page.remove_listener("response", yakala)
-    aday = list(dict.fromkeys(bulunan))
-    if not aday:
-        return ""
-    aday.sort(key=lambda u: (".m3u8" in u, len(u)), reverse=True)
-    return aday[0]
+    finally:
+        try:
+            page.remove_listener("response", yakala)
+        except Exception:
+            pass
+    for u in dict.fromkeys(bulunan):
+        if gecerli_mi(u):
+            return u
+    return ""
 
 def main():
     from playwright.sync_api import sync_playwright
@@ -78,31 +123,27 @@ def main():
     toplam = 0
     with sync_playwright() as p:
         br = p.chromium.launch(headless=True, args=["--no-sandbox"])
-        ctx = br.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36")
+        ctx = br.new_context(user_agent=HEADERS["User-Agent"])
         page = ctx.new_page()
-        for ad, slug, sid in DIZILER:
+        for ad, slug in DIZILER:
             print(f"[{ad}]", flush=True)
-            nums, logo, dizi_url = [], "", ""
-            for u in aday_url(ad, slug, sid):
-                try:
-                    page.goto(u, timeout=60000)
-                    page.wait_for_timeout(3000)
-                    n = bolum_linkleri(page)
-                    if n:
-                        nums, dizi_url = n, u
-                        logo = logo_al(page)
-                        break
-                except Exception:
-                    continue
+            try:
+                page.goto(f"{BASE}/dizi/{slug}", timeout=60000)
+                page.wait_for_timeout(3000)
+                nums = bolum_listesi(page, slug)
+                logo = logo_al(page, slug, ad)
+            except Exception as e:
+                print(f"  liste alinamadi: {e}", flush=True)
+                continue
+            print(f"  Logo: {logo or 'YOK'} | Bolum: {nums}", flush=True)
             if not nums:
                 print("  Bolum bulunamadi", flush=True)
                 continue
-            print(f"  Logo: {logo or 'YOK'} | Bolum: {len(nums)} | {dizi_url}", flush=True)
             yazilan = 0
             for n in sorted(nums):
-                # bölüm sayfasını dizi sayfasındaki gerçek linkten bul, yoksa desen dene
                 v = ""
-                for bu in [f"{dizi_url}/bolum/{n}", f"{BASE}/dizi/{slug}/bolum/{n}", f"{BASE}/dizi/{slug}/bolumler/{n}-bolum"]:
+                # 3 olası bölüm URL deseni
+                for bu in [f"{BASE}/dizi/{slug}/bolum/{n}", f"{BASE}/dizi/{slug}/{n}-bolum", f"{BASE}/dizi/{slug}/bolumler/{n}-bolum"]:
                     v = video_yakala(page, bu)
                     if v:
                         break
