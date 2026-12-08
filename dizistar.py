@@ -2,6 +2,7 @@ import requests
 import re
 import time
 import html
+import json
 
 BASE = "https://www.startv.com.tr"
 HEDEF = "dizistar.m3u"
@@ -15,7 +16,9 @@ DIZILER = [
 ]
 
 def temiz_url(u):
-    u = html.unescape(u).strip()
+    u = html.unescape(u).strip().strip("\\\"' ")
+    # \ ile biten Star linki: /1-bolum\ -> /1-bolum
+    u = u.rstrip("\\")
     if u.startswith("//"):
         u = "https:" + u
     if u.startswith("/"):
@@ -27,144 +30,113 @@ def get_logo(text, slug=""):
         r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
         r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
         r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
-        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']twitter:image["\']',
     ]:
         m = re.search(pat, text, re.I)
         if m:
             u = temiz_url(m.group(1))
-            if u.endswith((".jpg", ".jpeg", ".png", ".webp")) or "image" in u or "poster" in u:
+            if u.endswith((".jpg", ".jpeg", ".png", ".webp")):
                 print(f"    Logo: {u}")
                 return u
-    if slug:
-        for img in re.findall(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>', text, re.I):
-            u = temiz_url(img)
-            if slug in u.lower() and u.endswith((".jpg", ".jpeg", ".png", ".webp")):
-                if "icon" not in u.lower() and "avatar" not in u.lower():
-                    print(f"    Logo: {u}")
-                    return u
-    print("    Logo bulunamadi")
     return ""
+
+def gecerli_bolum_mu(u):
+    u2 = u.lower()
+    if "fragman" in u2:
+        return False
+    if "foto-galeri" in u2 or "fotograf" in u2 or "galeri" in u2:
+        return False
+    if "/bolumler/" not in u2 and "/bolum/" not in u2:
+        return False
+    return True
 
 def get_episodes(dizi_url, slug):
     found = {}
     try:
         r = requests.get(dizi_url, headers={"User-Agent": UA}, timeout=15)
-        if r.status_code != 200:
-            print(f"    Dizi sayfasi {r.status_code}")
-            return [], ""
-        text = html.unescape(r.text)
+        text = html.unescape(r.text) if r.status_code == 200 else ""
     except Exception as e:
         print(f"    Dizi hatasi: {e}")
         return [], ""
     logo = get_logo(text, slug)
-
-    # 1. HEPSI ICIN ONCE ILK BOLUM DENEMELERI
-    ilk_adaylar = [
-        f"{BASE}/dizi/{slug}/bolumler/{slug}-ilk-bolum",
-        f"{BASE}/dizi/{slug}/{slug}-ilk-bolum",
-        f"{BASE}/dizi/{slug}/ilk-bolum",
-    ]
-    for ilk_url in ilk_adaylar:
+    # Sadece /bolumler/ sayfasini tara - ana sayfadaki galeri karismasin
+    for sayfa in [f"{BASE}/dizi/{slug}/bolumler", dizi_url]:
         try:
-            rr = requests.get(ilk_url, headers={"User-Agent": UA}, timeout=10)
-            if rr.status_code == 200 and "bolum" in rr.text.lower():
-                found[1] = ilk_url
-                print(f"    Ilk bolum bulundu: {ilk_url}")
-                break
-        except:
-            pass
-
-    # 2. Sayfadaki bolum linkleri
-    hrefs = re.findall(r'href=["\']([^"\']*bolum[^"\']*)["\']', text, re.I)
-    for h in hrefs:
-        u = temiz_url(h)
-        if "fragman" in u.lower():
-            continue
-        if "ilk-bolum" in u.lower():
-            found[1] = u
-            continue
-        m = re.search(r'(\d+)[\.\-_ ]*bolum', u, re.I)
-        if m:
-            try:
-                n = int(m.group(1))
-                if n > 500:
+            rr = requests.get(sayfa, headers={"User-Agent": UA}, timeout=15)
+            if rr.status_code != 200:
+                continue
+            t = html.unescape(rr.text)
+            for h in re.findall(r'href=["\']([^"\']+)["\']', t, re.I):
+                u = temiz_url(h)
+                if not gecerli_bolum_mu(u):
                     continue
-                found[n] = u
-            except:
-                pass
-    for u in re.findall(r'https?://www\.startv\.com\.tr[^\s"\']*bolum[^\s"\']*', text, re.I):
-        u = temiz_url(u)
-        if "fragman" in u.lower():
-            continue
-        if "ilk-bolum" in u.lower():
-            found[1] = u
-            continue
-        m = re.search(r'(\d+)[\.\-_ ]*bolum', u, re.I)
-        if m:
-            try:
-                n = int(m.group(1))
-                if n > 500:
+                if "ilk-bolum" in u.lower():
+                    found[1] = u
                     continue
-                found[n] = u
-            except:
-                pass
-
-    # 3. /bolumler sayfasi da olabilir
-    if len(found) <= 1:
-        try:
-            r2 = requests.get(f"{dizi_url}/bolumler", headers={"User-Agent": UA}, timeout=15)
-            if r2.status_code == 200:
-                t2 = html.unescape(r2.text)
-                for h in re.findall(r'href=["\']([^"\']*bolum[^"\']*)["\']', t2, re.I):
-                    u = temiz_url(h)
-                    if "fragman" in u.lower():
-                        continue
-                    if "ilk-bolum" in u.lower():
-                        found[1] = u
-                        continue
-                    m = re.search(r'(\d+)[\.\-_ ]*bolum', u, re.I)
-                    if m:
-                        try:
-                            n = int(m.group(1))
-                            if n > 500:
-                                continue
-                            found[n] = u
-                        except:
-                            pass
-        except:
-            pass
-
+                m = re.search(r'/(\d+)-bolum', u, re.I)
+                if m:
+                    n = int(m.group(1))
+                    if 1 <= n <= 500:
+                        found[n] = u
+            time.sleep(BEKLEME)
+        except Exception as e:
+            print(f"    Bolum sayfasi hatasi {sayfa}: {e}")
     if not found:
         print("    Bolum bulunamadi")
         return [], logo
     eps = sorted(found.items())
-    print(f"    {len(eps)} bolum bulundu: {eps[0][0]} ... {eps[-1][0]}")
+    print(f"    {len(eps)} bolum bulundu: {eps[0][0]} ... {eps[-1][0]} -> {list(found.keys())}")
     return [u for _, u in eps], logo
 
 def get_real_m3u8(bolum_url):
     try:
         r = requests.get(bolum_url, headers={"User-Agent": UA, "Referer": f"{BASE}/"}, timeout=15)
+        print(f"      Sayfa {r.status_code} uzunluk {len(r.text)}")
         if r.status_code != 200:
             return None
         text = html.unescape(r.text)
-        for pat in [r'https?://[^\s"\']+\.m3u8', r'https?://[^\s"\']+\.mp4']:
+        # 1. Direkt m3u8 / mp4
+        for pat in [r'https?://[^\s"\'\\]+\.m3u8', r'https?://[^\s"\'\\]+\.mp4']:
             m = re.search(pat, text)
             if m and "fragman" not in m.group(0).lower():
-                return m.group(0)
-        m2 = re.search(r'<link[^>]+itemprop=["\']embedURL["\'][^>]+href=["\']([^"\']+)["\']', text)
-        if m2:
-            embed = temiz_url(m2.group(1))
-            r2 = requests.get(embed, headers={"User-Agent": UA, "Referer": BASE}, timeout=15)
-            m3 = re.search(r'https?://[^\s"\']+\.m3u8', r2.text)
-            if m3:
-                return m3.group(0)
+                print(f"      Direkt bulundu: {m.group(0)[:120]}")
+                return temiz_url(m.group(0))
+        # 2. JSON icinde video / source / file / url
+        for key in ["videoUrl", "video_url", "source", "file", "streamUrl", "stream_url", "contentUrl", "mp4", "m3u8"]:
+            for m in re.finditer(rf'["\']{key}["\']\s*[:=]\s*["\']([^"\']+)["\']', text, re.I):
+                u = temiz_url(m.group(1))
+                if any(x in u.lower() for x in [".m3u8", ".mp4", "startv", "dogus", "cdn"]):
+                    print(f"      JSON {key}: {u[:120]}")
+                    return u
+        # 3. iframe / embed player - icine gir
+        for m in re.finditer(r'<iframe[^>]+src=["\']([^"\']+)["\']', text, re.I):
+            iframe = temiz_url(m.group(1))
+            if "youtube" in iframe.lower() or "facebook" in iframe.lower():
+                continue
+            print(f"      iframe deneniyor: {iframe[:120]}")
+            try:
+                r2 = requests.get(iframe, headers={"User-Agent": UA, "Referer": bolum_url}, timeout=15)
+                t2 = html.unescape(r2.text)
+                mm = re.search(r'https?://[^\s"\'\\]+\.m3u8', t2)
+                if mm:
+                    return temiz_url(mm.group(0))
+                mm2 = re.search(r'https?://[^\s"\'\\]+\.mp4', t2)
+                if mm2:
+                    return temiz_url(mm2.group(0))
+            except Exception as e:
+                print(f"      iframe hatasi: {e}")
+        # 4. Debug: sayfada video kelimesi var mi?
+        for kw in ["player", "video", "m3u8", "mp4", "dailymotion", "youtube"]:
+            if kw in text.lower():
+                idx = text.lower().find(kw)
+                print(f"      DEBUG {kw}: ...{text[max(0,idx-80):idx+180].replace(chr(10),' ')[:250]}")
+                break
         return None
     except Exception as e:
         print(f"      Video hatasi: {e}")
         return None
 
 def main():
-    print("STAR TV - LOGOLU - ILK BOLUMDEN BASLAR")
+    print("STAR TV - DEBUG DUZELTMELI")
     diziler_data = {}
     for idx, (isim, dizi_url) in enumerate(DIZILER, 1):
         isim_u = html.unescape(isim).strip().upper()
@@ -178,7 +150,7 @@ def main():
             if "ilk-bolum" in ep_url.lower():
                 ep_num = "1"
             else:
-                m = re.search(r'(\d+)[\.\-_ ]*bolum', ep_url, re.I)
+                m = re.search(r'/(\d+)-bolum', ep_url, re.I)
                 ep_num = m.group(1) if m else "?"
             video = get_real_m3u8(ep_url)
             if video:
