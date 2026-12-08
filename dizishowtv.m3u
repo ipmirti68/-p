@@ -1,0 +1,17 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="SEVDAN BIR ATES",SEVDAN BIR ATES - 1. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/10/01/0C07E8898606B3631688A32895FEC564.m3u8
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="SEVDAN BIR ATES",SEVDAN BIR ATES - 5. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/12/04/A895A84AACF3EB96F39357248C97BBBD.m3u8
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="KIZILCIK SERBETI",KIZILCIK SERBETI - 1. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/12/06/DC6E5C21D989741667A545D45EC48258.m3u8
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="KIZILCIK SERBETI",KIZILCIK SERBETI - 5. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/09/29/91E8EAABE0D7CCACCEBA41554532F370.m3u8
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="MUHTEMEL ASK",MUHTEMEL ASK - 1. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/09/24/9A72CA80D2A54D266D584FB8460E5A69.m3u8
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="MUHTEMEL ASK",MUHTEMEL ASK - 5. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/12/04/A895A84AACF3EB96F39357248C97BBBD.m3u8
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="CEVHER",CEVHER - 1. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/12/06/DC6E5C21D989741667A545D45EC48258.m3u8
+#EXTINF:-1 tvg-logo="https://im.showtv.com.tr/images/common/api-static-images/show-dijital.png" group-title="CEVHER",CEVHER - 5. Bolum
+https://vmcdn.ciner.com.tr/ht/2026/12/04/A895A84AACF3EB96F39357248C97BBBD.m3u8
