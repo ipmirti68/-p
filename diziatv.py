@@ -1,15 +1,64 @@
 import requests
 import re
 import time
+import html
 
 HEDEF = "diziatv.m3u"
 BEKLEME = 0.1
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+BASE = "https://www.atv.com.tr"
+
+def temiz_url(u):
+    u = html.unescape(u).strip()
+    if u.startswith("//"):
+        u = "https:" + u
+    if u.startswith("/"):
+        u = BASE + u
+    # ATV logo: ?u= icinde gercek link varsa onu al, yoksa ? sonrasini at
+    if "?u=" in u:
+        u = u.split("?u=", 1)[1]
+        u = html.unescape(u)
+    if "?" in u:
+        u = u.split("?", 1)[0]
+    return u
+
+def get_series_logo(slug, liste_logosu=""):
+    # 1. Liste logosu saglamsa once onu kullan
+    if liste_logosu:
+        u = temiz_url(liste_logosu)
+        if u.endswith((".jpg", ".jpeg", ".png", ".webp")) and "placeholder" not in u.lower() and "blank" not in u.lower():
+            return u
+    # 2. Dizi sayfasindan og:image / afis
+    try:
+        r = requests.get(f"{BASE}/{slug}", headers={"User-Agent": UA}, timeout=15)
+        if r.status_code != 200:
+            return liste_logosu
+        text = html.unescape(r.text)
+        for pat in [
+            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+            r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+        ]:
+            m = re.search(pat, text, re.I)
+            if m:
+                u = temiz_url(m.group(1))
+                if u.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    print(f"    Logo (og:image): {u}")
+                    return u
+        # 3. Slug iceren afis img
+        for img in re.findall(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>', text, re.I):
+            u = temiz_url(img)
+            if slug in u.lower() and u.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                if "icon" not in u.lower() and "avatar" not in u.lower():
+                    print(f"    Logo (afis): {u}")
+                    return u
+    except Exception as e:
+        print(f"    Logo hatasi: {e}")
+    return temiz_url(liste_logosu) if liste_logosu else ""
 
 def get_all_series():
-    base = "https://www.atv.com.tr"
     series_dict = {}
-    url = "https://www.atv.com.tr/diziler"
+    url = f"{BASE}/diziler"
     try:
         print("GUNCEL DIZILER taraniyor...")
         r = requests.get(url, headers={"User-Agent": UA}, timeout=10)
@@ -18,12 +67,12 @@ def get_all_series():
         for slug, logo, name in matches:
             if any(x in slug.lower() for x in ["canli-yayin", "fragman", "programlar", "haber"]):
                 continue
-            clean_logo = logo.split("?u=")[1] if "?u=" in logo else logo
+            clean_logo = temiz_url(logo)
             if slug not in series_dict:
                 series_dict[slug] = {
                     "name": name.strip(),
                     "slug": slug,
-                    "url": f"{base}/{slug}",
+                    "url": f"{BASE}/{slug}",
                     "logo": clean_logo,
                     "limit": 0,
                 }
@@ -35,17 +84,17 @@ def get_all_series():
 def get_episodes(series_slug, limit=0):
     episodes = []
     try:
-        bolumler_url = f"https://www.atv.com.tr/{series_slug}/bolumler"
+        bolumler_url = f"{BASE}/{series_slug}/bolumler"
         r = requests.get(bolumler_url, headers={"User-Agent": UA}, timeout=10)
         dropdown_pattern = r'<option[^>]*value="/([^/]+)/(\d+)-bolum/izle"[^>]*>'
         dropdown_matches = re.findall(dropdown_pattern, r.text)
         for slug, ep_num_str in dropdown_matches:
             if slug == series_slug:
-                episodes.append((f"https://www.atv.com.tr/{slug}/{ep_num_str}-bolum/izle", int(ep_num_str)))
+                episodes.append((f"{BASE}/{slug}/{ep_num_str}-bolum/izle", int(ep_num_str)))
         if not episodes:
             print("    Dropdown yok, tek tek kontrol ediliyor...")
             for i in range(1, 101):
-                test_url = f"https://www.atv.com.tr/{series_slug}/{i}-bolum/izle"
+                test_url = f"{BASE}/{series_slug}/{i}-bolum/izle"
                 try:
                     test_r = requests.head(test_url, headers={"User-Agent": UA}, timeout=3, allow_redirects=True)
                     if test_r.status_code < 400:
@@ -118,13 +167,14 @@ def slugify(text):
     return text.strip("-")
 
 def main():
-    print("ATV GUNCEL DIZILER")
+    print("ATV GUNCEL DIZILER - LOGOLU")
     all_series = get_all_series()
     print(f"\nTOPLAM {len(all_series)} GUNCEL DIZI")
     diziler_data = {}
     ok = 0
     for idx, series in enumerate(all_series, 1):
         print(f"\n[{idx}/{len(all_series)}] {series['name']}")
+        logo = get_series_logo(series["slug"], series.get("logo", ""))
         episodes = get_episodes(series["slug"], limit=0)
         if not episodes:
             print("  Bolum bulunamadi")
@@ -144,10 +194,9 @@ def main():
             time.sleep(BEKLEME)
         if bolum_list:
             dizi_id = slugify(series["name"])
-            poster = series.get("logo", "").split("?")[0] if series.get("logo") else ""
             diziler_data[dizi_id] = {
                 "isim": series["name"].strip().upper(),
-                "resim": poster,
+                "resim": logo,
                 "bolumler": bolum_list,
             }
     lines = ["#EXTM3U"]
