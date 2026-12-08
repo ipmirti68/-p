@@ -40,34 +40,62 @@ def gecerli_mi(url, referer=""):
     except Exception:
         return False
 
+def gercek_st_mi(s):
+    # Gerçek token: harf içerir, 15+ karakter, saf sayı değil
+    # Yanlış: 1796735744548 (13 haneli zaman damgası)
+    # Doğru: 02vGXmZtSiK_hFUk0yACDQ
+    if not s or len(s) < 15:
+        return False
+    if s.isdigit():
+        return False
+    if not re.search(r"[A-Za-z]", s):
+        return False
+    return True
+
+def gercek_e_mi(s):
+    # Gerçek e: 10 haneli, 179... ile başlayan bitiş zamanı
+    # Yanlış: e=1
+    return bool(s and re.fullmatch(r"179\d{7}", s))
+
 def video_yakala(page, url, slug, n):
     bulunan = []
     st_list, e_list = [], []
 
     def yakala(resp):
         u = resp.url
-        # ARTIK SADECE erbvr değil, st= içeren HER cevap
         if ".m3u8" in u:
             bulunan.append(u)
-            print(f"    NET m3u8: {u[:140]}", flush=True)
-        if "st=" in u:
-            m = re.search(r"st=([A-Za-z0-9_\-]+)", u)
-            if m and m.group(1) not in st_list:
-                st_list.append(m.group(1))
-                print(f"    NET st: {m.group(1)[:30]}...", flush=True)
-        if re.search(r"[?&]e=\d+", u):
-            m = re.search(r"[?&]e=(\d+)", u)
-            if m and m.group(1) not in e_list:
-                e_list.append(m.group(1))
+            print(f"    NET m3u8: {u[:160]}", flush=True)
+        # st: sadece harfli token
+        m = re.search(r"st=([A-Za-z0-9_\-]{15,})", u)
+        if m and gercek_st_mi(m.group(1)) and m.group(1) not in st_list:
+            st_list.append(m.group(1))
+            print(f"    NET st GERCEK: {m.group(1)}", flush=True)
+        m2 = re.search(r"[?&]e=(179\d{7})", u)
+        if m2 and m2.group(1) not in e_list:
+            e_list.append(m2.group(1))
+            print(f"    NET e GERCEK: {m2.group(1)}", flush=True)
+        # API cevabının gövdesinde m3u8 / st var mı?
+        try:
+            ct = resp.headers.get("content-type", "")
+            if "json" in ct or "text" in ct:
+                txt = resp.text()
+                if "erbvr" in txt and ".m3u8" in txt:
+                    for mm in re.findall(r'https://[^"\s]*erbvr\.com[^"\s]*\.m3u8[^"\s]*', txt):
+                        bulunan.append(mm.replace("\\u0026", "&"))
+                for mm in re.findall(r"st=([A-Za-z0-9_\-]{15,})", txt):
+                    if gercek_st_mi(mm) and mm not in st_list:
+                        st_list.append(mm)
+        except Exception:
+            pass
 
     page.on("response", yakala)
     kod_bu = ""
     try:
         page.goto(url, timeout=60000)
         page.wait_for_timeout(5000)
-        # Oynat butonunu yazıyla da dene
         for _ in range(2):
-            for sel in ["video", "button[class*='play']", "[class*='player']", ".play-button", "text=İzle", "text=Oynat", "text=▶"]:
+            for sel in ["video", "button[class*='play']", "[class*='player']", ".play-button", "text=İzle", "text=Oynat"]:
                 try:
                     page.click(sel, timeout=2000)
                     page.wait_for_timeout(5000)
@@ -78,27 +106,20 @@ def video_yakala(page, url, slug, n):
                 break
         page.wait_for_timeout(3000)
         html = page.content()
-        # Sayfa kaynağında tam erbvr linki var mı?
         for m in re.findall(r'https://[^"\s]*erbvr\.com[^"\s]*\.smil[^"\s]*playlist\.m3u8[^"\s]*', html):
             bulunan.append(m)
-        # Bu bölümün KOD'u
         skod = slug_kod(slug)
         pat = re.compile(rf"PDT{skod}{n}(?![0-9])[A-Z0-9_]+")
         adaylar = pat.findall(html)
         if adaylar:
             kod_bu = max(adaylar, key=len)
             print(f"    KOD: {kod_bu}", flush=True)
-        # Sayfa kaynağındaki st/e de yedek
-        for m in re.findall(r"st=([A-Za-z0-9_\-]+)", html):
-            if m not in st_list:
+        for m in re.findall(r"st=([A-Za-z0-9_\-]{15,})", html):
+            if gercek_st_mi(m) and m not in st_list:
                 st_list.append(m)
-        for m in re.findall(r"[?&]e=(\d{9,10})", html):
+        for m in re.findall(r"[?&]e=(179\d{7})", html):
             if m not in e_list:
                 e_list.append(m)
-        # XHR cevabının gövdesinde st= var mı? (API JSON)
-        # Playwright response body okunamıyorsa, sayfadaki scriptlerde ara
-        for m in re.findall(r'"(?:videoUrl|url|src)"\s*:\s*"([^"]+m3u8[^"]*)"', html):
-            bulunan.append(m.replace("\\u0026", "&"))
     except Exception:
         pass
     finally:
@@ -107,24 +128,16 @@ def video_yakala(page, url, slug, n):
         except Exception:
             pass
 
-    # 1. Network'ten gelen tam link
     for u in dict.fromkeys(bulunan):
         if "erbvr" in u and gecerli_mi(u, referer=url):
             return u
-    for u in dict.fromkeys(bulunan):
-        if gecerli_mi(u, referer=url):
-            return u
-    # 2. KOD + st + e ile kur
     if kod_bu and st_list and e_list:
         kurulu = f"https://{ERBVR_DOMAIN}/{slug}/bolumler/{n}/{kod_bu}.smil/playlist.m3u8?st={st_list[0]}&e={e_list[0]}"
         print(f"    Kurulu: {kurulu}", flush=True)
         if gecerli_mi(kurulu, referer=url):
             return kurulu
     elif kod_bu:
-        kurulu = f"https://{ERBVR_DOMAIN}/{slug}/bolumler/{n}/{kod_bu}.smil/playlist.m3u8"
-        print(f"    Kurulu tokensuz: {kurulu} | st bulundu: {len(st_list)} e bulundu: {len(e_list)}", flush=True)
-        if gecerli_mi(kurulu, referer=url):
-            return kurulu
+        print(f"    Token yok: st={len(st_list)} e={len(e_list)} - KOD var ama imza yok", flush=True)
     return ""
 
 def main():
