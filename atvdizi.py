@@ -1,51 +1,38 @@
 import requests
 import re
 import time
-import yaml
 
-with open("【entity-atv¦canonical_name=ATV】.yml", "r", encoding="utf-8") as f:
-    CFG = yaml.safe_load(f)
-
-AYAR = CFG.get("ayarlar", {})
-HEDEF = AYAR.get("hedef_dosya", "atvdizi.m3u")
-BEKLEME = float(AYAR.get("bekleme", 0.1))
-UA = AYAR.get("user_agent", "Mozilla/5.0")
-LIMITLER = {str(x.get("slug")): int(x.get("max", 100)) for x in CFG.get("limitler", [])}
+HEDEF = "atvdizi.m3u"
+BEKLEME = 0.1
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 
 def get_all_series():
     base = "https://www.atv.com.tr"
     series_dict = {}
-    for k in CFG.get("kaynaklar", []):
-        try:
-            print(f"{k['name']} taraniyor...")
-            r = requests.get(k["url"], headers={"User-Agent": UA}, timeout=10)
-            pattern = r'<a href="/([^"]+)"[^>]*?class="[^"]*blankpage[^"]*"[^>]*?>.*?<img[^>]*?src="([^"]+)"[^>]*?alt="([^"]+)"'
-            matches = re.findall(pattern, r.text, re.DOTALL)
-            for slug, logo, name in matches:
-                if any(x in slug.lower() for x in ["canli-yayin", "fragman", "programlar", "haber"]):
-                    continue
-                clean_logo = logo.split("?u=")[1] if "?u=" in logo else logo
-                if slug not in series_dict:
-                    series_dict[slug] = {
-                        "name": name.strip(),
-                        "slug": slug,
-                        "url": f"{base}/{slug}",
-                        "logo": clean_logo,
-                        "group": k["grup"],
-                        "limit": 0,
-                    }
-            print(f"  {len(series_dict)} benzersiz dizi")
-        except Exception as e:
-            print(f"  Hata: {e}")
-    for o in CFG.get("ozel_diziler", []):
-        series_dict[o["slug"]] = {
-            "name": o["name"],
-            "slug": o["slug"],
-            "url": o["url"],
-            "logo": o.get("logo", ""),
-            "group": o.get("grup", "ATV-Programlar"),
-            "limit": int(o.get("limit", 0)),
-        }
+    # SADECE GUNCEL DIZILER
+    url = "https://www.atv.com.tr/diziler"
+    grup = "ATV-Guncel-Diziler"
+    try:
+        print("GUNCEL DIZILER taraniyor...")
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=10)
+        pattern = r'<a href="/([^"]+)"[^>]*?class="[^"]*blankpage[^"]*"[^>]*?>.*?<img[^>]*?src="([^"]+)"[^>]*?alt="([^"]+)"'
+        matches = re.findall(pattern, r.text, re.DOTALL)
+        for slug, logo, name in matches:
+            if any(x in slug.lower() for x in ["canli-yayin", "fragman", "programlar", "haber"]):
+                continue
+            clean_logo = logo.split("?u=")[1] if "?u=" in logo else logo
+            if slug not in series_dict:
+                series_dict[slug] = {
+                    "name": name.strip(),
+                    "slug": slug,
+                    "url": f"{base}/{slug}",
+                    "logo": clean_logo,
+                    "group": grup,
+                    "limit": 0,
+                }
+        print(f"  {len(series_dict)} guncel dizi bulundu")
+    except Exception as e:
+        print(f"  Hata: {e}")
     return list(series_dict.values())
 
 def get_episodes(series_slug, limit=0):
@@ -60,8 +47,7 @@ def get_episodes(series_slug, limit=0):
                 episodes.append((f"https://www.atv.com.tr/{slug}/{ep_num_str}-bolum/izle", int(ep_num_str)))
         if not episodes:
             print("    Dropdown yok, tek tek kontrol ediliyor...")
-            max_to_check = LIMITLER.get(series_slug, 100)
-            for i in range(1, max_to_check + 1):
+            for i in range(1, 101):
                 test_url = f"https://www.atv.com.tr/{series_slug}/{i}-bolum/izle"
                 try:
                     test_r = requests.head(test_url, headers={"User-Agent": UA}, timeout=3, allow_redirects=True)
@@ -135,14 +121,14 @@ def slugify(text):
     return text.strip("-")
 
 def main():
-    print("ATV TUM DIZILER - YML LI")
+    print("ATV GUNCEL DIZILER")
     all_series = get_all_series()
-    print(f"\nTOPLAM {len(all_series)} DIZI")
+    print(f"\nTOPLAM {len(all_series)} GUNCEL DIZI")
     diziler_data = {}
     ok = 0
     for idx, series in enumerate(all_series, 1):
         print(f"\n[{idx}/{len(all_series)}] {series['name']} ({series['group']})")
-        episodes = get_episodes(series["slug"], limit=int(series.get("limit", 0)))
+        episodes = get_episodes(series["slug"], limit=0)
         if not episodes:
             print("  Bolum bulunamadi")
             continue
