@@ -33,7 +33,7 @@ jobs:
         run: pip install requests
 
       - name: TRT1 dizileri cek
-        run: python dizitrt1.py  
+        run: python dizitrt.py  
 
       - name: Star dizileri cek
         run: python dizistar.py
