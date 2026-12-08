@@ -36,6 +36,21 @@ jobs:
           pip install requests playwright
           playwright install --with-deps chromium
 
+          
+# --- Show ---
+      - name: Show dizileri cek
+        continue-on-error: true
+        run: python dizishow.py || echo "SHOW HATA"
+      - name: Show kaydet
+        if: always()
+        run: |
+          git add dizishowtv.m3u 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Show guncellendi"
+          git pull --rebase origin main || true
+          git push origin main || true
+
+    
+      
       # --- TRT1 ---
       - name: TRT1 dizileri cek
         continue-on-error: true
@@ -60,17 +75,7 @@ jobs:
           git pull --rebase origin main || true
           git push origin main || true
 
-      # --- Show ---
-      - name: Show dizileri cek
-        continue-on-error: true
-        run: python dizishow.py || echo "SHOW HATA"
-      - name: Show kaydet
-        if: always()
-        run: |
-          git add dizishowtv.m3u 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "Show guncellendi"
-          git pull --rebase origin main || true
-          git push origin main || true
+ 
 
       # ----Kanal D ---
       - name: Kanal D dizileri cek
