@@ -31,11 +31,14 @@ jobs:
       - name: Show dizileri cek
         run: python dizishow.py
 
-      - name: Kanal D dizileri cek
+      - name: 【entity-Kanal D¦canonical_name=Kanal D】 dizileri cek
         run: python dizikanald.py
 
-      - name: ATV dizileri cek
+      - name: 【entity-ATV¦canonical_name=ATV】 dizileri cek
         run: python diziatv.py
+
+      - name: NOW dizileri cek
+        run: python dizinow.py
 
       - name: Kaydet
         run: |
@@ -43,7 +46,7 @@ jobs:
           git config user.email "bot@mirti68.local"
           git fetch origin main
           git pull --rebase origin main || git rebase --abort
-          git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u
+          git add diziatv.m3u dizikanald.m3u dizishowtv.m3u dizistar.m3u dizinow.m3u
           git diff --cached --quiet && echo "degisiklik yok" && exit 0
           git commit -m "dizi guncellendi"
           git push origin main
