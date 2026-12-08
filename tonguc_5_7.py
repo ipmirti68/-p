@@ -1,9 +1,8 @@
 import subprocess, json, re
 
-WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/tonguc.php?ID="
 LOGO = "https://yt3.googleusercontent.com/ytc/AIdro_k_example=s176-c-k-c0x00ffffff-no-rj"
 
-# Bunlar listeye girmesin
 ATLA = ["SHORTS", "POMODORO", "TONGUCAKADEMI", "SANA ÖZEL DERS PROGRAMI"]
 
 KANALLAR = [
@@ -52,7 +51,6 @@ def ad_temizle(ad):
     return ad
 
 def yt_dlp_json(url):
-    # stderr DEVNULL = WARNING lar ekrana basılmaz, log temiz olur
     cmd = ["yt-dlp", "--flat-playlist", "-J", "--skip-download", "--no-warnings", url]
     out = subprocess.check_output(cmd, text=True, timeout=120, stderr=subprocess.DEVNULL)
     return json.loads(out)
@@ -71,29 +69,20 @@ def bir_kanal_yap(cfg):
         if not pl_id or pl_id in gorulen_pl:
             continue
         gorulen_pl.add(pl_id)
-
         ad_ham = ad_temizle(pl_baslik)
         if any(a in ad_ham for a in ATLA):
-            print("ATLANDI, istenmeyen:", ad_ham)
             continue
         if ad_ham in gorulen_ad:
-            print("ATLANDI, tekrar ad:", ad_ham)
             continue
-
         try:
             pl_data = yt_dlp_json(f"https://www.youtube.com/playlist?list={pl_id}")
             ilk = next((v.get("id") for v in pl_data.get("entries", []) or [] if v and v.get("id")), None)
             if not ilk:
-                print("ATLANDI, video yok:", pl_baslik)
                 continue
-        except Exception as e:
-            print("ATLANDI:", pl_baslik, e)
+        except Exception:
             continue
-
         if ilk in gorulen_id:
-            print("ATLANDI, tekrar video:", ad_ham, ilk)
             continue
-
         gorulen_ad.add(ad_ham)
         gorulen_id.add(ilk)
         grup = grup_bul(pl_baslik, cfg["grup_on"])
