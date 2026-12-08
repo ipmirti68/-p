@@ -32,6 +32,6 @@ jobs:
           git config user.email "mirti68@users.noreply.github.com"
           git fetch origin
           git pull --rebase origin main || true
-          git add tonguc5_omer.m3u tonguc7_ikra.m3u tonguc5_omer_test.m3u tonguc7_ikra_test.m3u
+          git add tonguc_5_7.py tonguc5_omer.m3u tonguc7_ikra.m3u tonguc5_omer_test.m3u tonguc7_ikra_test.m3u
           git commit -m "TONGUC 5-7 guncelle" || echo "degisiklik yok"
           git push origin main || git push origin HEAD:main
