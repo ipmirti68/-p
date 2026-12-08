@@ -14,11 +14,7 @@ PAT = re.compile(r"/dizi/tum_bolumler/([a-z0-9-]+)-sezon-(\d+)-bolum-(\d+)-izle/
 PAT2 = re.compile(r"([a-z0-9-]+)-sezon-(\d+)-bolum-(\d+)-izle/(\d+)")
 
 def topla_html(html, slug, tum, gorulen):
-    # 1. Normal linkler
-    for s, b, bid in PAT.findall(html):
-        if s != slug:
-            continue
-        key = (int(s), int(b)) if False else (int(b), int(b))  # placeholder, altta duzelt
+    # 1. Normal linkler - BOZUK DONGU SILINDI, sadece PAT2
     for m_slug, sezon, bolum, bid in PAT2.findall(html):
         if m_slug != slug:
             continue
@@ -48,16 +44,14 @@ def bolum_linkleri(page, slug):
         try:
             html = page.content()
             topla_html(html, slug, tum, gorulen)
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"    tara hata: {e}", flush=True)
         try:
-            # JS ile render edilen DOM'u da al
             html2 = page.evaluate("() => document.documentElement.outerHTML")
             topla_html(html2, slug, tum, gorulen)
         except Exception:
             pass
 
-    # A. Ana + tum_bolumler + sayfali varyasyonlar
     urls = [f"{BASE}/dizi/{slug}", f"{BASE}/dizi/tum_bolumler/{slug}"]
     for pg in range(2, 21):
         urls += [
@@ -65,7 +59,6 @@ def bolum_linkleri(page, slug):
             f"{BASE}/dizi/tum_bolumler/{slug}?sayfa={pg}",
             f"{BASE}/dizi/tum_bolumler/{slug}?p={pg}",
         ]
-    # B. Sezon sayfalari - 【entity-SHOW TV¦canonical_name=Show TV】 sezonu ayri sayfada tutuyor
     for sezon in range(1, 11):
         urls.append(f"{BASE}/dizi/tum_bolumler/{slug}-sezon-{sezon}")
         urls.append(f"{BASE}/dizi/{slug}/sezon-{sezon}")
@@ -75,7 +68,6 @@ def bolum_linkleri(page, slug):
             page.goto(ls, timeout=60000)
             page.wait_for_timeout(1500)
             sayfayi_tara()
-            # Daha Fazla dene ama ona bagimli kalma
             for i in range(10):
                 once = len(tum)
                 tiklandi = False
@@ -97,8 +89,6 @@ def bolum_linkleri(page, slug):
                     break
                 if len(tum) == once and i > 2:
                     break
-            # Ilk sayfada bile 20+ bulduysak diger sezon sayfalarina gerek yok, ama sayfali taramaya devam
-            # Cok hizli cikma, tum URL'leri tara ki CEVHER gibi bos gelenler atlanmasin
         except Exception as e:
             print(f"    liste sayfasi hata {ls}: {e}", flush=True)
             continue
@@ -115,7 +105,6 @@ def logo_al(page, slug):
     m = re.search(rf'https://[^"\s]*{re.escape(slug)}[^"\s]*\.jpg', html)
     if m:
         return m.group(0)
-    # Fallback: bilinen 【entity-SHOW TV¦canonical_name=Show TV】 pattern
     return f"https://mo.ciner.com.tr/showtv/iu/393x220/{slug}.jpg"
 
 def gecerli_mi(url):
@@ -196,7 +185,7 @@ def main():
                     print(f"  S{sezon} B{bolum} video yok - ATLANDI", flush=True)
                     time.sleep(1)
                     continue
-                grup = f"【entity-SHOW TV¦canonical_name=Show TV】 - {ad}"
+                grup = f"SHOW TV - {ad}"
                 out.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} {bolum}. BOLUM')
                 out.append(v)
                 yazilan += 1
