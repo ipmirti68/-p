@@ -14,12 +14,9 @@ DIZILER = [
     ("Haysiyet", "haysiyet"),
     ("Karakuyu", "karakuyu"),
     ("Susuz Yaz", "susuz-yaz"),
- 
- 
 ]
 
 def get_episodes(slug):
-    # DEBUG'dan cikan gercek desen: /slug/bolumler/slug-68-bolum
     found = {}
     urls = [
         f"{BASE}/{slug}",
@@ -29,24 +26,31 @@ def get_episodes(slug):
         f"{BASE}/{slug}/bolumler?page=4",
         f"{BASE}/{slug}/bolumler?page=5",
     ]
-    pat = re.compile(rf'/{re.escape(slug)}/bolumler/{re.escape(slug)}-(\d+)-bolum')
+    # 1 = sayili bolum, 2 = ilk bolum
+    pat = re.compile(rf'/{re.escape(slug)}/bolumler/{re.escape(slug)}-(?:(\d+)-bolum|(ilk)-bolum)')
     for url in urls:
         try:
             r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
             if r.status_code != 200:
+                print(f"    Liste {r.status_code}: {url}")
                 continue
-            for ep in pat.findall(html.unescape(r.text)):
-                try:
-                    n = int(ep)
-                    found[n] = f"{BASE}/{slug}/bolumler/{slug}-{n}-bolum"
-                except:
-                    pass
+            text = html.unescape(r.text)
+            for num, ilk in pat.findall(text):
+                if ilk:
+                    n = 1
+                    found[n] = f"{BASE}/{slug}/bolumler/{slug}-ilk-bolum"
+                else:
+                    try:
+                        n = int(num)
+                        found[n] = f"{BASE}/{slug}/bolumler/{slug}-{n}-bolum"
+                    except:
+                        pass
             time.sleep(BEKLEME)
         except Exception as e:
             print(f"    Liste hatasi {url}: {e}")
     if found:
         eps = sorted(found.items())
-        print(f"    {len(eps)} gercek bolum: {eps[0][0]} ... {eps[-1][0]}")
+        print(f"    {len(eps)} gercek bolum: {eps[0][0]} ... {eps[-1][0]} -> {list(found.keys())[:10]}")
         return [u for _, u in eps]
     print("    Gercek bolum bulunamadi")
     return []
@@ -57,11 +61,9 @@ def get_real_m3u8(bolum_url):
         if r.status_code != 200:
             return None
         text = html.unescape(r.text)
-        # 1. Direkt kanaldvod m3u8 - debug'da bu cikti
         m = re.search(r'https?://kanaldvod\.duhnet\.tv/[^\s"\']+\.m3u8', text)
         if m:
             return m.group(0)
-        # 2. embedURL
         m2 = re.search(r'<link[^>]+itemprop=["\']embedURL["\'][^>]+href=["\']([^"\']+)["\']', text)
         if m2:
             embed = m2.group(1)
@@ -71,7 +73,6 @@ def get_real_m3u8(bolum_url):
             m3 = re.search(r'https?://[^\s"\']+\.m3u8', r2.text)
             if m3:
                 return m3.group(0)
-        # 3. Genel m3u8
         m4 = re.search(r'https?://[^\s"\']+\.m3u8', text)
         if m4 and "fragman" not in m4.group(0).lower():
             return m4.group(0)
@@ -81,7 +82,7 @@ def get_real_m3u8(bolum_url):
         return None
 
 def main():
-    print("KANAL D - DEBUG DUZELTMELI")
+    print("KANAL D - ILK BOLUM DUZELTMELI")
     diziler_data = {}
     for idx, (isim, slug) in enumerate(DIZILER, 1):
         isim_u = html.unescape(isim).strip().upper()
@@ -92,13 +93,18 @@ def main():
         bolum_list = []
         for ep_url in ep_urls:
             m = re.search(r'-(\d+)-bolum', ep_url)
-            ep_num = m.group(1) if m else "?"
+            if m:
+                ep_num = m.group(1)
+            elif "-ilk-bolum" in ep_url:
+                ep_num = "1"
+            else:
+                ep_num = "?"
             video = get_real_m3u8(ep_url)
             if video:
                 bolum_list.append({"ad": f"{ep_num}. Bolum", "link": video})
                 print(f"    Bolum {ep_num} OK")
             else:
-                print(f"    Bolum {ep_num} video yok")
+                print(f"    Bolum {ep_num} video yok -> {ep_url}")
             time.sleep(BEKLEME)
         if bolum_list:
             diziler_data[slug] = {"isim": isim_u, "bolumler": bolum_list}
