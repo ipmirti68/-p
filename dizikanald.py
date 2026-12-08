@@ -17,9 +17,54 @@ DIZILER = [
     ("Daha 17", "daha-17"),
 ]
 
+def temiz_url(u):
+    u = html.unescape(u).strip()
+    if u.startswith("//"):
+        u = "https:" + u
+    if u.startswith("/"):
+        u = BASE + u
+    return u
+
+def get_logo(slug):
+    try:
+        r = requests.get(f"{BASE}/{slug}", headers={"User-Agent": UA}, timeout=15)
+        if r.status_code != 200:
+            return ""
+        text = html.unescape(r.text)
+    except Exception as e:
+        print(f"    Logo hatasi: {e}")
+        return ""
+    # 1. og:image / twitter:image
+    for pat in [
+        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+        r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']twitter:image["\']',
+    ]:
+        m = re.search(pat, text, re.I)
+        if m:
+            u = temiz_url(m.group(1))
+            if u.endswith((".jpg", ".jpeg", ".png", ".webp")) or "image" in u or "poster" in u:
+                print(f"    Logo: {u}")
+                return u
+    # 2. Slug iceren afis img
+    for img in re.findall(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>', text, re.I):
+        u = temiz_url(img)
+        if slug in u.lower() and u.endswith((".jpg", ".jpeg", ".png", ".webp")):
+            if "icon" not in u.lower() and "avatar" not in u.lower():
+                print(f"    Logo: {u}")
+                return u
+    # 3. Ilk buyuk poster
+    for img in re.findall(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>', text, re.I):
+        u = temiz_url(img)
+        if u.endswith((".jpg", ".jpeg", ".png", ".webp")) and "logo" not in u.lower():
+            print(f"    Logo: {u}")
+            return u
+    print("    Logo bulunamadi")
+    return ""
+
 def get_episodes(slug):
     found = {}
-
     # 1. HEPSI ICIN ONCE ILK BOLUM
     ilk_url = f"{BASE}/{slug}/bolumler/{slug}-ilk-bolum"
     try:
@@ -29,7 +74,6 @@ def get_episodes(slug):
             print(f"    Ilk bolum bulundu: {ilk_url}")
     except Exception as e:
         print(f"    Ilk bolum hatasi: {e}")
-
     # 2. SONRA NORMAL LISTE
     urls = [
         f"{BASE}/{slug}",
@@ -58,7 +102,6 @@ def get_episodes(slug):
             time.sleep(BEKLEME)
         except Exception as e:
             print(f"    Liste hatasi {url}: {e}")
-
     if found:
         eps = sorted(found.items())
         print(f"    {len(eps)} gercek bolum: {eps[0][0]} ... {eps[-1][0]}")
@@ -93,11 +136,12 @@ def get_real_m3u8(bolum_url):
         return None
 
 def main():
-    print("【entity-KANAL D¦canonical_name=KANAL D】 - HEPSI ILK BOLUMDEN BASLAR")
+    print("KANAL D - LOGOLU - HEPSI ILK BOLUMDEN BASLAR")
     diziler_data = {}
     for idx, (isim, slug) in enumerate(DIZILER, 1):
         isim_u = html.unescape(isim).strip().upper()
         print(f"\n[{idx}/{len(DIZILER)}] {isim_u} - {slug}")
+        logo = get_logo(slug)
         ep_urls = get_episodes(slug)
         if not ep_urls:
             continue
@@ -118,12 +162,13 @@ def main():
                 print(f"    Bolum {ep_num} video yok -> {ep_url}")
             time.sleep(BEKLEME)
         if bolum_list:
-            diziler_data[slug] = {"isim": isim_u, "bolumler": bolum_list}
+            diziler_data[slug] = {"isim": isim_u, "logo": logo, "bolumler": bolum_list}
     lines = ["#EXTM3U"]
     for slug, dizi in diziler_data.items():
         grup = dizi["isim"]
+        logo = dizi.get("logo", "")
         for b in dizi["bolumler"]:
-            lines.append(f'#EXTINF:-1 tvg-logo="" group-title="{grup}",{grup} - {b["ad"]}')
+            lines.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{grup} - {b["ad"]}')
             lines.append(b["link"])
     with open(HEDEF, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
