@@ -11,27 +11,44 @@ BASE = "https://www.showtv.com.tr"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
 
 def bolum_linkleri(page, slug):
-    html = page.content()
-    out, gorulen = [], set()
-    # GERÇEK DESEN: /dizi/tum_bolumler/{slug}-sezon-{S}-bolum-{N}-izle/{ID}/
+    # Ana sayfada sadece son bölüm var, tüm bölümler tum_bolumler sayfasında
     pat = re.compile(rf"/dizi/tum_bolumler/{re.escape(slug)}-sezon-(\d+)-bolum-(\d+)-izle/(\d+)")
-    for sezon, bolum, bid in pat.findall(html):
-        url = f"{BASE}/dizi/tum_bolumler/{slug}-sezon-{sezon}-bolum-{bolum}-izle/{bid}"
-        key = (sezon, bolum)
-        if key not in gorulen:
-            gorulen.add(key)
-            out.append((int(sezon), int(bolum), url))
-    out = sorted(out)
-    print(f"  DEBUG tum_bolumler: {len(out)} -> {[(s, b) for s, b, _ in out][:20]}", flush=True)
-    return out
+    tum, gorulen = [], set()
+    liste_sayfalari = [
+        f"{BASE}/dizi/tum_bolumler/{slug}",
+        f"{BASE}/dizi/{slug}/tum-bolumler",
+        f"{BASE}/dizi/{slug}",
+    ]
+    for ls in liste_sayfalari:
+        try:
+            page.goto(ls, timeout=60000)
+            page.wait_for_timeout(3000)
+            # Sayfayı aşağı kaydır, lazy-load bölümler gelsin
+            for _ in range(5):
+                page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                page.wait_for_timeout(1500)
+            html = page.content()
+            for sezon, bolum, bid in pat.findall(html):
+                key = (int(sezon), int(bolum))
+                if key not in gorulen:
+                    gorulen.add(key)
+                    tum.append((int(sezon), int(bolum), f"{BASE}/dizi/tum_bolumler/{slug}-sezon-{sezon}-bolum-{bolum}-izle/{bid}"))
+        except Exception:
+            continue
+    tum = sorted(tum)
+    print(f"  DEBUG tum_bolumler: {len(tum)} -> {[(s, b) for s, b, _ in tum][:30]}", flush=True)
+    return tum
 
-def logo_al(page):
+def logo_al(page, slug):
     html = page.content()
+    # Önce bu sluga ait logo: .../sevdan-bir-ates.jpg gibi
+    m = re.search(rf'https://[^"\s]*{re.escape(slug)}[^"\s]*\.jpg', html)
+    if m:
+        return m.group(0)
     m = re.search(r'property="og:image" content="([^"]+)"', html)
-    if m and "social" not in m.group(1).lower():
+    if m and "social" not in m.group(1).lower() and slug in m.group(1):
         return m.group(1)
-    m2 = re.search(r'https://mo\.ciner\.com\.tr/showtv/[^"\s]+\.jpg', html)
-    return m2.group(0) if m2 else ""
+    return ""
 
 def gecerli_mi(url):
     try:
@@ -46,23 +63,24 @@ def video_yakala(page, url):
     bulunan = []
     def yakala(resp):
         u = resp.url
-        # İKİ FORM DA GEÇERLİ:
-        # /vodhls/ht/.../index-f2-v1-a1.m3u8
-        # /ht/.../HASH.m3u8?e=...&st=...
         if "vmcdn.ciner.com.tr" in u and ".m3u8" in u:
             bulunan.append(u)
     page.on("response", yakala)
     try:
         page.goto(url, timeout=60000)
-        page.wait_for_timeout(5000)
-        for sel in ["video", "button[class*='play']", "[class*='player']"]:
-            try:
-                page.click(sel, timeout=2500)
-                page.wait_for_timeout(6000)
+        page.wait_for_timeout(6000)
+        # Muhtemel Aşk'ta player geç açılıyor, 2 kez dene
+        for _ in range(2):
+            for sel in ["video", "button[class*='play']", "[class*='player']", ".play-icon"]:
+                try:
+                    page.click(sel, timeout=2500)
+                    page.wait_for_timeout(6000)
+                    break
+                except Exception:
+                    pass
+            if bulunan:
                 break
-            except Exception:
-                pass
-        page.wait_for_timeout(4000)
+        page.wait_for_timeout(3000)
         try:
             html = page.content()
             for m in re.findall(r'https://[^"\s]*vmcdn\.ciner\.com\.tr[^"\s]*\.m3u8[^"\s]*', html):
@@ -93,10 +111,10 @@ def main():
         for ad, slug in DIZILER:
             print(f"[{ad}]", flush=True)
             try:
-                page.goto(f"{BASE}/dizi/{slug}", timeout=60000)
-                page.wait_for_timeout(3000)
-                logo = logo_al(page)
                 bolumler = bolum_linkleri(page, slug)
+                page.goto(f"{BASE}/dizi/{slug}", timeout=60000)
+                page.wait_for_timeout(2000)
+                logo = logo_al(page, slug)
             except Exception as e:
                 print(f"  liste alinamadi: {e}", flush=True)
                 continue
@@ -112,7 +130,6 @@ def main():
                     time.sleep(1)
                     continue
                 grup = f"SHOW TV - {ad}"
-                # Kızılcık gibi uzun dizilerde global bölüm no yaz
                 out.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} {bolum}. BOLUM')
                 out.append(v)
                 yazilan += 1
