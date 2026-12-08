@@ -30,6 +30,6 @@ jobs:
         run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "bot@mirti68.local"
-          git add atvdizi.m3u
+          git add diziatv.m3u
           git commit -m "atvdizi guncellendi" || echo "degisiklik yok"
           git push
