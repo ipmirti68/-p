@@ -148,10 +148,10 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
     },
     {
-        "kaynak_url": "https://raw.githubusercontent.com/smtv62/smtv/refs/heads/main/turkce.m3u",
+        "kaynak_url": "",
         "kaynak_grup": "",
         "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1, 360 tv",
-        "hedef_grup": "🟨◆ ULUSALᴴᴰ⭕",
+        "hedef_grup": "",
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
