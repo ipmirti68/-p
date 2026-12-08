@@ -14,10 +14,23 @@ DIZILER = [
     ("Haysiyet", "haysiyet"),
     ("Karakuyu", "karakuyu"),
     ("Susuz Yaz", "susuz-yaz"),
+    ("Daha 17", "daha-17"),
 ]
 
 def get_episodes(slug):
     found = {}
+
+    # 1. HEPSI ICIN ONCE ILK BOLUM
+    ilk_url = f"{BASE}/{slug}/bolumler/{slug}-ilk-bolum"
+    try:
+        r = requests.get(ilk_url, headers={"User-Agent": UA}, timeout=15)
+        if r.status_code == 200 and "bolum" in r.text.lower():
+            found[1] = ilk_url
+            print(f"    Ilk bolum bulundu: {ilk_url}")
+    except Exception as e:
+        print(f"    Ilk bolum hatasi: {e}")
+
+    # 2. SONRA NORMAL LISTE
     urls = [
         f"{BASE}/{slug}",
         f"{BASE}/{slug}/bolumler",
@@ -26,19 +39,16 @@ def get_episodes(slug):
         f"{BASE}/{slug}/bolumler?page=4",
         f"{BASE}/{slug}/bolumler?page=5",
     ]
-    # 1 = sayili bolum, 2 = ilk bolum
     pat = re.compile(rf'/{re.escape(slug)}/bolumler/{re.escape(slug)}-(?:(\d+)-bolum|(ilk)-bolum)')
     for url in urls:
         try:
             r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
             if r.status_code != 200:
-                print(f"    Liste {r.status_code}: {url}")
                 continue
             text = html.unescape(r.text)
             for num, ilk in pat.findall(text):
                 if ilk:
-                    n = 1
-                    found[n] = f"{BASE}/{slug}/bolumler/{slug}-ilk-bolum"
+                    found[1] = f"{BASE}/{slug}/bolumler/{slug}-ilk-bolum"
                 else:
                     try:
                         n = int(num)
@@ -48,9 +58,10 @@ def get_episodes(slug):
             time.sleep(BEKLEME)
         except Exception as e:
             print(f"    Liste hatasi {url}: {e}")
+
     if found:
         eps = sorted(found.items())
-        print(f"    {len(eps)} gercek bolum: {eps[0][0]} ... {eps[-1][0]} -> {list(found.keys())[:10]}")
+        print(f"    {len(eps)} gercek bolum: {eps[0][0]} ... {eps[-1][0]}")
         return [u for _, u in eps]
     print("    Gercek bolum bulunamadi")
     return []
@@ -82,7 +93,7 @@ def get_real_m3u8(bolum_url):
         return None
 
 def main():
-    print("KANAL D - ILK BOLUM DUZELTMELI")
+    print("【entity-KANAL D¦canonical_name=KANAL D】 - HEPSI ILK BOLUMDEN BASLAR")
     diziler_data = {}
     for idx, (isim, slug) in enumerate(DIZILER, 1):
         isim_u = html.unescape(isim).strip().upper()
