@@ -3,23 +3,25 @@ import subprocess, json, re
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 LOGO = "https://yt3.googleusercontent.com/ytc/AIdro_k_example=s176-c-k-c0x00ffffff-no-rj"
 
-# Dikey mantık - buraya dokunman yeterli
+# Bunlar listeye girmesin
+ATLA = ["SHORTS", "POMODORO", "TONGUCAKADEMI", "SANA ÖZEL DERS PROGRAMI"]
+
 KANALLAR = [
     {
-        "ad": "OMER ADNAN",
+        "kisi": "OMER ADNAN",
         "sinif": "5",
         "kanal": "https://www.youtube.com/@tonguc5/playlists",
         "hedef_test": "tonguc5_omer_test.m3u",
         "hedef": "tonguc5_omer.m3u",
-        "grup_on": "🟨◆ TONGUC 5 - OMER ADNAN",
+        "grup_on": "🟦◆ TONGUC 5 - OMER ADNAN",
     },
     {
-        "ad": "IKRA NAZLI",
+        "kisi": "IKRA NAZLI",
         "sinif": "7",
         "kanal": "https://www.youtube.com/@tonguc7/playlists",
         "hedef_test": "tonguc7_ikra_test.m3u",
         "hedef": "tonguc7_ikra.m3u",
-        "grup_on": "🟨◆ TONGUC 7 - IKRA NAZLI",
+        "grup_on": "🩷◆ TONGUC 7 - IKRA NAZLI",
     },
 ]
 
@@ -50,50 +52,59 @@ def ad_temizle(ad):
     return ad
 
 def yt_dlp_json(url):
-    cmd = ["yt-dlp", "--flat-playlist", "-J", "--skip-download", url]
-    out = subprocess.check_output(cmd, text=True, timeout=120)
+    # stderr DEVNULL = WARNING lar ekrana basılmaz, log temiz olur
+    cmd = ["yt-dlp", "--flat-playlist", "-J", "--skip-download", "--no-warnings", url]
+    out = subprocess.check_output(cmd, text=True, timeout=120, stderr=subprocess.DEVNULL)
     return json.loads(out)
 
 def bir_kanal_yap(cfg):
-    print(f"\n=== {cfg['ad']} - {cfg['sinif']}. SINIF ===")
-    print("Listeler cekiliyor:", cfg["kanal"])
+    print(f"\n=== {cfg['kisi']} - {cfg['sinif']}. SINIF ===")
     data = yt_dlp_json(cfg["kanal"])
     satirlar = ['#EXTM3U x-tvg-url=""', ""]
-    gorulen = set()
+    gorulen_pl = set()
+    gorulen_id = set()
+    gorulen_ad = set()
     say = 0
-
     for pl in data.get("entries", []) or []:
         pl_id = pl.get("id")
         pl_baslik = pl.get("title", "TONGUC")
-        if not pl_id or pl_id in gorulen:
+        if not pl_id or pl_id in gorulen_pl:
             continue
-        gorulen.add(pl_id)
+        gorulen_pl.add(pl_id)
+
+        ad_ham = ad_temizle(pl_baslik)
+        if any(a in ad_ham for a in ATLA):
+            print("ATLANDI, istenmeyen:", ad_ham)
+            continue
+        if ad_ham in gorulen_ad:
+            print("ATLANDI, tekrar ad:", ad_ham)
+            continue
 
         try:
             pl_data = yt_dlp_json(f"https://www.youtube.com/playlist?list={pl_id}")
-            ilk = None
-            for v in pl_data.get("entries", []) or []:
-                if v and v.get("id"):
-                    ilk = v.get("id")
-                    break
+            ilk = next((v.get("id") for v in pl_data.get("entries", []) or [] if v and v.get("id")), None)
             if not ilk:
                 print("ATLANDI, video yok:", pl_baslik)
                 continue
         except Exception as e:
-            print("ATLANDI, liste okunamadi:", pl_baslik, e)
+            print("ATLANDI:", pl_baslik, e)
             continue
 
+        if ilk in gorulen_id:
+            print("ATLANDI, tekrar video:", ad_ham, ilk)
+            continue
+
+        gorulen_ad.add(ad_ham)
+        gorulen_id.add(ilk)
         grup = grup_bul(pl_baslik, cfg["grup_on"])
-        ad = ad_temizle(pl_baslik)
-        satirlar.append(f'#EXTINF:-1 tvg-logo="{LOGO}" group-title="{grup}",{ad}')
+        satirlar.append(f'#EXTINF:-1 tvg-logo="{LOGO}" group-title="{grup}",{ad_ham}')
         satirlar.append(f"{WORKER_BASE}{ilk}")
         satirlar.append("")
         say += 1
-        print(f"EKLENDI: {ad} -> {ilk}")
-
-    with open(cfg["hedef_test"], "w", encoding="utf-8") as f:
-        f.write("\n".join(satirlar))
-    print(f"BITTI: {cfg['hedef_test']} - {say} konu - kontrol edip begenirsen {cfg['hedef']} yap")
+        print("EKLENDI:", ad_ham)
+    open(cfg["hedef_test"], "w", encoding="utf-8").write("\n".join(satirlar))
+    open(cfg["hedef"], "w", encoding="utf-8").write("\n".join(satirlar))
+    print(f"BITTI: {cfg['hedef']} - {say} konu")
 
 def main():
     for cfg in KANALLAR:
