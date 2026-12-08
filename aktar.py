@@ -265,9 +265,9 @@ def oku_m3u(p):
     if cur: records.append(cur)
     return baslik, records, newline, "utf-8"
 
-# --- FİLM DETAY + EPG TEMİZLEME ---
+# --- EPG'YE DOKUNMA: sadece isim temizliği, tvg-id / tvg-name / catchup aynen korunur ---
 def epg_ismi_temizle(ad):
-    a = (ad or "").replace("⭕","").replace("3️⃣","").replace("4️⃣","").strip()
+    a = (ad or "").replace("⭕","").replace("3⃣","").replace("4⃣","").strip()
     if " | " in a:
         p = a.split(" - ")
         if any(x in p[0].lower() for x in ["sinewix","film","sinema"]):
@@ -278,9 +278,6 @@ def epg_ismi_temizle(ad):
     a = re.sub(r"[-_.]+", " ", a)
     a = re.sub(r"\s+", " ", a).strip()
     return a.title() if a.isupper() or a.islower() else a
-
-def film_tvg_id(ad):
-    return re.sub(r"[^a-z0-9]+", ".", normalize(ad)).strip(".")
 
 def hedefe_uyarla(rec,cfg):
     yeni_rec = list(rec)
@@ -294,6 +291,12 @@ def hedefe_uyarla(rec,cfg):
         if mm: ad = mm.group(1).strip()
     oz = {}
     for k,v in re.findall(r'([a-zA-Z0-9_\-]+)="([^"]*)"', extinf): oz[k]=v
+    # EPG alanları sakla: varsa asla ezme
+    eski_tvg_id = oz.get("tvg-id","")
+    eski_tvg_name = oz.get("tvg-name","")
+    eski_rec = oz.get("tvg-rec","")
+    eski_catchup = oz.get("catchup","")
+    eski_catchup_days = oz.get("catchup-days","")
     if cfg.get("sinema_modu"):
         _g = grup_bul(rec).strip()
         _clean = SINEMA_WANTED.get(norm_sinema(_g), _g)
@@ -305,6 +308,7 @@ def hedefe_uyarla(rec,cfg):
         if _g and not ad.lower().startswith(_g.lower()): ad = f"{_g} - {ad}"
     if cfg.get("hedef_grup"): oz["group-title"]=cfg["hedef_grup"]
     logo = cfg.get("hedef_logo","")
+    # Logo: hedef_logo boşsa mevcut logoya dokunma
     if logo: oz["tvg-logo"]=logo
     ek = (cfg.get("ek_kod") or "").strip()
     if ek and "=" not in ek and not ad.endswith(ek) and ek not in ad: ad = f"{ad} {ek}"
@@ -313,14 +317,23 @@ def hedefe_uyarla(rec,cfg):
         t = epg_ismi_temizle(ad)
         if t:
             ad = f"{t} {ek}".strip() if ek not in t else t
-            oz["tvg-name"] = t
-            oz["tvg-id"] = film_tvg_id(t)
-            oz["tvg-rec"] = "3"
-            oz["catchup"] = "default"
-            oz["catchup-days"] = "3"
-    elif "tvg-name" in oz:
-        oz["tvg-name"] = ad
-    if cfg.get("_sinema_tvg_type"): oz["tvg-type"]="movie"
+            # EPG'ye dokunma: eski değer varsa koru, yoksa da uydurma
+            if eski_tvg_name: oz["tvg-name"] = eski_tvg_name
+            elif "tvg-name" in oz: del oz["tvg-name"]
+            if eski_tvg_id: oz["tvg-id"] = eski_tvg_id
+            elif "tvg-id" in oz: del oz["tvg-id"]
+            # catchup / rec: eski varsa koru, yoksa ekleme (EPG bozmamak için)
+            if eski_rec: oz["tvg-rec"] = eski_rec
+            elif "tvg-rec" in oz: del oz["tvg-rec"]
+            if eski_catchup: oz["catchup"] = eski_catchup
+            elif "catchup" in oz: del oz["catchup"]
+            if eski_catchup_days: oz["catchup-days"] = eski_catchup_days
+            elif "catchup-days" in oz: del oz["catchup-days"]
+    else:
+        # Canlı / spor / ulusal: tvg-name ve tvg-id'ye dokunma
+        if eski_tvg_name: oz["tvg-name"] = eski_tvg_name
+        if eski_tvg_id: oz["tvg-id"] = eski_tvg_id
+    if cfg.get("_sinema_tvg_type") and "tvg-type" not in oz: oz["tvg-type"]="movie"
     oz_str = " ".join(f'{k}="{v}"' for k,v in oz.items())
     yeni_rec[idx] = f"#EXTINF:{sure} {oz_str},{ad}"
     if cfg.get("sinema_modu"):
@@ -328,7 +341,6 @@ def hedefe_uyarla(rec,cfg):
             if l.strip().startswith(("http://","https://")): yeni_rec[i]=sinema_fix_url(l.strip())
     return yeni_rec
 
-# --- FINAL: aranacak_parcala ---
 def aranacak_parcala(raw):
     s = (raw or "").strip()
     if not s: return []
@@ -351,7 +363,6 @@ def aranacak_parcala(raw):
             if p: out.append(p)
     return out
 
-# --- FINAL: kanal_kok ---
 def kanal_kok(ad_n):
     a = (ad_n or "").strip()
     a = re.sub(r"^tr[:\s\-]+","",a)
@@ -366,7 +377,6 @@ def kanal_kok(ad_n):
     a = re.sub(r"\s+yedek$","",a)
     return a.strip()
 
-# --- FINAL: kaynak_sec ---
 def kaynak_sec(records,cfg):
     liste = aranacak_parcala(cfg.get("aranacak",""))
     kg = (cfg.get("kaynak_grup","") or "").strip()
@@ -396,6 +406,30 @@ def kaynak_sec(records,cfg):
         out.append(hedefe_uyarla(r,cfg))
     return out
 
+# --- RENK KUTUSU MANTIĞI ---
+# Grup başındaki ilk emoji / sembol = renk kutusu. Aynı renk = aynı kutu.
+RENK_SIRASI = ["🟨","🟩","⬛","🔲","🟥","🟪","🟦","🟧","⬜","🟫"]
+def renk_kodu(grup):
+    g = (grup or "").strip()
+    if not g: return ""
+    # İlk token renk ise onu al (örn 🟥🔹 -> 🟥)
+    for r in RENK_SIRASI:
+        if g.startswith(r): return r
+    # ◆ öncesi ilk karakter
+    if "◆" in g:
+        return g.split("◆")[0].strip()
+    return g.split()[0] if g.split() else ""
+
+def renk_kutu_bitis(records, hedef_grup):
+    """Aynı renk kutusundaki son kanalın indexi. Yoksa None."""
+    rk = renk_kodu(hedef_grup)
+    if not rk: return None
+    idx = [i for i,r in enumerate(records) if renk_kodu(grup_bul(r)) == rk]
+    return max(idx) if idx else None
+
+def film_blok_bitis(records):
+    idx = [i for i,r in enumerate(records) if renk_kodu(grup_bul(r)) in ("🔲","⬛")]
+    return max(idx) if idx else None
 
 def grubu_birlestir(hedef_records, secilen, hedef_grup):
     gelen={}
@@ -403,8 +437,11 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
         isim=temiz_isim(kanal_adi(r))
         if isim: gelen[isim]=r
     yeni=[]; gor=set(); son=None
+    grup_var = False
     for r in hedef_records:
-        if grup_bul(r)!=hedef_grup: yeni.append(r); continue
+        if grup_bul(r)!=hedef_grup:
+            yeni.append(r); continue
+        grup_var = True
         isim=temiz_isim(kanal_adi(r))
         if isim in gelen: yeni.append(gelen[isim]); gor.add(isim); print(f"    [REVİZE] {kanal_adi(r)}")
         else: yeni.append(r); print(f"    [KORUNDU] {kanal_adi(r)}")
@@ -412,18 +449,28 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
     ek=[]
     for isim,rec in gelen.items():
         if isim not in gor: ek.append(rec); print(f"    [EKLENDİ] {kanal_adi(rec)}")
-    if ek:
-        if son is not None:
-            yeni[son:son]=ek
-        else:
-            if hedef_grup.startswith("🟨"):
-                sari = sari_bitis(yeni)
-                if sari is not None:
-                    yeni[sari+1:sari+1]=ek
-                else:
-                    yeni.extend(ek)
-            else:
-                yeni.extend(ek)
+    if not ek:
+        return yeni
+    if son is not None:
+        # Grup var: tam kendi grubunun sonuna ekle, başka gruba taşma
+        yeni[son:son]=ek
+        return yeni
+    # Grup YOK: yeni grup aç, liste başına / rastgele yere ekleme
+    rk = renk_kodu(hedef_grup)
+    # FİLM / SİNEMA grupları her zaman en sonda
+    if rk in ("🔲","⬛"):
+        yeni.extend(ek)
+        print(f"    [YENİ GRUP] {hedef_grup} -> listenin sonuna (FİLM/SİNEMA bloğu)")
+        return yeni
+    # Diğerleri: aynı renk kutusunun bitimine ekle
+    bitis = renk_kutu_bitis(yeni, hedef_grup)
+    if bitis is not None:
+        yeni[bitis+1:bitis+1]=ek
+        print(f"    [YENİ GRUP] {hedef_grup} -> {rk} kutusunun altına")
+        return yeni
+    # Hiç aynı renk yoksa: en sona ekle, başına asla ekleme
+    yeni.extend(ek)
+    print(f"    [YENİ GRUP] {hedef_grup} -> en sona (aynı renk kutu yok)")
     return yeni
 
 def tam_grup_bitis(hedef_records, hedef_grup):
