@@ -12,6 +12,11 @@ DIZILER = [
 CIKTI = "dizinow.m3u"
 BASE = "https://www.nowtv.com.tr"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+ERBVR_DOMAIN = "tdywsbbzdx.erbvr.com"
+
+def slug_kod(slug):
+    # Omur-Usta -> OMURUSTA, Anne-Yarisi -> ANNEYARISI
+    return re.sub(r"[^A-Z0-9]", "", slug.upper().replace("İ", "I").replace("Ğ", "G").replace("Ü", "U").replace("Ş", "S").replace("Ö", "O").replace("Ç", "C"))
 
 def son_bolum(page, slug):
     html = page.content()
@@ -35,17 +40,14 @@ def gecerli_mi(url):
 
 def video_yakala(page, url, slug, n):
     bulunan = []
-    diger = []
+    kod_bu = ""
+    st_bu = ""
+    e_bu = ""
 
     def yakala(resp):
         u = resp.url
-        # 1. ASIL VIDEO: erbvr smil
         if "erbvr.com" in u and "smil" in u and "playlist.m3u8" in u:
             bulunan.append(u)
-            return
-        if ".m3u8" in u or ".mp4" in u:
-            if ".woff" not in u and "doubleclick" not in u and "2mdn" not in u and "ads" not in u and "merlincdn.net/img" not in u:
-                diger.append(u)
 
     page.on("response", yakala)
     try:
@@ -58,18 +60,38 @@ def video_yakala(page, url, slug, n):
                 break
             except Exception:
                 pass
-        page.wait_for_timeout(4000)
-        # Sayfa kaynağında erbvr / smil / KOD var mı?
-        try:
-            html = page.content()
-            for m in re.findall(r'https://[^"\s]*erbvr\.com[^"\s]*', html):
-                if "smil" in m and "playlist.m3u8" in m:
-                    bulunan.append(m)
-            # KOD ipucu: PDTANNEYARISI10HDR... gibi
-            for m in re.findall(r'PDT[A-Z0-9_]+', html):
-                print(f"    KOD ipucu: {m[:60]}", flush=True)
-        except Exception:
-            pass
+        page.wait_for_timeout(3000)
+        html = page.content()
+        # 1. Sayfada erbvr linki hazırsa al
+        for m in re.findall(r'https://[^"\s]*erbvr\.com[^"\s]*\.smil[^"\s]*playlist\.m3u8[^"\s]*', html):
+            bulunan.append(m)
+        # 2. SADECE BU BÖLÜMÜN KOD'u: PDT + SLUG + N
+        # Örn: PDTOMURUSTA3HDR..., PDTANNEYARISI10HDR...
+        skod = slug_kod(slug)
+        pat = re.compile(rf"PDT{skod}{n}[A-Z0-9_]+")
+        adaylar = pat.findall(html)
+        if adaylar:
+            # En uzun olanı al, kısa yanlış eşleşmeyi ele
+            kod_bu = max(adaylar, key=len)
+            print(f"    KOD: {kod_bu}", flush=True)
+            # 3. Bu KOD'a yakın st= ve e= var mı?
+            idx = html.find(kod_bu)
+            pencere = html[max(0, idx - 2000):idx + 2000]
+            m_st = re.search(r"st=([A-Za-z0-9_\-]+)", pencere)
+            m_e = re.search(r"e=(\d+)", pencere)
+            if m_st:
+                st_bu = m_st.group(1)
+            if m_e:
+                e_bu = m_e.group(1)
+            # Sayfanın genelinde st/e varsa yedek olarak al
+            if not st_bu:
+                m_st2 = re.search(r"st=([A-Za-z0-9_\-]+)", html)
+                if m_st2:
+                    st_bu = m_st2.group(1)
+            if not e_bu:
+                m_e2 = re.search(r"[?&]e=(\d{9,10})", html)
+                if m_e2:
+                    e_bu = m_e2.group(1)
     except Exception:
         pass
     finally:
@@ -78,12 +100,21 @@ def video_yakala(page, url, slug, n):
         except Exception:
             pass
 
+    # Önce network'ten gelen erbvr
     for u in dict.fromkeys(bulunan):
         if gecerli_mi(u):
             return u
-    for u in dict.fromkeys(diger):
-        if gecerli_mi(u):
-            return u
+    # Sonra KOD + st + e ile kurulan URL
+    if kod_bu:
+        kurulu = f"https://{ERBVR_DOMAIN}/{slug}/bolumler/{n}/{kod_bu}.smil/playlist.m3u8"
+        if st_bu and e_bu:
+            kurulu += f"?st={st_bu}&e={e_bu}"
+        print(f"    Kurulu: {kurulu[:110]}...", flush=True)
+        if gecerli_mi(kurulu):
+            return kurulu
+        # Tokensuz da dene
+        if st_bu and gecerli_mi(kurulu.split("?")[0]):
+            return kurulu.split("?")[0]
     return ""
 
 def main():
@@ -118,7 +149,7 @@ def main():
                 out.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} {n}. BOLUM')
                 out.append(v)
                 yazilan += 1
-                print(f"  Bolum {n} OK -> {v[:100]}...", flush=True)
+                print(f"  Bolum {n} OK", flush=True)
             print(f"  -> {yazilan} bolum yazildi", flush=True)
             toplam += yazilan
         br.close()
