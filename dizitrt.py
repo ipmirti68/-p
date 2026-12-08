@@ -7,7 +7,7 @@ BASE = "https://www.trt1.com.tr"
 HEDEF = "dizitrt1.m3u"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 BEKLEME = 0.2
-WORKER = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+WORKER = "https://mirti68.alwaysdata.net/youtube/tonguc.php?ID="
 
 DIZILER = [
     ("Teskilat", "https://www.trt1.com.tr/diziler/teskilat"),
