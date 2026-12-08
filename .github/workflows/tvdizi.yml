@@ -1,4 +1,4 @@
-name: ATV DIZI GUNCELLE
+name: tv DIZI GUNCELLE
 
 on:
   workflow_dispatch:
@@ -24,8 +24,11 @@ jobs:
         run: pip install requests
 
       - name: ATV dizileri cek
-        run: python atvdizi.py
+        run: python diziatv.py
 
+       - name: ATV dizileri cek
+        run: python dizikanald.py
+        
       - name: Kaydet
         run: |
           git config user.name "MIRTI68 Bot"
