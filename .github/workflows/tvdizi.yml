@@ -23,12 +23,13 @@ jobs:
       - name: Requests kur
         run: pip install requests
 
+      - name: Kanal D dizileri cek
+        run: python dizikanald.py
+        
       - name: ATV dizileri cek
         run: python diziatv.py
 
-      - name: Kanal D dizileri cek
-        run: python dizikanald.py
-
+   
       - name: Kaydet
         run: |
           git config user.name "MIRTI68 Bot"
