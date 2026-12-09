@@ -12,7 +12,7 @@ kaynaklar:
    - name: "GÜNCEL SHOW DİZİLERİ"
     group: "🔳◆ DİZİ | SHOW GÜNCEL  ⭕"
     logo: ""
-    url: "https://raw.githubusercontent.com/ipmirti68/-p/refs/heads/main/dizishowtv.m3u"
+    url: "https://raw.githubusercontent.com/ipmirti68/-p/refs/heads/main/dizishow.m3u"
     aranacak: ""
     - name: "GÜNCEL STAR DİZİLERİ"
     group: "🔳◆ DİZİ | STAR GÜNCEL  ⭕"
