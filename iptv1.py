@@ -6,7 +6,7 @@ import shutil
 import requests
 
 # EKSTRA KENDİ DOSYASI - ANA LİSTE DEĞİL
-OUTPUT_FILE = "mirti68_ekstra.m3u"
+OUTPUT_FILE = "mirti68.m3u"
 GROUP = "🟨◆  ULUSAL⭕"
 LOGO_BASE = "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/"
 
