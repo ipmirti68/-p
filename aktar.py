@@ -7,7 +7,7 @@ TIMEOUT = 30
 AKTARIMLAR = [
     {
         "kaynak_url": "https://raw.githubusercontent.com/GitLatte/patr0n/refs/heads/site/lists/power-sinema.m3u",
-        "kaynak_gruplar": ["【entity-IMDb¦canonical_name=IMDb】 Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"],
+        "kaynak_gruplar": ["IMDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"],
         "kaynak_grup": "",
         "aranacak": "",
         "hedef_grup": "",
@@ -71,7 +71,7 @@ AKTARIMLAR = [
         "kaynak_url": "https://raw.githubusercontent.com/raid35/bein/refs/heads/main/8k.m3u",
         "kaynak_grup": "",
         "aranacak": "",
-        "hedef_grup": "🟩◆  【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🇸🇦⚽",
+        "hedef_grup": "🟩◆  beIN SPORTS 🇸🇦⚽",
         "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMdgjhAZWgL9hCPlRfE-gpDFyeCeXp9NNrHNVL8Fi5Fw&s=10",
         "ek_kod": "⭕",
         "grup_onek": True,
@@ -138,7 +138,7 @@ AKTARIMLAR = [
     {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
         "kaynak_grup": "",
-        "aranacak": "【entity-trt1¦canonical_name=TRT1】, 【entity-star tv¦canonical_name=Star TV】, 【entity-kanal d¦canonical_name=Kanal D】, 【entity-show tv¦canonical_name=Show TV】, 【entity-atv¦canonical_name=ATV】, now, 【entity-kanal 7¦canonical_name=Kanal 7】, tv 8, 360 tv ",
+        "aranacak": " trt1, star tv, kanal d, show tv, atv, now, kanal 7, tv 8, 360 tv ",
         "hedef_grup": "🟨◆ ULUSALᵁᴴᴰ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
@@ -146,7 +146,7 @@ AKTARIMLAR = [
     {
         "kaynak_url": "",
         "kaynak_grup": "",
-        "aranacak": "【entity-trt 1¦canonical_name=TRT 1】, 【entity-atv¦canonical_name=ATV】, 【entity-show tv¦canonical_name=Show TV】, 【entity-kanal d¦canonical_name=Kanal D】, star, now, 【entity-kanal 7¦canonical_name=Kanal 7】, tv 8, 【entity-trt1¦canonical_name=TRT1】, 360 tv",
+        "aranacak": " trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1, 360 tv",
         "hedef_grup": "",
         "hedef_logo": "",
         "ek_kod": "⭕",
@@ -154,7 +154,7 @@ AKTARIMLAR = [
     {
         "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
         "kaynak_grup": "┃TR┃ ULUSAL",
-        "aranacak": "【entity-trt 1¦canonical_name=TRT 1】, 【entity-atv¦canonical_name=ATV】, 【entity-show tv¦canonical_name=Show TV】, 【entity-kanal d¦canonical_name=Kanal D】, star, now, 【entity-kanal 7¦canonical_name=Kanal 7】, tv 8, 【entity-trt1¦canonical_name=TRT1】, 360 tv",
+        "aranacak": " trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1, 360 tv",
         "hedef_grup": "🟨◆ ULUSAL⁸ᴷ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
@@ -185,7 +185,7 @@ def normalize(s):
     s = re.sub(r"\s+"," ",s).strip()
     return s
 
-SINEMA_WANTED_RAW = ["IMDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"]
+SINEMA_WANTED_RAW = ["【entity-IMDb¦canonical_name=IMDb】 Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"]
 def norm_sinema(s):
     return re.sub(r'[^a-z0-9çğıöşü]+','',(s or "").lower())
 SINEMA_WANTED = {norm_sinema(x): x for x in SINEMA_WANTED_RAW}
@@ -404,10 +404,10 @@ def kaynak_sec(records,cfg):
     return out
 
 # --- RENK KUTUSU MANTIĞI (DÜZELTİLDİ) ---
-# Aynı renk = aynı kutu. Kutu = o rengin ilk geçtiği yerden başlayan BİTİŞİK blok.
-# Dağınık / sonradan kaymış aynı renkler dikkate alınmaz, yoksa yeni grup en sona kaçar.
 RENK_SIRASI = ["🟨","🟩","⬛","🔲","🟥","🟪","🟦","🟧","⬜","🟫"]
 FILM_RENKLERI = ("🔲","⬛")
+# Yazım sırası: sarı en üst, yeşil hemen altı, film en sonda
+RENK_YAZIM_SIRASI = ["🟨","🟩","🟥","🟪","🟦","🟧","⬜","🟫","🔲","⬛"]
 def renk_kodu(grup):
     g = (grup or "").strip()
     if not g: return ""
@@ -418,8 +418,6 @@ def renk_kodu(grup):
     return g.split()[0] if g.split() else ""
 
 def _blok_bitis(records, renkler):
-    # renkler: tek renk veya film için (🔲,⬛) gibi demet
-    # İlk bloğun bitiş indexi. Blok yoksa None.
     if isinstance(renkler, str): renkler = (renkler,)
     bas = None
     for i, r in enumerate(records):
@@ -435,13 +433,35 @@ def _blok_bitis(records, renkler):
 def renk_kutu_bitis(records, hedef_grup):
     rk = renk_kodu(hedef_grup)
     if not rk: return None
-    # FİLM / SİNEMA tek bloktur
     if rk in FILM_RENKLERI:
         return film_blok_bitis(records)
     return _blok_bitis(records, rk)
 
 def film_blok_bitis(records):
     return _blok_bitis(records, FILM_RENKLERI)
+
+def listeyi_topla(records):
+    # Aynı renkli gruplar tek blok olur, grup içi sıra ve kanal sırası bozulmaz.
+    # Sadece dağınık gruplar bir araya toplanır, hiçbir kanal silinmez / taşınmaz gibi durmaz.
+    grup_sira = {}
+    grup_renk = {}
+    for i, r in enumerate(records):
+        g = grup_bul(r)
+        if g not in grup_sira:
+            grup_sira[g] = i
+            grup_renk[g] = renk_kodu(g)
+    def grup_anahtar(g):
+        rk = grup_renk.get(g, "")
+        try:
+            sira = RENK_YAZIM_SIRASI.index(rk)
+        except ValueError:
+            sira = 99
+        return (sira, grup_sira.get(g, 0))
+    # Grup adını anahtara göre sırala, sonra o sıradaki grupları aynen diz
+    sirali_gruplar = sorted(grup_sira.keys(), key=grup_anahtar)
+    sira_index = {g: i for i, g in enumerate(sirali_gruplar)}
+    # Python sort stable: aynı gruptaki kanallar kendi sırasını korur
+    return sorted(records, key=lambda r: sira_index.get(grup_bul(r), 999))
 
 def grubu_birlestir(hedef_records, secilen, hedef_grup):
     gelen={}
@@ -450,6 +470,14 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
         if isim: gelen[isim]=r
     yeni=[]; gor=set(); son=None
     grup_var = False
+    # Grup varsa: ilk bitişik bloğunun sonunu kullan, dağınık son parçayı değil
+    ilk_idx = next((i for i, r in enumerate(hedef_records) if grup_bul(r)==hedef_grup), None)
+    if ilk_idx is not None:
+        j = ilk_idx
+        while j < len(hedef_records) and grup_bul(hedef_records[j])==hedef_grup:
+            j += 1
+        son = j  # yeni listede eklenecek konum, aşağıda hesaplanacak
+        son = None
     for r in hedef_records:
         if grup_bul(r)!=hedef_grup:
             yeni.append(r); continue
@@ -457,17 +485,26 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
         isim=temiz_isim(kanal_adi(r))
         if isim in gelen: yeni.append(gelen[isim]); gor.add(isim); print(f"    [REVİZE] {kanal_adi(r)}")
         else: yeni.append(r); print(f"    [KORUNDU] {kanal_adi(r)}")
-        son=len(yeni)
+        # Sadece ilk bloğun sonunu işaretle, sonraki dağınık parçaları son sayma
+        if son is None:
+            # Bu kaydın bloğu devam ediyor mu bak: bir sonraki kayıt da aynı grupsa henüz son değil
+            pass
+    # İlk bloğun sonunu yeniden hesapla (yeni liste üzerinde, dağınık parçalar öncesi)
+    if grup_var:
+        ilk = next((i for i, r in enumerate(yeni) if grup_bul(r)==hedef_grup), None)
+        if ilk is not None:
+            j = ilk
+            while j < len(yeni) and grup_bul(yeni[j])==hedef_grup:
+                j += 1
+            son = j
     ek=[]
     for isim,rec in gelen.items():
         if isim not in gor: ek.append(rec); print(f"    [EKLENDİ] {kanal_adi(rec)}")
     if not ek:
         return yeni
     if son is not None:
-        # Grup var: tam kendi grubunun sonuna ekle
         yeni[son:son]=ek
         return yeni
-    # Grup YOK: yeni grup aç, asla başına / rastgele yere ekleme
     rk = renk_kodu(hedef_grup)
     if rk in FILM_RENKLERI:
         bitis = film_blok_bitis(yeni)
@@ -492,7 +529,6 @@ def tam_grup_bitis(hedef_records, hedef_grup):
     return max(idx) if idx else None
 
 def sari_bitis(hedef_records):
-    # Geriye uyumluluk: artık ilk sarı bloğun bitişi
     return _blok_bitis(hedef_records, "🟨")
 
 def main():
@@ -501,6 +537,8 @@ def main():
     print("\n====================================\n MIRTI68 - TEK AKTARICI BAŞLADI\n HATALI URL ATLANACAK\n====================================")
     try: baslik, hedef_records, newline, enc = oku_m3u(HEDEF_DOSYA)
     except Exception as e: print(f"[HATA] Hedef dosya okunamadı: {e}"); return
+    # Başta bir kez topla: eski dağınık sarı / yeşil tek blok olsun
+    hedef_records = listeyi_topla(hedef_records)
     basarili = hatali = eklenen_toplam = 0
     hatali_list = []
     def hata_ekle(cfg, sebep):
@@ -518,4 +556,63 @@ def main():
             _, kaynak_records, _, _ = oku_m3u(url)
         except Exception as e:
             print(f" [ATLANDI] Kaynak okunamadı: {e}")
-            hat
+            hatali += 1
+            hata_ekle(cfg, e)
+            continue
+        if not kaynak_records:
+            print(" [ATLANDI] Boş kaynak")
+            hatali += 1
+            hata_ekle(cfg, "Kaynakta M3U kaydı bulunamadı")
+            continue
+        try:
+            secilen = kaynak_sec(kaynak_records, cfg)
+        except Exception as e:
+            print(f" [ATLANDI] Filtre hatası: {e}")
+            hatali += 1
+            hata_ekle(cfg, e)
+            continue
+        if not secilen:
+            print(" [ATLANDI] Eşleşen kayıt yok")
+            hatali += 1
+            hata_ekle(cfg, "Eşleşen kayıt yok")
+            continue
+        if cfg.get("sinema_modu"):
+            gruplu = {}
+            for r in secilen:
+                g = grup_bul(r)
+                gruplu.setdefault(g, []).append(r)
+            for g, liste in gruplu.items():
+                hedef_records = grubu_birlestir(hedef_records, liste, g)
+                eklenen_toplam += len(liste)
+        else:
+            hedef_grup = cfg.get("hedef_grup", "")
+            if not hedef_grup:
+                print(" [ATLANDI] hedef_grup boş")
+                hatali += 1
+                hata_ekle(cfg, "hedef_grup boş")
+                continue
+            hedef_records = grubu_birlestir(hedef_records, secilen, hedef_grup)
+            eklenen_toplam += len(secilen)
+        basarili += 1
+        print(f" [OK] {len(secilen)} kayıt işlendi")
+    # Yazmadan önce son kez topla: her çalışmada sarı / yeşil tek blok kalır
+    hedef_records = listeyi_topla(hedef_records)
+    try:
+        if os.path.exists(HEDEF_DOSYA):
+            shutil.copyfile(HEDEF_DOSYA, HEDEF_DOSYA + ".bak")
+        with open(HEDEF_DOSYA, "w", encoding="utf-8", newline="") as f:
+            for h in baslik:
+                f.write(h + newline)
+            for rec in hedef_records:
+                for l in rec:
+                    f.write(l + newline)
+        print(f"\n====================================\nBİTTİ | Başarılı kaynak: {basarili} | Hatalı: {hatali} | İşlenen: {eklenen_toplam}\nDosya: {HEDEF_DOSYA} (yedek: {HEDEF_DOSYA}.bak)\n====================================")
+        if hatali_list:
+            print("\nHATALI LİSTE:")
+            for h in hatali_list:
+                print(f" - {h['hedef_grup']} | {h['url']} | {h['sebep']}")
+    except Exception as e:
+        print(f"[HATA] Dosya yazılamadı: {e}")
+
+if __name__ == "__main__":
+    main()
