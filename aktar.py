@@ -59,12 +59,12 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
     },
     {
-        "kaynak_url": "",
-        "kaynak_grup": "",
-        "aranacak": "",
-        "hedef_grup": "",
+        "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Waspor.m3u",
+        "kaynak_grup": "Watched",
+        "aranacak": "BEIN SPORTS ",
+        "hedef_grup": "🟩◆  beIN SPORTS 📡",
         "hedef_logo": "",
-        "ek_kod": "⭕",
+        "ek_kod": "ᴴᴰ⭕",
         "grup_onek": True,
     },
     {
@@ -100,7 +100,7 @@ AKTARIMLAR = [
         "aranacak": "S SPORT ",
         "hedef_grup": "🟩◆  S | TABii |TİVİBU SPOR ⚽",
         "hedef_logo": "",
-        "ek_kod": "⭕",
+        "ek_kod": "ᴴᴰ⭕",
         "grup_onek": True,
     },
     {
