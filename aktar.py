@@ -67,6 +67,15 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
         "grup_onek": True,
     },
+       {
+        "kaynak_url": "https://raw.githubusercontent.com/zezo81795-cell/IO/refs/heads/main/BEIN2027",
+        "kaynak_grup": "",
+        "aranacak": "",
+        "hedef_grup": "🟩◆  beIN SPORTS 🇸🇦⚽",
+        "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMdgjhAZWgL9hCPlRfE-gpDFyeCeXp9NNrHNVL8Fi5Fw&s=10",
+        "ek_kod": "⭕",
+        "grup_onek": True,
+    },
     {
         "kaynak_url": "https://raw.githubusercontent.com/raid35/bein/main/tod.m3u",
         "kaynak_grup": "",
