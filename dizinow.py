@@ -3,11 +3,15 @@
 # MIRTI68 - NOW TV DIZI YAYIN BULUCU
 # OMUR USTA + YERALTI
 #
+# GERCEK YAYIN YAKALAMA:
+#   tdywsbbzdx.erbvr.com
+#   playlist.m3u8
+#   hlssubplaylist-*.m3u8
+#
 # CIKTILAR:
 #   dizinow.m3u
 #   debug_springstreams.js
-#   debug_gateway_*.txt
-#   debug_direct_*.txt
+#   debug_springstreams_ozet.txt
 #   debug_network_*.txt
 #   debug_page_*.html
 #
@@ -17,7 +21,6 @@
 import re
 import json
 import urllib.request
-from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright
 
 
@@ -41,11 +44,6 @@ DIZILER = [
 CIKTI = "dizinow.m3u"
 
 BASE = "https://www.nowtv.com.tr"
-
-GATEWAY = (
-    "https://w2epsrhsbnit.merlincdn.net"
-    "/api/gateway/index"
-)
 
 SPRING_JS = (
     "https://www.nowtv.com.tr"
@@ -122,7 +120,9 @@ def logo_bul(html):
         m = re.search(pat, html, re.I)
 
         if m:
-            return link_temizle(m.group(1) if m.lastindex else m.group(0))
+            return link_temizle(
+                m.group(1) if m.lastindex else m.group(0)
+            )
 
     return ""
 
@@ -131,7 +131,6 @@ def pdt_bul(html):
     if not html:
         return "", ""
 
-    # Video nesnesinde ID ve video_code birlikteyse
     m = re.search(
         r'"id"\s*:\s*(\d+)[^{}]{0,1500}?'
         r'"video_code"\s*:\s*"(PDT[^"]+)"',
@@ -142,7 +141,6 @@ def pdt_bul(html):
     if m:
         return m.group(1), m.group(2)
 
-    # video_code bulunursa
     m = re.search(
         r'"video_code"\s*:\s*"(PDT[^"]+)"',
         html,
@@ -151,17 +149,14 @@ def pdt_bul(html):
 
     if m:
         kod = m.group(1)
-        id_m = re.search(
-            r'"id"\s*:\s*(\d+)',
-            html
-        )
+
+        id_m = re.search(r'"id"\s*:\s*(\d+)', html)
 
         return (
             id_m.group(1) if id_m else "",
             kod
         )
 
-    # Son çare PDT kodu
     m = re.search(r'(PDT[A-Z0-9_]+)', html, re.I)
 
     if m:
@@ -170,26 +165,55 @@ def pdt_bul(html):
     return "", ""
 
 
+# ----------------------------------------------------------
+# GERCEK YAYIN URL KONTROLU
+# ----------------------------------------------------------
+
+def yayin_adresi_mi(url):
+    if not url:
+        return False
+
+    low = url.lower()
+
+    # Reklam ve diger CDN adreslerini alma.
+    if "erbvr.com" not in low:
+        return False
+
+    # Yalnizca NOW TV yayin listelerini al.
+    if ".m3u8" not in low and ".smil" not in low:
+        return False
+
+    return True
+
+
 def video_sec(adresler):
-    # Öncelik özel HLS adresi
+    # 1. Oncelik: Gercek alt HLS listesi
     for url in adresler:
         low = url.lower()
 
         if (
-            "erbvr" in low
+            "erbvr.com" in low
             and "hlssubplaylist" in low
             and ".m3u8" in low
         ):
             return url
 
-    # Normal HLS
+    # 2. Oncelik: Gercek ana HLS listesi
     for url in adresler:
-        if ".m3u8" in url.lower():
+        low = url.lower()
+
+        if (
+            "erbvr.com" in low
+            and ".m3u8" in low
+            and "hlssubplaylist" not in low
+        ):
             return url
 
-    # SMIL
+    # 3. Son care: SMIL
     for url in adresler:
-        if ".smil" in url.lower():
+        low = url.lower()
+
+        if "erbvr.com" in low and ".smil" in low:
             return url
 
     return None
@@ -204,19 +228,16 @@ def metinden_video_bul(metin, bulunan):
     kaliplar = [
         r'https?://[^\s"\'<>\\]+\.m3u8[^\s"\'<>\\]*',
         r'https?://[^\s"\'<>\\]+\.smil[^\s"\'<>\\]*',
-        r'https?://[^\s"\'<>\\]*erbvr[^\s"\'<>\\]*',
-        r'https?://[^\s"\'<>\\]*hlssubplaylist[^\s"\'<>\\]*',
     ]
 
     for pat in kaliplar:
         for url in re.findall(pat, metin, re.I):
             url = url.rstrip("),;")
 
-            if url not in bulunan:
+            if yayin_adresi_mi(url) and url not in bulunan:
                 bulunan.append(url)
                 log(f"    [VIDEO BULUNDU] {url[:220]}")
 
-    # JSON içindeki adresleri tara
     try:
         data = json.loads(metin)
 
@@ -224,21 +245,7 @@ def metinden_video_bul(metin, bulunan):
             if isinstance(obj, dict):
                 for value in obj.values():
                     if isinstance(value, str):
-                        low = value.lower()
-
-                        if any(x in low for x in [
-                            ".m3u8",
-                            ".smil",
-                            "erbvr",
-                            "hlssubplaylist"
-                        ]):
-                            url = value.replace("\\/", "/")
-
-                            if url.startswith("//"):
-                                url = "https:" + url
-
-                            if url not in bulunan:
-                                bulunan.append(url)
+                        metinden_video_bul(value, bulunan)
                     else:
                         tara(value)
 
@@ -274,7 +281,6 @@ def springstreams_indir():
             f"{len(js)} karakter"
         )
 
-        # Oynatici ile ilgili satirlari ayri dosyaya yaz
         satirlar = []
 
         for i, satir in enumerate(js.splitlines(), 1):
@@ -359,134 +365,78 @@ def bolum_var_mi(page, url, slug, no):
 
 
 # ----------------------------------------------------------
-# GATEWAY ISTEKLERI
+# OYNATICIYI BASLAT
 # ----------------------------------------------------------
 
-def gateway_dene(
-    context,
-    video_id,
-    video_code,
-    slug,
-    bolum_no,
-    bolum_url
-):
-    """
-    Bu bölüm Gateway'e tanı amaçlı istek gönderir.
-    Payload alanları henüz NOW TV tarafından doğrulanmış
-    değildir. Dönen yanıtlar debug dosyasına kaydedilir.
-    """
-
-    bulunan = []
-
-    debug = f"debug_direct_{slug}_{bolum_no}.txt"
-
-    dosyaya_yaz(
-        debug,
-        "\n\n========== YENI DENEME =========="
-    )
-
-    headers = {
-        "User-Agent": HEADERS["User-Agent"],
-        "Accept": "application/json, text/plain, */*",
-        "Accept-Language": "tr-TR,tr;q=0.9",
-        "Origin": BASE,
-        "Referer": bolum_url,
-        "Content-Type": "application/json",
-    }
-
-    payloadlar = [
-        {"video_code": video_code},
-        {"code": video_code},
-        {
-            "video_code": video_code,
-            "video_id": video_id
-        },
-        {
-            "id": video_id,
-            "video_code": video_code
-        },
-        {"name": video_code},
+def oynaticiyi_baslat(page):
+    seciciler = [
+        ".vjs-big-play-button",
+        ".play-button",
+        "button[aria-label*=Oynat]",
+        "button[aria-label*=Play]",
+        "[class*=play-button]",
+        "[class*=PlayButton]",
+        ".video-player",
+        ".player",
+        "video",
     ]
 
-    for sira, payload in enumerate(payloadlar, 1):
-        log(f"    [PY GATEWAY] POST deneme {sira}")
-
+    for selector in seciciler:
         try:
-            response = context.request.post(
-                GATEWAY,
-                data=json.dumps(payload),
-                headers=headers,
-                timeout=25000
-            )
+            locator = page.locator(selector).first
 
-            status = response.status
-            body = response.text()
+            if locator.count() > 0 and locator.is_visible():
+                locator.click(
+                    timeout=2500,
+                    force=True
+                )
 
-            log(
-                f"    [PY GATEWAY] "
-                f"HTTP {status} / {len(body)} karakter"
-            )
+                log(f"    [PLAYER] Tiklandi: {selector}")
+                page.wait_for_timeout(1200)
 
-            dosyaya_yaz(
-                debug,
-                f"\nPOST DENEME {sira}\n"
-                f"PAYLOAD:\n"
-                f"{json.dumps(payload, ensure_ascii=False)}\n"
-                f"STATUS: {status}\n"
-                f"YANIT:\n{body}\n"
-            )
+        except Exception:
+            continue
 
-            metinden_video_bul(body, bulunan)
-
-            if video_sec(bulunan):
-                break
-
-        except Exception as e:
-            log(f"    [PY GATEWAY HATA] {e}")
-
-            dosyaya_yaz(
-                debug,
-                f"\nPOST DENEME {sira} HATA: {e}"
-            )
-
-    # GET denemesi
+    # Video elementlerini sessiz oynatmayi dene.
+    # Tarayici izin verirse player kaynak istegini baslatir.
     try:
-        get_url = (
-            GATEWAY
-            + "?"
-            + urlencode({"video_code": video_code})
-        )
+        sonuc = page.evaluate("""
+            async () => {
+                const videolar = Array.from(
+                    document.querySelectorAll('video')
+                );
 
-        response = context.request.get(
-            get_url,
-            headers=headers,
-            timeout=25000
-        )
+                let sonuc = [];
 
-        body = response.text()
+                for (const video of videolar) {
+                    try {
+                        video.muted = true;
+                        video.volume = 0;
+                        video.playsInline = true;
 
-        log(
-            f"    [PY GATEWAY GET] "
-            f"HTTP {response.status} / {len(body)} karakter"
-        )
+                        const p = video.play();
 
-        dosyaya_yaz(
-            debug,
-            f"\nGET STATUS: {response.status}\n"
-            f"GET YANIT:\n{body}\n"
-        )
+                        if (p && p.catch) {
+                            await p.catch(() => {});
+                        }
 
-        metinden_video_bul(body, bulunan)
+                        sonuc.push({
+                            width: video.videoWidth,
+                            height: video.videoHeight,
+                            paused: video.paused
+                        });
+                    } catch (e) {}
+                }
 
-    except Exception as e:
-        log(f"    [PY GATEWAY GET HATA] {e}")
+                return sonuc;
+            }
+        """)
 
-        dosyaya_yaz(
-            debug,
-            f"\nGET HATA: {e}"
-        )
+        if sonuc:
+            log(f"    [VIDEO ELEMENT] {sonuc}")
 
-    return bulunan
+    except Exception:
+        pass
 
 
 # ----------------------------------------------------------
@@ -510,30 +460,54 @@ def video_bul_sayfada(
         f"debug_network_{slug}_{bolum_no}.txt"
     )
 
-    gateway_debug = (
-        f"debug_gateway_{slug}_{bolum_no}.txt"
+    # Eski debug dosyasina yeni deneme basligi ekle.
+    dosyaya_yaz(
+        network_debug,
+        "\n\n========== YENI TARAMA =========="
     )
+
+    def adres_ekle(url, kaynak):
+        if not yayin_adresi_mi(url):
+            return
+
+        if url not in bulunan:
+            bulunan.append(url)
+
+            log(
+                f"    [{kaynak}] "
+                f"{url[:220]}"
+            )
+
+            dosyaya_yaz(
+                network_debug,
+                f"\n[{kaynak}]\n{url}\n"
+            )
+
+    # ------------------------------------------------------
+    # AG ISTEGI DINLEYICISI
+    # ------------------------------------------------------
 
     def on_request(request):
         try:
             url = request.url
             low = url.lower()
 
-            if any(x in low for x in [
+            # Gercek yayin istegini yakala.
+            if yayin_adresi_mi(url):
+                adres_ekle(url, "VIDEO REQUEST")
+
+            # Oynatici ve kaynak isteklerini debug icin kaydet.
+            elif any(x in low for x in [
                 "gateway",
-                "events",
-                ".m3u8",
-                ".smil",
-                "erbvr",
-                "hlssubplaylist"
+                "video_code",
+                "player",
+                "manifest",
+                "stream",
+                "merlincdn",
+                "erbvr"
             ]):
                 kayit = (
                     f"\n{request.method} {url}\n"
-                )
-
-                log(
-                    f"    [NET REQ] "
-                    f"{request.method} {url[:200]}"
                 )
 
                 if request.post_data:
@@ -542,77 +516,48 @@ def video_bul_sayfada(
                         f"{request.post_data}\n"
                     )
 
-                    log(
-                        f"    [POST DATA] "
-                        f"{request.post_data[:1000]}"
-                    )
-
-                dosyaya_yaz(network_debug, kayit)
+                dosyaya_yaz(
+                    network_debug,
+                    kayit
+                )
 
         except Exception:
             pass
 
+    # ------------------------------------------------------
+    # AG YANIT DINLEYICISI
+    # ------------------------------------------------------
+
     def on_response(response):
         try:
             url = response.url
-            low = url.lower()
+
+            if yayin_adresi_mi(url):
+                adres_ekle(url, "VIDEO RESPONSE")
+
+                log(
+                    f"    [VIDEO HTTP] "
+                    f"{response.status}"
+                )
 
         except Exception:
-            return
-
-        # Video adresleri
-        if any(x in low for x in [
-            ".m3u8",
-            ".smil",
-            "erbvr",
-            "hlssubplaylist"
-        ]):
-            if url not in bulunan:
-                bulunan.append(url)
-
-                log(
-                    f"    [VIDEO NET] {url[:220]}"
-                )
-
-            return
-
-        # Gateway ve events yanitlari
-        if "gateway" in low or "/events" in low:
-            try:
-                body = response.text()
-
-                log(
-                    f"    [GW RES] "
-                    f"HTTP {response.status} "
-                    f"len={len(body)}"
-                )
-
-                dosyaya_yaz(
-                    gateway_debug,
-                    f"\n=== {response.request.method} "
-                    f"{url} HTTP {response.status} ===\n"
-                    f"{body}\n"
-                )
-
-                metinden_video_bul(body, bulunan)
-
-            except Exception as e:
-                log(f"    [GW OKUMA HATA] {e}")
+            pass
 
     page.on("request", on_request)
     page.on("response", on_response)
 
     try:
-        # Bolum sayfasini ac
+        log("    [SAYFA] Bolum aciliyor...")
+
         page.goto(
             bolum_url,
-            timeout=45000,
+            timeout=60000,
             wait_until="domcontentloaded"
         )
 
-        page.wait_for_timeout(3500)
+        page.wait_for_timeout(4000)
 
-        # HTML kaydet
+        # HTML kaydet ve PDT kodunu bul.
         try:
             html = page.content()
 
@@ -634,84 +579,84 @@ def video_bul_sayfada(
         except Exception as e:
             log(f"    [PDT HATA] {e}")
 
-        # Oynat dugmesini dene
-        seciciler = [
-            ".play-button",
-            ".vjs-big-play-button",
-            "button[aria-label*=Oynat]",
-            "button[aria-label*=Play]",
-            ".video-player",
-            ".player",
-            "video",
-        ]
+        # Oynaticiyi baslat.
+        oynaticiyi_baslat(page)
 
-        for selector in seciciler:
-            try:
-                element = page.locator(selector).first
+        # Bazi oynaticilar iframe icinde olabilir.
+        try:
+            for frame in page.frames:
+                if frame == page.main_frame:
+                    continue
 
-                if element.count() > 0:
-                    element.click(timeout=1500)
+                for selector in [
+                    ".vjs-big-play-button",
+                    ".play-button",
+                    "video",
+                    "button[aria-label*=Play]",
+                ]:
+                    try:
+                        element = frame.locator(selector).first
 
-                    log(
-                        f"    [PLAYER] Tiklandi: {selector}"
-                    )
+                        if element.count() > 0:
+                            element.click(
+                                timeout=1500,
+                                force=True
+                            )
 
-                    page.wait_for_timeout(2500)
-                    break
+                            log(
+                                f"    [IFRAME PLAYER] "
+                                f"{selector}"
+                            )
 
-            except Exception:
-                continue
+                    except Exception:
+                        continue
 
-        # Oynaticinin ag isteklerini bekle
-        page.wait_for_timeout(6000)
+        except Exception:
+            pass
 
-        # Kaynaklardan video ara
+        # Yayinin olusmasi icin bekle.
+        log("    [BEKLE] Yayin istegi bekleniyor...")
+
+        for tur in range(1, 7):
+            page.wait_for_timeout(3000)
+
+            log(
+                f"    [TARAMA] {tur}/6 "
+                f"- {len(bulunan)} adres"
+            )
+
+            if video_sec(bulunan):
+                break
+
+            # Bazi playerlar ilk tiklamadan sonra yuklenir.
+            if tur == 2:
+                oynaticiyi_baslat(page)
+
+        # Performance kaynaklarini da tara.
         try:
             resources = page.evaluate("""
                 () => performance
                     .getEntriesByType('resource')
                     .map(x => x.name)
                     .filter(x =>
-                        /m3u8|smil|erbvr|hlssubplaylist/i.test(x)
+                        /m3u8|smil|erbvr/i.test(x)
                     )
             """)
 
             for url in resources or []:
-                if url not in bulunan:
-                    bulunan.append(url)
+                adres_ekle(url, "PERFORMANCE")
 
-                    log(
-                        f"    [PERFORMANCE] {url[:220]}"
-                    )
+        except Exception as e:
+            log(f"    [PERFORMANCE HATA] {e}")
 
-        except Exception:
-            pass
-
-        # Video bulunamadiysa Gateway dene
-        if not video_sec(bulunan) and video_code:
-            log(
-                "    [GATEWAY DIRECT] "
-                "Python tarafindan istek deneniyor"
-            )
-
-            direct = gateway_dene(
-                context,
-                video_id,
-                video_code,
-                slug,
-                bolum_no,
-                bolum_url
-            )
-
-            for url in direct:
-                if url not in bulunan:
-                    bulunan.append(url)
-
-        # Sonuc
+        # Sonuc.
         video = video_sec(bulunan)
 
         if video:
+            log("    [VIDEO SECILDI]")
             return video
+
+        log("    [VIDEO BULUNAMADI]")
 
         return None
 
@@ -748,19 +693,45 @@ def main():
 
     tum_satirlar = ["#EXTM3U"]
 
-    # SpringStreams JS dosyasini indir
     springstreams_indir()
 
     with sync_playwright() as p:
 
         browser = p.chromium.launch(
-            headless=True
+            headless=True,
+            args=[
+                "--autoplay-policy=no-user-gesture-required",
+                "--disable-dev-shm-usage",
+                "--no-sandbox",
+            ]
         )
 
         context = browser.new_context(
             user_agent=HEADERS["User-Agent"],
-            locale="tr-TR"
+            locale="tr-TR",
+            viewport={
+                "width": 1920,
+                "height": 1080
+            },
+            extra_http_headers={
+                "Accept-Language": "tr-TR,tr;q=0.9"
+            }
         )
+
+        # Video otomatik oynatma denemesi icin.
+        context.add_init_script("""
+            Object.defineProperty(
+                HTMLMediaElement.prototype,
+                'muted',
+                {
+                    configurable: true,
+                    get() {
+                        return true;
+                    },
+                    set() {}
+                }
+            );
+        """)
 
         page = context.new_page()
 
@@ -770,7 +741,10 @@ def main():
 
             bolumler = {}
 
-            # Bolum listesini oku
+            # --------------------------------------------------
+            # BOLUM LISTESI
+            # --------------------------------------------------
+
             try:
                 page.goto(
                     liste_url,
@@ -811,7 +785,10 @@ def main():
             except Exception as e:
                 log(f"  [LISTE HATA] {e}")
 
-            # Eksik bolumleri kontrol et
+            # --------------------------------------------------
+            # EKSIK BOLUMLERI KONTROL ET
+            # --------------------------------------------------
+
             log("  Eksik bolumler kontrol ediliyor: 1-50")
 
             bos_say = 0
@@ -859,7 +836,10 @@ def main():
             if not bolumler:
                 continue
 
-            # Dizi logosunu bul
+            # --------------------------------------------------
+            # DIZI LOGOSU
+            # --------------------------------------------------
+
             logo = ""
 
             try:
@@ -889,7 +869,10 @@ def main():
 
             log(f"  Logo: {logo}")
 
-            # Her bolumu tara
+            # --------------------------------------------------
+            # BOLUM VIDEOLARI
+            # --------------------------------------------------
+
             for no in sorted(bolumler.keys()):
 
                 bolum_url = bolumler[no]
@@ -932,7 +915,10 @@ def main():
 
         browser.close()
 
-    # M3U dosyasini yaz
+    # ------------------------------------------------------
+    # M3U DOSYASINI YAZ
+    # ------------------------------------------------------
+
     with open(
         CIKTI,
         "w",
