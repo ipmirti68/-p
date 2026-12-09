@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - DOM + RSC + BRUTE-FORCE
+# dizinow.py - NOW TV - SADECE KENDI DIZI + BOSLUK DOLDUR + VIDEO DEBUG
 import re
 import json
 import urllib.request
@@ -44,59 +44,47 @@ def bolum_no_al(u):
         return int(m.group(1))
     return None
 
+def kendi_link_mi(u, slug):
+    # SADECE kendi dizi: .../Omur-Usta/bolum/11 - baska dizi asla
+    if not u:
+        return False
+    low = u.lower()
+    return ("/" + slug.lower() + "/bolum") in low
+
 def bolum_linkleri_dom(page, html, slug):
     out = {}
-    # 1) DOM: tum <a> href'leri - en guvenilir
     try:
         hrefs = page.evaluate("""() => {
             const o = [];
             document.querySelectorAll('a').forEach(a => {
                 const h = a.getAttribute('href') || '';
                 if (h) o.push(h);
-                const t = (a.textContent || '').trim();
-                if (t) o.push('TEXT::' + t + '::' + h);
             });
             return o;
         }""")
         for h in (hrefs or []):
-            if h.startswith("TEXT::"):
-                # "12. BOLUM :: /Omur-Usta/bolum/12" gibi - text'teki sayi + href
-                parts = h.split("::")
-                if len(parts) == 3:
-                    txt, href = parts[1], parts[2]
-                    if "/bolum" in href.lower():
-                        no = bolum_no_al(link_temizle(href))
-                        if no is None:
-                            m = re.search(r"(\d+)", txt)
-                            if m:
-                                no = int(m.group(1))
-                        if no is not None and 1 <= no <= 500:
-                            out[no] = link_temizle(href)
+            if "/bolum" not in h.lower():
                 continue
-            if "/bolum" in h.lower():
-                u = link_temizle(h)
-                no = bolum_no_al(u)
-                if no is not None and 1 <= no <= 500:
-                    out[no] = u
+            u = link_temizle(h)
+            if not kendi_link_mi(u, slug):
+                continue
+            no = bolum_no_al(u)
+            if no is not None and 1 <= no <= 500:
+                out[no] = u
     except Exception as e:
-        print(f"    [!] DOM okuma: {e}", flush=True)
-    # 2) RSC / HTML icinde kacmis link: Omur-Usta\/bolum\/12 , Omur-Usta/bolum/12
+        print(f"    [!] DOM: {e}", flush=True)
     if html:
-        for m in re.finditer(r'(?:' + re.escape(slug) + r')[^"\s<>\\]{0,60}?bolum[^"\s<>\\]{0,60}?', html, re.I):
-            ham = m.group(0).replace("\\/", "/").replace("\\u002f", "/")
-            if ".m3u8" in ham.lower() or ".smil" in ham.lower():
-                continue
-            # ham icinden /bolum/NN parcasini cek
-            mm = re.search(r'/bolumler?/(\d+)', ham)
-            if mm:
-                no = int(mm.group(1))
-                if 1 <= no <= 500:
-                    out[no] = f"{BASE}/{slug}/bolum/{no}"
-        # 3) DEBUG: sayfada bolum gecen ilk 5 parcayi goster
-        for i, m in enumerate(re.finditer(r'.{0,60}bolum.{0,60}', html, re.I)):
-            if i >= 5:
-                break
-            print(f"    DEBUG bolum parcasi: ...{m.group(0)[:130]}...", flush=True)
+        # HTML icinde de sadece kendi slug'li linkler
+        for m in re.finditer(r'https?://[^"\s<>\\]*?/' + re.escape(slug) + r'/bolum/\d+[^"\s<>\\]*', html, re.I):
+            u = link_temizle(m.group(0))
+            no = bolum_no_al(u)
+            if no is not None:
+                out[no] = u
+        for m in re.finditer(r'["\'\\](/[^"\'\\]*?/' + re.escape(slug) + r'/bolum/\d+[^"\'\\]*?)["\'\\]', html, re.I):
+            u = link_temizle(m.group(1))
+            no = bolum_no_al(u)
+            if no is not None:
+                out[no] = u
     return out
 
 def logo_bul(html):
@@ -122,26 +110,50 @@ def video_sec(bulunan):
             return u
     return None
 
+def bolum_var_mi(page, url):
+    try:
+        resp = page.goto(url, timeout=45000, wait_until="domcontentloaded")
+        page.wait_for_timeout(2500)
+        if resp and resp.status >= 400:
+            return False
+        if page.url.rstrip("/").lower() == BASE.lower():
+            return False
+        title = ""
+        try:
+            title = page.title() or ""
+        except Exception:
+            pass
+        txt = page.content().lower()
+        if "bolum" in title.lower() or "bölüm" in title.lower():
+            return True
+        if "erbvr" in txt or ".m3u8" in txt or ".smil" in txt or "video" in txt:
+            return True
+        return False
+    except Exception:
+        return False
+
 def video_bul_sayfada(page, bolum_url, bolum_no, slug):
     bulunan = []
+    tum = []
     def on_response(resp):
         try:
             u = resp.url
         except Exception:
             return
+        tum.append(u)
         low = u.lower()
         if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
             if u not in bulunan:
-                print(f"    [NET] {u[:200]}", flush=True)
+                print(f"    [NET] {u[:220]}", flush=True)
                 bulunan.append(u)
-        if "/api" in low or "video" in low:
+        if "/api" in low or "video" in low or "player" in low:
             try:
                 txt = resp.text()
-                if ".m3u8" in txt or "erbvr" in txt:
-                    for m in re.findall(r'https?://[^\s"\'<>\\]+\.m3u8[^\s"\'<>\\]*', txt):
+                if ".m3u8" in txt or "erbvr" in txt or ".smil" in txt:
+                    for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
                         m = m.replace("\\/", "/")
                         if m not in bulunan:
-                            print(f"    [API-JSON] {m[:200]}", flush=True)
+                            print(f"    [API-JSON] {m[:220]}", flush=True)
                             bulunan.append(m)
             except Exception:
                 pass
@@ -155,15 +167,31 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
                 page.wait_for_timeout(1200)
             except Exception:
                 break
+        # iframe var mi? player genelde iframe'de
+        try:
+            frames = page.evaluate("""() => {
+                const o = [];
+                document.querySelectorAll('iframe').forEach(f => o.push(f.src || ''));
+                return o;
+            }""")
+            for f in (frames or []):
+                if f:
+                    print(f"    [IFRAME] {f[:220]}", flush=True)
+        except Exception:
+            pass
         try:
             html = page.content()
-            for k in ["erbvr", ".smil", "PDT", "videoId", "hlssubplaylist", ".m3u8"]:
+            for k in ["erbvr", ".smil", "PDT", "videoId", "hlssubplaylist", ".m3u8", "iframe"]:
                 print(f"    DEBUG html '{k}': {html.count(k)}", flush=True)
             try:
                 with open(f"debug_video_{slug}_{bolum_no}.html", "w", encoding="utf-8") as f:
                     f.write(html)
             except Exception:
                 pass
+            for u in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', html):
+                u = u.replace("\\/", "/")
+                if u not in bulunan:
+                    bulunan.append(u)
         except Exception:
             pass
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
@@ -176,6 +204,9 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
             except Exception:
                 pass
         page.wait_for_timeout(6000)
+        print(f"    DEBUG toplam istek: {len(tum)}", flush=True)
+        for u in tum[:30]:
+            print(f"    [REQ] {u[:180]}", flush=True)
         return video_sec(bulunan)
     except Exception as e:
         print(f"    [!] Video hata B{bolum_no}: {e}", flush=True)
@@ -185,30 +216,6 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
             page.remove_listener("response", on_response)
         except Exception:
             pass
-
-def bolum_var_mi(page, url):
-    try:
-        resp = page.goto(url, timeout=45000, wait_until="domcontentloaded")
-        page.wait_for_timeout(2500)
-        if resp and resp.status >= 400:
-            return False
-        # ana sayfaya dustuyse yok
-        if page.url.rstrip("/").lower() == BASE.lower():
-            return False
-        title = ""
-        try:
-            title = page.title() or ""
-        except Exception:
-            pass
-        txt = page.content().lower()
-        # bolum sayfasinin title'inda genelde "12. Bolum" gecer
-        if "bolum" in title.lower() or "bölüm" in title.lower():
-            return True
-        if "erbvr" in txt or ".m3u8" in txt or ".smil" in txt:
-            return True
-        return False
-    except Exception:
-        return False
 
 def main():
     print("[NOW DIZI]")
@@ -231,24 +238,24 @@ def main():
                             page.wait_for_timeout(1200)
                         except Exception:
                             break
-                    html = page.content()
-                    yeni = bolum_linkleri_dom(page, html, slug)
+                    yeni = bolum_linkleri_dom(page, page.content(), slug)
                     bolumler.update(yeni)
                     print(f"    Toplam: {len(bolumler)} bolum -> {sorted(bolumler.keys())}", flush=True)
                 except Exception as e:
                     print(f"    [!] {e}", flush=True)
-            # Liste 0 ise brute-force
-            if len(bolumler) == 0:
-                print("  [!] Liste bos, brute-force: /bolum/1..50", flush=True)
-                for no in range(1, 51):
-                    url = f"{BASE}/{slug}/bolum/{no}"
-                    if bolum_var_mi(page, url):
-                        print(f"    Bulundu: {no}", flush=True)
-                        bolumler[no] = url
-                    elif bolumler and no - max(bolumler.keys()) >= 5:
-                        print(f"    {no} sonrasi 5 bos, duruluyor", flush=True)
-                        break
-                print(f"  Brute-force: {sorted(bolumler.keys())}", flush=True)
+            # BOSLUK DOLDUR: 1..max arasi eksik numaralari tek tek dene
+            if bolumler:
+                mx = max(bolumler.keys())
+                eksikler = [n for n in range(1, mx + 1) if n not in bolumler]
+                if eksikler:
+                    print(f"  Bosluk doldur: {eksikler}", flush=True)
+                    for no in eksikler:
+                        url = f"{BASE}/{slug}/bolum/{no}"
+                        if bolum_var_mi(page, url):
+                            print(f"    Bulundu: {no}", flush=True)
+                            bolumler[no] = url
+                        else:
+                            print(f"    Yok: {no}", flush=True)
             if not bolumler:
                 continue
             logo = ""
