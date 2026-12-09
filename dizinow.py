@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - GATEWAY CEVABINI YAKALA
+# dizinow.py - NOW TV - PDT KODU ILE GATEWAY
 import re
 import json
 import urllib.request
@@ -56,12 +56,59 @@ def video_sec(bulunan):
     for u in bulunan:
         if ".m3u8" in u.lower():
             return u
+    for u in bulunan:
+        if ".smil" in u.lower():
+            return u
     return None
+
+def pdt_bul(html):
+    # PDT kodu: video: {"id":136398, "video_code":"PDT..."}
+    if not html:
+        return "", ""
+    m = re.search(r'video:\s*\{\s*"id"\s*:\s*(\d+)[^}]*?"video_code"\s*:\s*"([^"]+)"', html)
+    if m:
+        return m.group(1), m.group(2)
+    # alternatif siralamalar
+    m = re.search(r'"video_code"\s*:\s*"(PDT[^"]+)"', html)
+    if m:
+        m2 = re.search(r'"id"\s*:\s*(\d+)', html)
+        return (m2.group(1) if m2 else ""), m.group(1)
+    m = re.search(r'(PDT[A-Z0-9_]+)', html)
+    if m:
+        return "", m.group(1)
+    return "", ""
+
+def jsondan_video_bul(txt, bulunan):
+    # JSON icinde gomulu m3u8 / smil / url bul
+    for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
+        m = m.replace("\\/", "/")
+        if m not in bulunan:
+            bulunan.append(m)
+    # ayri alanlar: "url":"...", "file":"...", "source":"..."
+    try:
+        data = json.loads(txt)
+        def tara(obj):
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    if isinstance(v, str) and (".m3u8" in v or ".smil" in v or "erbvr" in v):
+                        u = v.replace("\\/", "/")
+                        if u.startswith("//"):
+                            u = "https:" + u
+                        if u not in bulunan:
+                            bulunan.append(u)
+                    else:
+                        tara(v)
+            elif isinstance(obj, list):
+                for v in obj:
+                    tara(v)
+        tara(data)
+    except Exception:
+        pass
 
 def bolum_var_mi(page, url, slug, no):
     try:
         resp = page.goto(url, timeout=45000, wait_until="domcontentloaded")
-        page.wait_for_timeout(2500)
+        page.wait_for_timeout(1500)
         if resp and resp.status >= 400:
             return False
         cur = page.url.lower()
@@ -87,90 +134,76 @@ def bolum_var_mi(page, url, slug, no):
 
 def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
     bulunan = []
-    gateway_dosya = f"debug_gateway_{slug}_{bolum_no}.txt"
+    pdt_kod = ["", ""]
+
     def on_response(resp):
         try:
             u = resp.url
         except Exception:
             return
         low = u.lower()
-        # SADECE gateway / events cevabini sakla - video burada
         if "gateway" in low or "/events" in low or "springstreams" in low:
             try:
                 txt = resp.text()
-                print(f"    [GW] {resp.request.method} {u[:160]} -> {resp.status} len={len(txt)}", flush=True)
-                try:
-                    pd = resp.request.post_data or ""
-                except Exception:
-                    pd = ""
-                if pd:
-                    print(f"    [GW-POST] {pd[:1000]}", flush=True)
-                print(f"    [GW-BODY] {txt[:3000]}", flush=True)
-                with open(gateway_dosya, "a", encoding="utf-8") as f:
-                    f.write(f"\n=== {resp.request.method} {u} status={resp.status} ===\nPOST: {pd}\nBODY:\n{txt}\n")
-                # cevap icinde video linki var mi?
-                for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
-                    m = m.replace("\\/", "/")
-                    if m not in bulunan:
-                        print(f"    [GW-VIDEO] {m[:220]}", flush=True)
-                        bulunan.append(m)
-                # token / smil yolu gibi alanlar
-                for anahtar in ["smil", "erbvr", "hlssubplaylist", "token", "url", "file", "source", "stream"]:
-                    if anahtar in txt.lower():
-                        idx = txt.lower().find(anahtar)
-                        print(f"    [GW-KEY {anahtar}] ...{txt[max(0,idx-80):idx+300]}", flush=True)
-            except Exception as e:
-                print(f"    [!] GW okuma hata: {e}", flush=True)
+                # sadece dosyaya yaz, ekrana basma
+                with open(f"debug_gateway_{slug}_{bolum_no}.txt", "a", encoding="utf-8") as f:
+                    f.write(f"\n=== {resp.request.method} {u} status={resp.status} ===\n{txt[:8000]}\n")
+                jsondan_video_bul(txt, bulunan)
+            except Exception:
+                pass
         if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
             if u not in bulunan:
-                print(f"    [NET] {u[:220]}", flush=True)
                 bulunan.append(u)
+
     page.on("response", on_response)
     try:
-        # springstreams.js icini de oku - video URL nasil kuruluyor?
-        try:
-            js = istek("https://www.nowtv.com.tr/js/springstreams.js?v=1.1.344")
-            with open("debug_springstreams.js", "w", encoding="utf-8") as f:
-                f.write(js)
-            for k in ["gateway", "erbvr", "smil", "hlssubplaylist", "PDT", "token", "api/"]:
-                idx = js.lower().find(k.lower())
-                if idx >= 0:
-                    print(f"    [JS {k}] ...{js[max(0,idx-150):idx+400]}", flush=True)
-        except Exception as e:
-            print(f"    [!] JS okuma: {e}", flush=True)
-
         page.goto(bolum_url, timeout=45000, wait_until="domcontentloaded")
-        page.wait_for_timeout(5000)
-        for _ in range(3):
-            try:
-                page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-                page.wait_for_timeout(1200)
-            except Exception:
-                break
+        page.wait_for_timeout(3500)
+
+        # 1. PDT kodunu al - BU ARTIK KULLANILIYOR
         try:
             html = page.content()
-            # PDT kodu HTML'de nerede? cevresi ile yazdir
-            for m in re.finditer(r"PDT[A-Z0-9_]+", html):
-                print(f"    [PDT] ...{html[max(0,m.start()-200):m.end()+200]}", flush=True)
-                break
-            # data-* video alanlari var mi?
-            for m in re.finditer(r'data-[a-zA-Z-]*video[^>]{0,200}|data-[a-zA-Z-]*source[^>]{0,200}|data-[a-zA-Z-]*file[^>]{0,200}', html, re.I):
-                print(f"    [DATA] {m.group(0)[:300]}", flush=True)
-                break
+            vid_id, vid_code = pdt_bul(html)
+            if vid_code:
+                pdt_kod[0] = vid_id
+                pdt_kod[1] = vid_code
+                print(f"    [PDT] id={vid_id} code={vid_code[:40]}...", flush=True)
             with open(f"debug_video_{slug}_{bolum_no}.html", "w", encoding="utf-8") as f:
                 f.write(html)
         except Exception:
             pass
+
+        # 2. Play'e bas
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
                     "button[aria-label*=Oynat]", "button[aria-label*=Play]",
                     ".player", ".video-player", "video"]:
             try:
                 page.click(sel, timeout=1200)
-                page.wait_for_timeout(2500)
+                page.wait_for_timeout(2000)
                 break
             except Exception:
                 pass
-        page.wait_for_timeout(8000)
+
+        page.wait_for_timeout(6000)
+
+        # 3. Network'den bulunamadiysa, PDT ile gateway'i sayfa icinden tetikle
+        if not video_sec(bulunan) and pdt_kod[1]:
+            print(f"    [GATEWAY-RETRY] PDT ile tekrar deneniyor", flush=True)
+            try:
+                page.evaluate("""(code, vid) => {
+                    try {
+                        if (window.SpringStreams && window.SpringStreams.play) {
+                            window.SpringStreams.play(code);
+                        }
+                        // NOW player genelde bu sekilde cagirilir
+                        var ev = new CustomEvent('playVideo', {detail: {video_code: code, video_id: vid}});
+                        document.dispatchEvent(ev);
+                    } catch(e) {}
+                }""", pdt_kod[1], pdt_kod[0])
+                page.wait_for_timeout(6000)
+            except Exception as e:
+                print(f"    [!] Gateway retry hata: {e}", flush=True)
+
         return video_sec(bulunan)
     except Exception as e:
         print(f"    [!] Video hata B{bolum_no}: {e}", flush=True)
@@ -193,7 +226,7 @@ def main():
             bolumler = {}
             try:
                 page.goto(f"{BASE}/{slug}/bolumler", timeout=45000, wait_until="domcontentloaded")
-                page.wait_for_timeout(3500)
+                page.wait_for_timeout(3000)
                 hrefs = page.evaluate("() => Array.from(document.querySelectorAll('a')).map(a => a.getAttribute('href') || '')")
                 for h in (hrefs or []):
                     u = link_temizle(h)
@@ -231,7 +264,7 @@ def main():
             if not logo:
                 try:
                     page.goto(f"{BASE}/{slug}", timeout=30000, wait_until="domcontentloaded")
-                    page.wait_for_timeout(3000)
+                    page.wait_for_timeout(2500)
                     logo = logo_bul(page.content())
                 except Exception:
                     pass
