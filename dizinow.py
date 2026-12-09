@@ -4,16 +4,16 @@
 # OMUR USTA + YERALTI
 #
 # GERCEK YAYIN YAKALAMA:
-#   tdywsbbzdx.erbvr.com
+#   erbvr.com
 #   playlist.m3u8
 #   hlssubplaylist-*.m3u8
 #
-# CIKTILAR:
-#   dizinow.m3u
+# DEBUG:
 #   debug_springstreams.js
 #   debug_springstreams_ozet.txt
 #   debug_network_*.txt
 #   debug_page_*.html
+#   debug_player_elements.txt
 #
 # Python 3 + Playwright
 # ==========================================================
@@ -149,7 +149,6 @@ def pdt_bul(html):
 
     if m:
         kod = m.group(1)
-
         id_m = re.search(r'"id"\s*:\s*(\d+)', html)
 
         return (
@@ -175,11 +174,9 @@ def yayin_adresi_mi(url):
 
     low = url.lower()
 
-    # Reklam ve diger CDN adreslerini alma.
     if "erbvr.com" not in low:
         return False
 
-    # Yalnizca NOW TV yayin listelerini al.
     if ".m3u8" not in low and ".smil" not in low:
         return False
 
@@ -187,7 +184,7 @@ def yayin_adresi_mi(url):
 
 
 def video_sec(adresler):
-    # 1. Oncelik: Gercek alt HLS listesi
+    # 1. Gercek alt HLS listesi
     for url in adresler:
         low = url.lower()
 
@@ -198,7 +195,7 @@ def video_sec(adresler):
         ):
             return url
 
-    # 2. Oncelik: Gercek ana HLS listesi
+    # 2. Ana HLS listesi
     for url in adresler:
         low = url.lower()
 
@@ -209,7 +206,7 @@ def video_sec(adresler):
         ):
             return url
 
-    # 3. Son care: SMIL
+    # 3. SMIL
     for url in adresler:
         low = url.lower()
 
@@ -365,10 +362,87 @@ def bolum_var_mi(page, url, slug, no):
 
 
 # ----------------------------------------------------------
+# PLAYER ELEMENTLERINI KAYDET
+# ----------------------------------------------------------
+
+def player_elementlerini_kaydet(page):
+    try:
+        butonlar = page.locator("button").evaluate_all("""
+            els => els.map(e => ({
+                text: (e.innerText || '').trim(),
+                aria: e.getAttribute('aria-label'),
+                title: e.title,
+                cls: String(e.className)
+            }))
+        """)
+
+        dosyaya_yaz(
+            "debug_player_elements.txt",
+            "[BUTTONLAR]\n" +
+            json.dumps(
+                butonlar,
+                ensure_ascii=False,
+                indent=2
+            )
+        )
+
+        iframe_listesi = page.locator("iframe").evaluate_all("""
+            els => els.map(e => ({
+                src: e.src,
+                title: e.title,
+                cls: String(e.className)
+            }))
+        """)
+
+        dosyaya_yaz(
+            "debug_player_elements.txt",
+            "[IFRAME]\n" +
+            json.dumps(
+                iframe_listesi,
+                ensure_ascii=False,
+                indent=2
+            )
+        )
+
+        video_listesi = page.locator("video").evaluate_all("""
+            els => els.map(e => ({
+                src: e.src,
+                poster: e.poster,
+                paused: e.paused,
+                readyState: e.readyState,
+                cls: String(e.className)
+            }))
+        """)
+
+        dosyaya_yaz(
+            "debug_player_elements.txt",
+            "[VIDEO]\n" +
+            json.dumps(
+                video_listesi,
+                ensure_ascii=False,
+                indent=2
+            )
+        )
+
+        log(
+            f"    [PLAYER ELEMENT] "
+            f"Buton={len(butonlar)} "
+            f"Iframe={len(iframe_listesi)} "
+            f"Video={len(video_listesi)}"
+        )
+
+    except Exception as e:
+        log(f"    [PLAYER DEBUG HATA] {e}")
+
+
+# ----------------------------------------------------------
 # OYNATICIYI BASLAT
 # ----------------------------------------------------------
 
 def oynaticiyi_baslat(page):
+    # Önce gerçek player elementlerini kaydet.
+    player_elementlerini_kaydet(page)
+
     seciciler = [
         ".vjs-big-play-button",
         ".play-button",
@@ -376,8 +450,6 @@ def oynaticiyi_baslat(page):
         "button[aria-label*=Play]",
         "[class*=play-button]",
         "[class*=PlayButton]",
-        ".video-player",
-        ".player",
         "video",
     ]
 
@@ -397,8 +469,7 @@ def oynaticiyi_baslat(page):
         except Exception:
             continue
 
-    # Video elementlerini sessiz oynatmayi dene.
-    # Tarayici izin verirse player kaynak istegini baslatir.
+    # Video elementlerini oynatmayi dene.
     try:
         sonuc = page.evaluate("""
             async () => {
@@ -423,9 +494,16 @@ def oynaticiyi_baslat(page):
                         sonuc.push({
                             width: video.videoWidth,
                             height: video.videoHeight,
-                            paused: video.paused
+                            paused: video.paused,
+                            readyState: video.readyState,
+                            src: video.currentSrc || video.src
                         });
-                    } catch (e) {}
+
+                    } catch (e) {
+                        sonuc.push({
+                            error: String(e)
+                        });
+                    }
                 }
 
                 return sonuc;
@@ -435,8 +513,18 @@ def oynaticiyi_baslat(page):
         if sonuc:
             log(f"    [VIDEO ELEMENT] {sonuc}")
 
-    except Exception:
-        pass
+            dosyaya_yaz(
+                "debug_player_elements.txt",
+                "[PLAY SONUCU]\n" +
+                json.dumps(
+                    sonuc,
+                    ensure_ascii=False,
+                    indent=2
+                )
+            )
+
+    except Exception as e:
+        log(f"    [VIDEO PLAY HATA] {e}")
 
 
 # ----------------------------------------------------------
@@ -460,11 +548,14 @@ def video_bul_sayfada(
         f"debug_network_{slug}_{bolum_no}.txt"
     )
 
-    # Eski debug dosyasina yeni deneme basligi ekle.
     dosyaya_yaz(
         network_debug,
         "\n\n========== YENI TARAMA =========="
     )
+
+    # ------------------------------------------------------
+    # ADRES EKLE
+    # ------------------------------------------------------
 
     def adres_ekle(url, kaynak):
         if not yayin_adresi_mi(url):
@@ -491,29 +582,28 @@ def video_bul_sayfada(
         try:
             url = request.url
             low = url.lower()
+            kaynak = request.resource_type
 
-            # Gercek yayin istegini yakala.
             if yayin_adresi_mi(url):
                 adres_ekle(url, "VIDEO REQUEST")
 
-            # Oynatici ve kaynak isteklerini debug icin kaydet.
-            elif any(x in low for x in [
-                "gateway",
-                "video_code",
-                "player",
-                "manifest",
-                "stream",
-                "merlincdn",
-                "erbvr"
-            ]):
+            # Önemli ağ isteklerini kaydet.
+            if kaynak in (
+                "document",
+                "script",
+                "xhr",
+                "fetch",
+                "media"
+            ):
                 kayit = (
-                    f"\n{request.method} {url}\n"
+                    f"\n[{kaynak.upper()}] "
+                    f"{request.method} {url}\n"
                 )
 
                 if request.post_data:
                     kayit += (
                         f"POST DATA:\n"
-                        f"{request.post_data}\n"
+                        f"{request.post_data[:5000]}\n"
                     )
 
                 dosyaya_yaz(
@@ -521,8 +611,11 @@ def video_bul_sayfada(
                     kayit
                 )
 
-        except Exception:
-            pass
+        except Exception as e:
+            dosyaya_yaz(
+                network_debug,
+                f"[REQUEST DEBUG HATA] {e}"
+            )
 
     # ------------------------------------------------------
     # AG YANIT DINLEYICISI
@@ -531,17 +624,40 @@ def video_bul_sayfada(
     def on_response(response):
         try:
             url = response.url
+            request = response.request
 
             if yayin_adresi_mi(url):
                 adres_ekle(url, "VIDEO RESPONSE")
 
-                log(
-                    f"    [VIDEO HTTP] "
-                    f"{response.status}"
+            if request.resource_type in (
+                "document",
+                "script",
+                "xhr",
+                "fetch",
+                "media"
+            ):
+                try:
+                    content_type = response.headers.get(
+                        "content-type", ""
+                    )
+                except Exception:
+                    content_type = ""
+
+                dosyaya_yaz(
+                    network_debug,
+                    (
+                        f"\n[RESPONSE] "
+                        f"{response.status} "
+                        f"[{request.resource_type}] "
+                        f"{content_type}\n{url}\n"
+                    )
                 )
 
-        except Exception:
-            pass
+        except Exception as e:
+            dosyaya_yaz(
+                network_debug,
+                f"[RESPONSE DEBUG HATA] {e}"
+            )
 
     page.on("request", on_request)
     page.on("response", on_response)
@@ -575,41 +691,67 @@ def video_bul_sayfada(
                     f"    [PDT] ID={video_id} "
                     f"KOD={video_code}"
                 )
+            else:
+                log("    [PDT] Video kodu bulunamadi")
 
         except Exception as e:
             log(f"    [PDT HATA] {e}")
 
-        # Oynaticiyi baslat.
+        # Player elementlerini ve butonlari kaydet.
         oynaticiyi_baslat(page)
 
-        # Bazi oynaticilar iframe icinde olabilir.
+        # Iframe içindeki oynaticilari incele.
         try:
             for frame in page.frames:
                 if frame == page.main_frame:
                     continue
 
-                for selector in [
-                    ".vjs-big-play-button",
-                    ".play-button",
-                    "video",
-                    "button[aria-label*=Play]",
-                ]:
-                    try:
-                        element = frame.locator(selector).first
+                try:
+                    frame_bilgi = {
+                        "url": frame.url,
+                        "name": frame.name
+                    }
 
-                        if element.count() > 0:
-                            element.click(
-                                timeout=1500,
-                                force=True
-                            )
+                    dosyaya_yaz(
+                        "debug_player_elements.txt",
+                        "[FRAME]\n" +
+                        json.dumps(
+                            frame_bilgi,
+                            ensure_ascii=False
+                        )
+                    )
 
-                            log(
-                                f"    [IFRAME PLAYER] "
-                                f"{selector}"
-                            )
+                    for selector in [
+                        ".vjs-big-play-button",
+                        ".play-button",
+                        "button[aria-label*=Play]",
+                        "button[aria-label*=Oynat]",
+                        "video",
+                    ]:
+                        try:
+                            element = frame.locator(
+                                selector
+                            ).first
 
-                    except Exception:
-                        continue
+                            if (
+                                element.count() > 0
+                                and element.is_visible()
+                            ):
+                                element.click(
+                                    timeout=2000,
+                                    force=True
+                                )
+
+                                log(
+                                    f"    [IFRAME PLAYER] "
+                                    f"{selector}"
+                                )
+
+                        except Exception:
+                            continue
+
+                except Exception:
+                    continue
 
         except Exception:
             pass
@@ -628,11 +770,10 @@ def video_bul_sayfada(
             if video_sec(bulunan):
                 break
 
-            # Bazi playerlar ilk tiklamadan sonra yuklenir.
             if tur == 2:
                 oynaticiyi_baslat(page)
 
-        # Performance kaynaklarini da tara.
+        # Performance kaynaklarini tara.
         try:
             resources = page.evaluate("""
                 () => performance
@@ -648,6 +789,9 @@ def video_bul_sayfada(
 
         except Exception as e:
             log(f"    [PERFORMANCE HATA] {e}")
+
+        # Son player element durumunu da kaydet.
+        player_elementlerini_kaydet(page)
 
         # Sonuc.
         video = video_sec(bulunan)
@@ -718,21 +862,7 @@ def main():
             }
         )
 
-        # Video otomatik oynatma denemesi icin.
-        context.add_init_script("""
-            Object.defineProperty(
-                HTMLMediaElement.prototype,
-                'muted',
-                {
-                    configurable: true,
-                    get() {
-                        return true;
-                    },
-                    set() {}
-                }
-            );
-        """)
-
+        # Muted prototipine müdahale YOK.
         page = context.new_page()
 
         for ad, slug, liste_url in DIZILER:
