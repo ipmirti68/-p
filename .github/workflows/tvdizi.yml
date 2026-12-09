@@ -1,3 +1,4 @@
+
 name: TV DIZI GUNCELLE
 
 on:
@@ -12,7 +13,11 @@ jobs:
   guncelle:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+
     steps:
+      # ==========================================
+      # KODLARI CEK
+      # ==========================================
       - name: Kodu cek
         uses: actions/checkout@v4
         with:
@@ -25,6 +30,9 @@ jobs:
           git fetch origin main
           git pull --rebase origin main || git reset --hard origin/main
 
+      # ==========================================
+      # PYTHON VE PLAYWRIGHT
+      # ==========================================
       - name: Python kur
         uses: actions/setup-python@v5
         with:
@@ -36,10 +44,26 @@ jobs:
           pip install requests playwright
           playwright install --with-deps chromium
 
-             # --- NOW ---
+      # ==========================================
+      # NOW TV
+      # ==========================================
       - name: NOW dizileri cek
         continue-on-error: true
-        run: python dizinow.py || echo "NOW HATA"
+        run: |
+          python dizinow.py || echo "NOW HATA"
+
+      # NOW DEBUG DOSYALARINI ZIP OLARAK SAKLA
+      - name: NOW debug dosyalarini yukle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nowtv-debug
+          path: |
+            debug_*
+            dizinow.m3u
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: NOW kaydet
         if: always()
         run: |
@@ -47,13 +71,15 @@ jobs:
           git diff --cached --quiet || git commit -m "NOW guncellendi"
           git pull --rebase origin main || true
           git push origin main || true
-      
 
-          
-      # --- Show ---
+      # ==========================================
+      # SHOW TV
+      # ==========================================
       - name: Show dizileri cek
         continue-on-error: true
-        run: python dizishow.py || echo "SHOW HATA"
+        run: |
+          python dizishow.py || echo "SHOW HATA"
+
       - name: Show kaydet
         if: always()
         run: |
@@ -62,12 +88,14 @@ jobs:
           git pull --rebase origin main || true
           git push origin main || true
 
-    
-      
-      # --- TRT1 ---
+      # ==========================================
+      # TRT 1
+      # ==========================================
       - name: TRT1 dizileri cek
         continue-on-error: true
-        run: python dizitrt.py || echo "TRT HATA"
+        run: |
+          python dizitrt.py || echo "TRT HATA"
+
       - name: TRT1 kaydet
         if: always()
         run: |
@@ -76,10 +104,14 @@ jobs:
           git pull --rebase origin main || true
           git push origin main || true
 
-      # --- Star ---
+      # ==========================================
+      # STAR TV
+      # ==========================================
       - name: Star dizileri cek
         continue-on-error: true
-        run: python dizistar.py || echo "STAR HATA"
+        run: |
+          python dizistar.py || echo "STAR HATA"
+
       - name: Star kaydet
         if: always()
         run: |
@@ -88,24 +120,30 @@ jobs:
           git pull --rebase origin main || true
           git push origin main || true
 
- 
-
-      # ----Kanal D ---
+      # ==========================================
+      # KANAL D
+      # ==========================================
       - name: Kanal D dizileri cek
         continue-on-error: true
-        run: python dizikanald.py || echo "KANALD HATA"
+        run: |
+          python dizikanald.py || echo "KANALD HATA"
+
       - name: Kanal D kaydet
         if: always()
         run: |
           git add dizikanald.m3u 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "【entity-Kanal D¦canonical_name=Kanal D】 guncellendi"
+          git diff --cached --quiet || git commit -m "Kanal D guncellendi"
           git pull --rebase origin main || true
           git push origin main || true
 
-      # --- ATV ---
+      # ==========================================
+      # ATV
+      # ==========================================
       - name: ATV dizileri cek
         continue-on-error: true
-        run: python diziatv.py || echo "ATV HATA"
+        run: |
+          python diziatv.py || echo "ATV HATA"
+
       - name: ATV kaydet
         if: always()
         run: |
@@ -113,4 +151,3 @@ jobs:
           git diff --cached --quiet || git commit -m "ATV guncellendi"
           git pull --rebase origin main || true
           git push origin main || true
-
