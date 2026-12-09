@@ -203,7 +203,7 @@ def normalize(s):
     s = re.sub(r"\s+"," ",s).strip()
     return s
 
-SINEMA_WANTED_RAW = ["IMDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"]
+SINEMA_WANTED_RAW = ["IMDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010","ANIMASYON  COCUK","BOLLYWOOD"]
 def norm_sinema(s):
     return re.sub(r'[^a-z0-9çğıöşü]+','',(s or "").lower())
 SINEMA_WANTED = {norm_sinema(x): x for x in SINEMA_WANTED_RAW}
@@ -320,7 +320,7 @@ def hedefe_uyarla(rec,cfg):
         _g = grup_bul(rec).strip()
         _clean = SINEMA_WANTED.get(norm_sinema(_g), _g)
         _clean = re.sub(r"\s+"," ",_clean).strip()
-        if "FILM" not in _clean.upper(): _clean = f"FILM - {_clean}"
+        if "FILM" not in _clean.upper(): _clean = f"FILM | {_clean}"
         cfg = dict(cfg); cfg["hedef_grup"] = f"🔲◆ {_clean} ⭕"; cfg["_sinema_tvg_type"]=True
     if cfg.get("grup_onek"):
         _g = grup_bul(rec).strip()
