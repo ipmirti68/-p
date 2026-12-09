@@ -2,24 +2,13 @@ from playwright.sync_api import sync_playwright
 import re
 import os
 import codecs
-import shutil
 import requests
 
-# EKSTRA KENDİ DOSYASI - ANA LİSTE DEĞİL
+# MIRTI68 - v11 - ILK EKLEME + GUNCELLEME
+# OUTPUT_FILE = ana liste. Baska dosyaya dokunmaz.
 OUTPUT_FILE = "mirti68.m3u"
 GROUP = "🟨◆  ULUSAL⭕"
 LOGO_BASE = "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/"
-
-# ==================================================
-# MIRTI68 EKSTRA - v10
-# ANA LİSTEYE DOKUNMUYOR - SADECE mirti68_ekstra.m3u
-# KENDİ GRUBUM EN BAŞTA
-# SADECE KENDİ MARKER'IMI GÜNCELLE - YERİNDE
-# İSİMLE EŞLEŞME YOK - BAŞKA KANAL ASLA SİLİNMEZ
-# GÜNCELLEMEDE YENİ KANAL EKLENMEZ
-# URL ALINAMAZSA MEVCUT URL KORUNUR
-# BAŞKA KAYDIN EPG / EXTINF / SIRASINA DOKUNULMAZ
-# ==================================================
 
 MC_REFERANS = "https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceutv/wowza4/live/mc2/chunklist.m3u8"
 
@@ -155,10 +144,17 @@ CHANNELS = {
 }
 
 def temizle(text):
-    return re.sub(r'\s+', ' ', text or '').strip()
+    return re.sub(r"\s+", " ", text or "").strip()
 
 def normalize_marker(text):
-    return re.sub(r'\s+', '', (text or '').strip().upper())
+    return re.sub(r"\s+", "", (text or "").strip().upper())
+
+def normalize_grup(text):
+    # Sadece harf + rakam karsilastir, emoji / bosluk / sembol yoksay
+    t = (text or "").upper()
+    t = re.sub(r"[^A-Z0-9]", "", t)
+    t = t.replace("ULUSALHD", "ULUSAL")
+    return t
 
 def extinf_satiri(line):
     return line.lstrip().startswith("#EXTINF:")
@@ -172,9 +168,9 @@ def url_satiri(line):
 def grup_bul(record):
     for line in record:
         if extinf_satiri(line):
-            match = re.search(r'group-title="([^"]*)"', line)
-            if match:
-                return match.group(1)
+            m = re.search(r'group-title="([^"]*)"', line)
+            if m:
+                return m.group(1)
     return ""
 
 def marker_bul(record):
@@ -184,7 +180,7 @@ def marker_bul(record):
     return None
 
 def kayit_sayisi(records):
-    return sum(1 for record in records if any(extinf_satiri(line) for line in record))
+    return sum(1 for r in records if any(extinf_satiri(x) for x in r))
 
 def teyit_et(url, referer):
     if not url:
@@ -195,17 +191,17 @@ def teyit_et(url, referer):
     }
     try:
         r = requests.get(url, headers=hh, timeout=12)
-        print(f"  TEYİT: {url[:80]} -> HTTP {r.status_code}", flush=True)
+        print(f"  TEYIT: {url[:80]} -> HTTP {r.status_code}", flush=True)
         if r.status_code == 200 and "#EXTM3U" in r.text[:2000]:
-            print("  TEYİT OK", flush=True)
+            print("  TEYIT OK", flush=True)
             return True
         if r.status_code in (403, 302) and len(r.text) > 100:
-            print("  TEYİT OK (403 ama içerik var)", flush=True)
+            print("  TEYIT OK (403 ama icerik var)", flush=True)
             return True
-        print("  TEYİT BAŞARISIZ", flush=True)
+        print("  TEYIT BASARISIZ", flush=True)
         return False
     except Exception as e:
-        print("  TEYİT HATA:", e, flush=True)
+        print("  TEYIT HATA:", e, flush=True)
         return False
 
 def mc_link_bul():
@@ -213,7 +209,7 @@ def mc_link_bul():
     if teyit_et(MC_REFERANS, "https://mctv.live/"):
         print("MC: referans teyit edildi", flush=True)
         return MC_REFERANS
-    print("MC: referans olmadı, siteden aynı kalıpta yenisi aranıyor...", flush=True)
+    print("MC: referans olmadi, siteden ayni kalipta yenisi araniyor...", flush=True)
     try:
         r = requests.get("https://mctv.live/", headers={"User-Agent": "Mozilla/5.0", "Referer": "https://mctv.live/"}, timeout=15)
         for pat in [
@@ -271,21 +267,10 @@ def dosyayi_oku():
         raise ValueError("M3U basligi bulunamadi!")
     return (baslik, records, "utf-8-sig" if bom else "utf-8", newline)
 
-# --- SADECE MARKER KİMLİKTİR ---
-# İsimle eşleşme tamamen kaldırıldı. Marker yoksa o kayıt benim değil,
-# dokunulmaz, silinmez, taşınmaz.
 def benim_kayitlarimi_bul(records, marker):
     hedef = normalize_marker(marker)
     return [idx for idx, record in enumerate(records)
             if marker_bul(record) and normalize_marker(marker_bul(record)) == hedef]
-
-def eski_url_bul(record):
-    if not record:
-        return None
-    for line in reversed(record):
-        if url_satiri(line):
-            return line.strip()
-    return None
 
 def get_link(page_url, keyword):
     found = []
@@ -353,64 +338,73 @@ def link_al(name, info):
         for u in info["direct_list"]:
             if teyit_et(u, info.get("referer")):
                 return u
-        print(f"  Direct teyit olmadı, Playwright deneniyor: {name}")
+        print(f"  Direct teyit olmadi, Playwright deneniyor: {name}")
     return get_link(info["page"], info["keyword"])
+
+def yeni_kayit_olustur(name, info, url):
+    # Sadece kendi marker + kendi EXTINF. Baska kayda dokunmaz.
+    isim = temizle(name)
+    extinf = f'#EXTINF:-1 tvg-id="" tvg-name="{isim}" tvg-logo="{info["logo"]}" group-title="{GROUP}",{isim}'
+    return [info["marker"], extinf, url]
 
 def main():
     print("=" * 55)
-    print(" MIRTI68 EKSTRA v10 - SADECE KENDİ MARKER'IM")
-    print(" ANA LİSTEYE DOKUNMUYOR")
-    print(" GÜNCELLEMEDE YENİ KANAL EKLENMEZ")
+    print(" MIRTI68 v11 - ILK EKLEME + GUNCELLEME")
+    print(" SADECE KENDI MARKERIM")
     print("=" * 55)
     baslik, records, encoding, newline = dosyayi_oku()
     eski_toplam = kayit_sayisi(records)
-    print(f"[BILGI] Ekstra mevcut kayit: {eski_toplam}")
+    print(f"[BILGI] Mevcut kayit: {eski_toplam}")
     print(f"[BILGI] Hedef: {OUTPUT_FILE} / {GROUP}")
 
-    # 1. ÖNCE KENDİ KAYITLARIMI TESPİT ET - SADECE MARKER
-    # Marker yoksa bu kanal daha önce benim tarafımdan eklenmemiş demektir,
-    # güncelleme modunda eklenmez, atlanır.
-    kendi_indexler = {}  # marker -> [indexler]
+    # 1. TESPIT: var olanlar + ilk defa eklenecekler
+    kendi_indexler = {}
+    eksik_isimler = []
     for name, info in CHANNELS.items():
         idxs = benim_kayitlarimi_bul(records, info["marker"])
         if idxs:
             kendi_indexler[name] = idxs
         else:
-            print(f"[ATLANDI - YENİ EKLENMEZ] {name} - marker bulunamadı, güncelleme modunda eklenmiyor")
+            eksik_isimler.append(name)
+            print(f"[ILK EKLEME] {name} - marker yok, eklenecek")
 
-    if not kendi_indexler:
-        print("\nGÜNCELLENECEK KENDİ KAYDIM YOK. DOSYAYA DOKUNULMADI.")
-        return
-
-    # 2. SADECE VAR OLAN KENDİ KAYITLARIM İÇİN URL ARA
+    # 2. URL TOPLA: hem guncelleme hem ilk ekleme icin
+    yeni_urller = {}
     guncellenen = 0
     korunan = 0
-    # index -> yeni url (yeni url yoksa None = eski url koru)
-    yeni_urller = {}
-    for name, idxs in kendi_indexler.items():
+    eklenecek_kayitlar = []
+    eklenemeyen = 0
+
+    for name in list(kendi_indexler.keys()) + eksik_isimler:
         info = CHANNELS[name]
         print("\n" + "-" * 45)
         print(f"KANAL: {name}")
         url = link_al(name, info)
         if url:
-            print(f"[YENİ URL] {url[:100]}")
+            print(f"[URL] {url[:100]}")
             yeni_urller[name] = url
-            guncellenen += 1
+            if name in eksik_isimler:
+                eklenecek_kayitlar.append(yeni_kayit_olustur(name, info, url))
+            else:
+                guncellenen += 1
         else:
-            print("[URL ALINAMADI - MEVCUT URL KORUNUYOR]")
+            print("[URL ALINAMADI - ATLANIYOR / MEVCUT KORUNUYOR]")
             yeni_urller[name] = None
-            korunan += 1
+            if name in eksik_isimler:
+                eklenemeyen += 1
+            else:
+                korunan += 1
 
-    # 3. YERİNDE GÜNCELLE: SADECE URL SATIRINI DEĞİŞTİR
-    # EXTINF / EPG / logo / catchup / EXTVLCOPT satırına dokunma.
-    # Kendi kaydım bile olsa EXTINF aynen kalır.
+    if not kendi_indexler and not eklenecek_kayitlar:
+        print("\nEKLENECEK / GUNCELLENECEK KAYIT YOK. DOSYAYA DOKUNULMADI.")
+        return
+
+    # 3. YERINDE GUNCELLE: sadece URL satiri
     yeni_records = [list(r) for r in records]
     for name, idxs in kendi_indexler.items():
         yeni_url = yeni_urller.get(name)
         if not yeni_url:
             continue
-        # Aynı marker'dan birden fazla varsa hepsinin URL'si aynı yenisiyle değişir,
-        # hiçbiri silinmez - tekrar oluşmaz çünkü zaten aynı marker'dı.
         for idx in idxs:
             rec = yeni_records[idx]
             for i, line in enumerate(rec):
@@ -418,36 +412,60 @@ def main():
                     rec[i] = yeni_url
                     break
 
-    # 4. SIRALAMA: KENDİ GRUBUM EN BAŞTA, DİĞERLERİ YERİNDE
-    # Kendi kayıtlarım CHANNELS sırasıyla en başa alınır.
-    # Diğer kayıtların sırası, içeriği, EPG'si hiç değişmez.
-    kendi_set = set()
-    for idxs in kendi_indexler.values():
-        kendi_set.update(idxs)
-    kendi_sirali = []
+    # 4. ILK EKLEME: grubun sonuna ekle
+    if eklenecek_kayitlar:
+        hedef_norm = normalize_grup(GROUP)
+        son_grup_idx = -1
+        for i, rec in enumerate(yeni_records):
+            if normalize_grup(grup_bul(rec)) == hedef_norm:
+                son_grup_idx = i
+        # Kendi kayitlarim en basta toplanacak, o yuzden once ekle sonra sirala
+        if son_grup_idx >= 0:
+            pos = son_grup_idx + 1
+            for j, yeni_rec in enumerate(eklenecek_kayitlar):
+                yeni_records.insert(pos + j, yeni_rec)
+        else:
+            # Grup hic yoksa en basa
+            for j, yeni_rec in enumerate(eklenecek_kayitlar):
+                yeni_records.insert(j, yeni_rec)
+        # Eklendikten sonra indexler kaydi, guncelleme zaten yapildi, sorun yok
+
+    # 5. SIRALAMA: kendi kayitlarim CHANNELS sirasiyla en basta, digerleri yerinde
+    # Not: yeni eklenenler de kendi kaydim sayilir, onlar da basa gelir.
+    # Once tum kendi kayitlarini topla (marker ile bul, index kaymasina takilmamak icin)
+    kendi_records_sirali = []
+    kalan = []
+    kullanilan_marker = set()
     for name in CHANNELS.keys():
-        if name in kendi_indexler:
-            for idx in kendi_indexler[name]:
-                kendi_sirali.append(yeni_records[idx])
-    digerler = [yeni_records[i] for i in range(len(yeni_records)) if i not in kendi_set]
-    son_records = kendi_sirali + digerler
+        marker = CHANNELS[name]["marker"]
+        for rec in yeni_records:
+            if marker_bul(rec) and normalize_marker(marker_bul(rec)) == normalize_marker(marker):
+                if id(rec) not in [id(x) for x in kendi_records_sirali]:
+                    kendi_records_sirali.append(rec)
+                    kullanilan_marker.add(id(rec))
+    for rec in yeni_records:
+        if id(rec) not in [id(x) for x in kendi_records_sirali]:
+            kalan.append(rec)
+    son_records = kendi_records_sirali + kalan
 
     yeni_toplam = kayit_sayisi(son_records)
+    eklenen_sayi = len(eklenecek_kayitlar)
     print("\n[GUVENLIK KONTROLU]")
     print(f"Eski toplam      : {eski_toplam}")
     print(f"Yeni toplam      : {yeni_toplam}")
-    print(f"URL güncellenen  : {guncellenen}")
+    print(f"URL guncellenen  : {guncellenen}")
     print(f"URL korunan     : {korunan}")
-    print(f"Yeni eklenen    : 0 (güncellemede ekleme kapalı)")
+    print(f"Yeni eklenen    : {eklenen_sayi}")
+    print(f"Eklenemeyen     : {eklenemeyen}")
     print(f"Silinen         : 0")
 
-    if yeni_toplam != eski_toplam:
-        print("\n[GUVENLIK HATASI] Sayı tutmadı. DOSYAYA DOKUNULMADI.")
+    if yeni_toplam != eski_toplam + eklenen_sayi:
+        print("\n[GUVENLIK HATASI] Sayi tutmadi. DOSYAYA DOKUNULMADI.")
         return
 
     temp_file = OUTPUT_FILE + ".tmp"
     try:
-        sonuc = list(baslik)  # Başlık / EPG satırı aynen korunur
+        sonuc = list(baslik)
         for record in son_records:
             sonuc.extend(record)
         yeni_metin = newline.join(sonuc) + newline
@@ -468,14 +486,14 @@ def main():
         return
 
     print("\n" + "=" * 55)
-    print("          EKSTRA GUNCELLEME TAMAMLANDI")
+    print("          GUNCELLEME + ILK EKLEME TAMAMLANDI")
     print("=" * 55)
     print(f"Onceki toplam        : {eski_toplam}")
     print(f"Yeni toplam          : {gercek_sayi}")
-    print(f"URL güncellenen      : {guncellenen}")
+    print(f"URL guncellenen      : {guncellenen}")
     print(f"URL korunan          : {korunan}")
+    print(f"Yeni eklenen        : {eklenen_sayi}")
     print(f"DOSYA : {OUTPUT_FILE}")
-    print("ANA LISTE : mirti68.m3u - DOKUNULMADI")
     print("=" * 55)
 
 if __name__ == "__main__":
