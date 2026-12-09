@@ -7,7 +7,7 @@ TIMEOUT = 30
 AKTARIMLAR = [
     {
         "kaynak_url": "https://raw.githubusercontent.com/GitLatte/patr0n/refs/heads/site/lists/power-sinema.m3u",
-        "kaynak_gruplar": ["【entity-IMDb¦canonical_name=IMDb】 Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"],
+        "kaynak_gruplar": ["MDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"],
         "kaynak_grup": "",
         "aranacak": "",
         "hedef_grup": "",
@@ -71,7 +71,7 @@ AKTARIMLAR = [
         "kaynak_url": "https://raw.githubusercontent.com/zezo81795-cell/IO/refs/heads/main/BEIN2027",
         "kaynak_grup": "",
         "aranacak": "",
-        "hedef_grup": "🟩◆  【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🇸🇦⚽",
+        "hedef_grup": "🟩◆  beIN SPORTS 🇸🇦⚽",
         "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMdgjhAZWgL9hCPlRfE-gpDFyeCeXp9NNrHNVL8Fi5Fw&s=10",
         "ek_kod": "⭕",
         "grup_onek": True,
@@ -80,7 +80,7 @@ AKTARIMLAR = [
         "kaynak_url": "https://raw.githubusercontent.com/raid35/bein/main/tod.m3u",
         "kaynak_grup": "",
         "aranacak": "",
-        "hedef_grup": "🟩◆  【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🇸🇦⚽",
+        "hedef_grup": "🟩◆  beIN SPORTS 🇸🇦⚽",
         "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMdgjhAZWgL9hCPlRfE-gpDFyeCeXp9NNrHNVL8Fi5Fw&s=10",
         "ek_kod": "⭕",
         "grup_onek": True,
