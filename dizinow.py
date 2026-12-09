@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - PDT KODU ILE GATEWAY
+# dizinow.py - NOW TV - PDT KODU ILE GATEWAY - DUZELTILMIS
 import re
 import json
 import urllib.request
@@ -62,13 +62,11 @@ def video_sec(bulunan):
     return None
 
 def pdt_bul(html):
-    # PDT kodu: video: {"id":136398, "video_code":"PDT..."}
     if not html:
         return "", ""
     m = re.search(r'video:\s*\{\s*"id"\s*:\s*(\d+)[^}]*?"video_code"\s*:\s*"([^"]+)"', html)
     if m:
         return m.group(1), m.group(2)
-    # alternatif siralamalar
     m = re.search(r'"video_code"\s*:\s*"(PDT[^"]+)"', html)
     if m:
         m2 = re.search(r'"id"\s*:\s*(\d+)', html)
@@ -79,12 +77,10 @@ def pdt_bul(html):
     return "", ""
 
 def jsondan_video_bul(txt, bulunan):
-    # JSON icinde gomulu m3u8 / smil / url bul
     for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
         m = m.replace("\\/", "/")
         if m not in bulunan:
             bulunan.append(m)
-    # ayri alanlar: "url":"...", "file":"...", "source":"..."
     try:
         data = json.loads(txt)
         def tara(obj):
@@ -142,25 +138,27 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
         except Exception:
             return
         low = u.lower()
+        # 1) Direkt video linki ise al - domain farketmez
+        if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
+            if u not in bulunan:
+                print(f"    [NET] {u[:200]}", flush=True)
+                bulunan.append(u)
+            return
+        # 2) Gateway / events cevabi ise icini tara
         if "gateway" in low or "/events" in low or "springstreams" in low:
             try:
                 txt = resp.text()
-                # sadece dosyaya yaz, ekrana basma
                 with open(f"debug_gateway_{slug}_{bolum_no}.txt", "a", encoding="utf-8") as f:
                     f.write(f"\n=== {resp.request.method} {u} status={resp.status} ===\n{txt[:8000]}\n")
                 jsondan_video_bul(txt, bulunan)
             except Exception:
                 pass
-        if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
-            if u not in bulunan:
-                bulunan.append(u)
 
     page.on("response", on_response)
     try:
         page.goto(bolum_url, timeout=45000, wait_until="domcontentloaded")
         page.wait_for_timeout(3500)
 
-        # 1. PDT kodunu al - BU ARTIK KULLANILIYOR
         try:
             html = page.content()
             vid_id, vid_code = pdt_bul(html)
@@ -173,7 +171,6 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
         except Exception:
             pass
 
-        # 2. Play'e bas
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
                     "button[aria-label*=Oynat]", "button[aria-label*=Play]",
                     ".player", ".video-player", "video"]:
@@ -186,20 +183,36 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
 
         page.wait_for_timeout(6000)
 
-        # 3. Network'den bulunamadiysa, PDT ile gateway'i sayfa icinden tetikle
+        # DUZELTILDI: evaluate tek dict arguman alir
         if not video_sec(bulunan) and pdt_kod[1]:
             print(f"    [GATEWAY-RETRY] PDT ile tekrar deneniyor", flush=True)
             try:
-                page.evaluate("""(code, vid) => {
+                sonuc = page.evaluate("""(args) => {
+                    const code = args.code;
+                    const vid = args.vid;
+                    const out = { spring: false, sources: [] };
                     try {
-                        if (window.SpringStreams && window.SpringStreams.play) {
-                            window.SpringStreams.play(code);
+                        document.querySelectorAll('video, source').forEach(el => {
+                            if (el.src) out.sources.push(el.src);
+                            if (el.getAttribute('data-src')) out.sources.push(el.getAttribute('data-src'));
+                        });
+                        if (window.SpringStreams) {
+                            out.spring = true;
+                            if (window.SpringStreams.play) window.SpringStreams.play(code);
+                            if (window.SpringStreams.Play) window.SpringStreams.Play(code);
                         }
-                        // NOW player genelde bu sekilde cagirilir
                         var ev = new CustomEvent('playVideo', {detail: {video_code: code, video_id: vid}});
                         document.dispatchEvent(ev);
-                    } catch(e) {}
-                }""", pdt_kod[1], pdt_kod[0])
+                    } catch(e) {
+                        out.err = String(e);
+                    }
+                    return out;
+                }""", {"code": pdt_kod[1], "vid": pdt_kod[0]})
+                print(f"    [RETRY-SONUC] {sonuc}", flush=True)
+                if sonuc and sonuc.get("sources"):
+                    for s in sonuc["sources"]:
+                        if s not in bulunan:
+                            bulunan.append(s)
                 page.wait_for_timeout(6000)
             except Exception as e:
                 print(f"    [!] Gateway retry hata: {e}", flush=True)
