@@ -15,15 +15,10 @@ BASE = "https://www.showtv.com.tr"
 
 TARGET_GROUP = "🟪◆ DİZİ - SHOW  📺⭕"
 
-INFO_URL = (
-    "https://raw.githubusercontent.com/"
-    "ipmirti68/-p/main/bilgi.mp4"
-)
-
+INFO_URL = "https://raw.githubusercontent.com/ipmirti68/-p/main/bilgi.mp4"
 INFO_LOGO = (
-    "https://www.freepnglogos.com/uploads/"
-    "turk-bayragi-png/turk-bayragi-hareketli-"
-    "bayrak-gif-turkey-wavy-flag-png-27.png"
+    "https://www.freepnglogos.com/uploads/turk-bayragi-png/"
+    "turk-bayragi-hareketli-bayrak-gif-turkey-wavy-flag-png-27.png"
 )
 
 UA = (
@@ -32,23 +27,18 @@ UA = (
 )
 
 SEMAFOR = asyncio.Semaphore(2)
-
 MAX_DAHA_FAZLA = 60
 SAYFA_BEKLEME = 900
 VIDEO_BEKLEME = 1800
 
-PAT2 = re.compile(
-    r"([a-z0-9-]+)-sezon-(\d+)-bolum-(\d+)-izle/(\d+)",
-    re.I
-)
+PAT2 = re.compile(r"([a-z0-9-]+)-sezon-(\d+)-bolum-(\d+)-izle/(\d+)", re.I)
 
-# Ana sayfa boş dönerse buradan dene
-DIZI_LISTE_URLLER = [
-    f"{BASE}/diziler",
-    f"{BASE}/dizi",
-    f"{BASE}/diziler/tum-diziler",
-    f"{BASE}/",
-    f"{BASE}/sitemap.xml",
+# Senin verdiğin sayfalar - bütün bölümler burada listeli
+# Yeni dizi eklerken buraya 1 tane güncel bölüm linki eklemen yeterli
+TOHUM_URLLER = [
+    "https://www.showtv.com.tr/dizi/tum_bolumler/kizilcik-serbeti-sezon-5-bolum-149-izle/136662",
+    "https://www.showtv.com.tr/dizi/tum_bolumler/sevdan-bir-ates-sezon-1-bolum-13-izle/136609",
+    "https://www.showtv.com.tr/dizi/tum_bolumler/menekse-sezon-1-bolum-2-izle/136745",
 ]
 
 HARIC_SLUG = {
@@ -57,20 +47,11 @@ HARIC_SLUG = {
     "fragmanlar", "ozetler", "haberler",
 }
 
-# ==================================================
-# GENEL YARDIMCILAR
-# ==================================================
-
 def temizle(t):
     return unescape(str(t or "")).strip()
 
 def guvenli(v):
-    return (
-        temizle(v)
-        .replace('"', "'")
-        .replace("\r", " ")
-        .replace("\n", " ")
-    )
+    return temizle(v).replace('"', "'").replace("\r", " ").replace("\n", " ")
 
 def grup_bul(record):
     for line in record:
@@ -87,12 +68,8 @@ def kanal_adi(record):
 
 def info_kaydi():
     return [
-        (
-            f'#EXTINF:-1 tvg-name="***** 【entity-SHOW TV DİZİ¦canonical_name=SHOW TV】 *****" '
-            f'tvg-logo="{INFO_LOGO}" '
-            f'group-title="{TARGET_GROUP}",BİLGİLENDİRME'
-        ),
-        INFO_URL
+        f'#EXTINF:-1 tvg-name="***** SHOW TV DİZİ *****" tvg-logo="{INFO_LOGO}" group-title="{TARGET_GROUP}",BİLGİLENDİRME',
+        INFO_URL,
     ]
 
 def dizi_kaydi(d):
@@ -100,17 +77,12 @@ def dizi_kaydi(d):
     if d.get("episode"):
         gorunen += " - " + d["episode"]
     extinf = (
-        f'#EXTINF:-1 tvg-id="" '
-        f'tvg-name="{guvenli(gorunen)}" '
+        f'#EXTINF:-1 tvg-id="" tvg-name="{guvenli(gorunen)}" '
         f'tvg-logo="{guvenli(d.get("logo", ""))}" '
         f'tvg-description="{guvenli(d.get("description", ""))}" '
         f'group-title="{TARGET_GROUP}",{guvenli(gorunen)}'
     )
     return [extinf, d["url"]]
-
-# ==================================================
-# M3U OKU
-# ==================================================
 
 def m3u_oku():
     if not os.path.exists(M3U_FILE):
@@ -121,10 +93,7 @@ def m3u_oku():
     metin = raw.decode("utf-8-sig", errors="replace")
     newline = "\r\n" if "\r\n" in metin else "\n"
     satirlar = metin.splitlines()
-    ilk = next(
-        (i for i, s in enumerate(satirlar) if s.startswith("#EXTINF:")),
-        len(satirlar)
-    )
+    ilk = next((i for i, s in enumerate(satirlar) if s.startswith("#EXTINF:")), len(satirlar))
     baslik = satirlar[:ilk] or ["#EXTM3U"]
     govde = satirlar[ilk:]
     records = []
@@ -138,110 +107,63 @@ def m3u_oku():
         records.append(cur)
     return baslik, records, newline, bom
 
-# ==================================================
-# OTOMATIK GUNCEL DIZI BUL - DUZELTILDI
-# ==================================================
-
-def ad_temizle(ad, slug):
-    ad = temizle(ad)
-    ad = re.sub(
-        r"YENİ BÖLÜM|SON BÖLÜM|YAKINDA|TÜM BÖLÜMLER|BÖLÜMLERİ İZLE|BÖLÜM İZLE",
-        "", ad, flags=re.I
-    )
-    ad = re.sub(r"\s+", " ", ad).strip()
-    if not ad or len(ad) > 100:
-        ad = slug.replace("-", " ").upper()
-    return ad.upper()
-
-async def bir_sayfadan_dizi_topla(page, url, bulunan):
-    print(f"[DİZİ] Taranıyor: {url}", flush=True)
-    try:
-        await page.goto(url, wait_until="domcontentloaded", timeout=45000)
-        await page.wait_for_timeout(1800)
-        for _ in range(8):
-            try:
-                await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-            except Exception:
-                pass
-            await page.wait_for_timeout(800)
-
-        # 1) Normal linkler - hem /dizi/slug hem /dizi/slug/bolum...
-        links = await page.locator("a[href]").evaluate_all("""
-            els => els.map(a => {
-                let kart = a.closest('article, li, section, div');
-                return {
-                    href: a.href,
-                    text: (a.innerText || a.textContent || '').trim(),
-                    card: kart ? (kart.innerText || '') : ''
-                };
-            })
-        """)
-        for item in links:
-            href = temizle(item.get("href", ""))
-            # /dizi/slug ve /dizi/slug/... hepsini kabul et, slug ilk parça
-            m = re.search(r"showtv\.com\.tr/dizi/([a-z0-9-]+)", href, re.I)
-            if not m:
-                continue
+def tohumdan_sluglar():
+    """TOHUM_URLLER içinden dizi sluglarını çıkar."""
+    bulunan = {}
+    for url in TOHUM_URLLER:
+        m = PAT2.search(url)
+        if m:
             slug = m.group(1).lower()
-            if slug in HARIC_SLUG:
-                continue
-            ad = ad_temizle(item.get("text", "") or item.get("card", ""), slug)
-            # Kart metni çok uzunsa ilk satırı al
-            ad = ad.splitlines()[0][:100] if ad else slug.replace("-", " ").upper()
-            if slug not in bulunan:
-                bulunan[slug] = {"slug": slug, "name": ad}
-
-        # 2) Sayfa kaynağı / Next.js JSON içinden - ana sayfada kart yoksa bile burada var
-        try:
-            html = await page.content()
-            html = unescape(html).replace("\\/", "/")
-            for m in re.finditer(r'/dizi/([a-z0-9][a-z0-9\-]{2,})', html):
-                slug = m.group(1).lower()
-                if slug in HARIC_SLUG or slug in bulunan:
-                    continue
-                bulunan[slug] = {"slug": slug, "name": slug.replace("-", " ").upper()}
-            # "slug":"sevdan-bir-ates" kalıbı
-            for m in re.finditer(r'"slug"\s*:\s*"([a-z0-9][a-z0-9\-]{2,})"', html):
-                slug = m.group(1).lower()
-                if slug in HARIC_SLUG or slug in bulunan:
-                    continue
-                bulunan[slug] = {"slug": slug, "name": slug.replace("-", " ").upper()}
-        except Exception:
-            pass
-
-        print(f"  Şu ana kadar: {len(bulunan)} dizi", flush=True)
-    except Exception as e:
-        print(f"  Sayfa hatası {url}: {str(e)[:200]}", flush=True)
+            if slug not in HARIC_SLUG:
+                bulunan[slug] = {"slug": slug, "name": slug.replace("-", " ").upper(), "tohum": url}
+    return bulunan
 
 async def dizileri_bul(browser):
+    # Önce tohumlardan al - en güvenilir liste bu
+    bulunan = tohumdan_sluglar()
+
     page = await browser.new_page(user_agent=UA)
-    bulunan = {}
     try:
-        for url in DIZI_LISTE_URLLER:
-            await bir_sayfadan_dizi_topla(page, url, bulunan)
-            if len(bulunan) >= 3:
-                # Hepsini tara ki eksik kalmasın, ama en az 3 bulduysak devam
-                pass
-
-        # Elle garanti - site listeden düşürse bile bunlar girsin
-        for slug in ["sevdan-bir-ates", "kizilcik-serbeti", "muhtemel-ask", "cevher"]:
-            if slug not in bulunan:
-                bulunan[slug] = {"slug": slug, "name": slug.replace("-", " ").upper()}
-
-        sonuc = list(bulunan.values())
-        print(f"[OTOMATİK DİZİ] {len(sonuc)} dizi bulundu", flush=True)
-        for d in sonuc:
-            print("  -", d["name"], d["slug"], flush=True)
-        return sonuc
-    except Exception as e:
-        print("[DİZİ LİSTESİ HATASI]", str(e)[:300], flush=True)
-        return []
+        # Sonra siteyi de tara, tohumda olmayan yeni dizi varsa eklensin
+        for url in [f"{BASE}/diziler", f"{BASE}/dizi", f"{BASE}/"]:
+            try:
+                print(f"[DİZİ] Taranıyor: {url}", flush=True)
+                await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                await page.wait_for_timeout(1800)
+                for _ in range(6):
+                    await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                    await page.wait_for_timeout(800)
+                links = await page.locator("a[href]").evaluate_all(
+                    "els => els.map(a => ({href: a.href, text: (a.innerText || '').trim()}))"
+                )
+                for item in links:
+                    href = temizle(item.get("href", ""))
+                    m = re.search(r"showtv\.com\.tr/dizi/([a-z0-9-]+)", href, re.I)
+                    if not m:
+                        continue
+                    slug = m.group(1).lower()
+                    if slug in HARIC_SLUG or slug in bulunan:
+                        continue
+                    ad = (item.get("text", "") or "").splitlines()[0][:100] if item.get("text") else ""
+                    ad = re.sub(r"YENİ BÖLÜM|SON BÖLÜM|YAKINDA|TÜM BÖLÜMLER", "", ad, flags=re.I).strip()
+                    if not ad:
+                        ad = slug.replace("-", " ").upper()
+                    bulunan[slug] = {"slug": slug, "name": ad.upper(), "tohum": ""}
+            except Exception as e:
+                print(f"  Sayfa hatası {url}: {str(e)[:200]}", flush=True)
     finally:
         await page.close()
 
-# ==================================================
-# HTML ICINDEN GERCEK BOLUM LINKLERINI TOPLA
-# ==================================================
+    # Garanti listesi
+    for slug in ["sevdan-bir-ates", "kizilcik-serbeti", "muhtemel-ask", "cevher", "menekse"]:
+        if slug not in bulunan:
+            bulunan[slug] = {"slug": slug, "name": slug.replace("-", " ").upper(), "tohum": ""}
+
+    sonuc = list(bulunan.values())
+    print(f"[OTOMATİK DİZİ] {len(sonuc)} dizi bulundu", flush=True)
+    for d in sonuc:
+        print("  -", d["name"], d["slug"], flush=True)
+    return sonuc
 
 def topla_html(html, slug, tum, gorulen):
     html = unescape(html or "")
@@ -253,11 +175,7 @@ def topla_html(html, slug, tum, gorulen):
         sezon = int(m.group(2))
         bolum = int(m.group(3))
         bid = m.group(4)
-        if sezon <= 0 or sezon > 30:
-            continue
-        if bolum <= 0 or bolum > 1000:
-            continue
-        if bid == "0":
+        if sezon <= 0 or sezon > 30 or bolum <= 0 or bolum > 1000 or bid == "0":
             continue
         key = (sezon, bolum)
         if key in gorulen:
@@ -266,74 +184,67 @@ def topla_html(html, slug, tum, gorulen):
         url = f"{BASE}/dizi/tum_bolumler/{slug}-sezon-{sezon}-bolum-{bolum}-izle/{bid}"
         tum.append((sezon, bolum, url))
 
-# ==================================================
-# BUTUN BOLUM SAYFALARINI TARA
-# ==================================================
+async def bir_liste_sayfasini_tara(page, liste_url, slug, tum, gorulen):
+    print(f"  [BÖLÜM LİSTESİ] {liste_url}", flush=True)
+    try:
+        await page.goto(liste_url, wait_until="domcontentloaded", timeout=35000)
+        await page.wait_for_timeout(1500)
+        onceki_html = ""
+        for tur in range(MAX_DAHA_FAZLA):
+            html = await page.content()
+            if html == onceki_html and tur > 0:
+                break
+            onceki_html = html
+            topla_html(html, slug, tum, gorulen)
+            onceki_sayi = len(tum)
+            try:
+                await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            except Exception:
+                pass
+            await page.wait_for_timeout(SAYFA_BEKLEME)
+            tiklandi = False
+            for secici in [
+                "button:has-text('Daha Fazla')", "a:has-text('Daha Fazla')",
+                "button:has-text('Tüm Bölümleri Gör')", "a:has-text('Tüm Bölümleri Gör')",
+                "[class*='load-more']", "[class*='show-more']",
+            ]:
+                try:
+                    buton = page.locator(secici).first
+                    if await buton.count() and await buton.is_visible():
+                        await buton.click(timeout=2500)
+                        tiklandi = True
+                        break
+                except Exception:
+                    continue
+            if not tiklandi:
+                break
+            await page.wait_for_timeout(1000)
+            topla_html(await page.content(), slug, tum, gorulen)
+            print(f"  Tarama {tur + 1}: {onceki_sayi} -> {len(tum)}", flush=True)
+            if len(tum) == onceki_sayi:
+                break
+    except Exception as e:
+        print("[LİSTE SAYFASI HATASI]", liste_url, str(e)[:200], flush=True)
 
-async def bolum_linkleri(page, slug):
+async def bolum_linkleri(page, dizi):
     tum = []
     gorulen = set()
-    urls = [
-        f"{BASE}/dizi/tum_bolumler/{slug}",
-        f"{BASE}/dizi/{slug}"
-    ]
-    for liste_url in urls:
-        try:
-            print(f"  [BÖLÜM LİSTESİ] {liste_url}", flush=True)
-            await page.goto(liste_url, wait_until="domcontentloaded", timeout=35000)
-            await page.wait_for_timeout(1200)
-            onceki_html = ""
-            for tur in range(MAX_DAHA_FAZLA):
-                html = await page.content()
-                if html == onceki_html and tur > 0:
-                    print("  Sayfa değişmedi, durduruldu.", flush=True)
-                    break
-                onceki_html = html
-                topla_html(html, slug, tum, gorulen)
-                onceki_sayi = len(tum)
-                try:
-                    await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-                except Exception:
-                    pass
-                await page.wait_for_timeout(SAYFA_BEKLEME)
-                tiklandi = False
-                seciciler = [
-                    "button:has-text('Daha Fazla')",
-                    "a:has-text('Daha Fazla')",
-                    "button:has-text('Tüm Bölümleri Gör')",
-                    "a:has-text('Tüm Bölümleri Gör')",
-                    "[class*='load-more']",
-                    "[class*='show-more']"
-                ]
-                for secici in seciciler:
-                    try:
-                        buton = page.locator(secici).first
-                        if await buton.count() and await buton.is_visible():
-                            await buton.click(timeout=2500)
-                            tiklandi = True
-                            break
-                    except Exception:
-                        continue
-                if not tiklandi:
-                    print("  Daha fazla bölüm düğmesi bulunamadı.", flush=True)
-                    break
-                await page.wait_for_timeout(1000)
-                yeni_html = await page.content()
-                topla_html(yeni_html, slug, tum, gorulen)
-                print(f"  Tarama {tur + 1}: {onceki_sayi} -> {len(tum)}", flush=True)
-                if len(tum) == onceki_sayi:
-                    print("  Yeni bölüm gelmedi, durduruldu.", flush=True)
-                    break
-        except Exception as e:
-            print("[LİSTE SAYFASI HATASI]", liste_url, str(e)[:200], flush=True)
-            continue
+    slug = dizi["slug"]
+
+    # 1) ÖNCE TOHUM SAYFA - senin verdiğin sayfada bütün bölümler var
+    urls = []
+    if dizi.get("tohum"):
+        urls.append(dizi["tohum"])
+    # Tohumda olmayan dizi için: eski M3U'daki son bölüm linkini de tohum gibi kullan
+    # 2) Sonra klasik liste sayfaları
+    urls += [f"{BASE}/dizi/tum_bolumler/{slug}", f"{BASE}/dizi/{slug}"]
+
+    for u in urls:
+        await bir_liste_sayfasini_tara(page, u, slug, tum, gorulen)
+
     tum = sorted(tum, key=lambda x: (x[0], x[1]))
     print(f"[BÖLÜM SONUCU] {slug}: {len(tum)} bölüm", flush=True)
     return tum
-
-# ==================================================
-# VIDEO M3U8 YAKALA
-# ==================================================
 
 async def video_yakala(page, url):
     bulunan = set()
@@ -351,10 +262,8 @@ async def video_yakala(page, url):
         await page.goto(url, wait_until="domcontentloaded", timeout=25000)
         await page.wait_for_timeout(VIDEO_BEKLEME)
         try:
-            html = unescape(await page.content())
-            html = html.replace("\\/", "/")
-            bulunan_html = re.findall(r'https?://[^\s"\'<>]+?\.m3u8(?:\?[^\s"\'<>]*)?', html, re.I)
-            for u in bulunan_html:
+            html = unescape(await page.content()).replace("\\/", "/")
+            for u in re.findall(r'https?://[^\s"\'<>]+?\.m3u8(?:\?[^\s"\'<>]*)?', html, re.I):
                 bulunan.add(u)
         except Exception:
             pass
@@ -365,12 +274,7 @@ async def video_yakala(page, url):
         page.remove_listener("response", cevap_yakala)
     if not bulunan:
         return ""
-    sirali = sorted(bulunan, key=lambda x: ("vmcdn" not in x.lower(), "master.m3u8" not in x.lower(), len(x)))
-    return sirali[0]
-
-# ==================================================
-# DIZININ BUTUN BOLUMLERINI ISLE
-# ==================================================
+    return sorted(bulunan, key=lambda x: ("vmcdn" not in x.lower(), "master.m3u8" not in x.lower(), len(x)))[0]
 
 async def dizi_bul(browser, dizi):
     async with SEMAFOR:
@@ -383,7 +287,7 @@ async def dizi_bul(browser, dizi):
         await page.route("**/*", route_block)
         try:
             print(f"\n[DİZİ] {dizi['name']}", flush=True)
-            bolumler = await bolum_linkleri(page, dizi["slug"])
+            bolumler = await bolum_linkleri(page, dizi)
             if not bolumler:
                 print("[BÖLÜM BULUNAMADI]", dizi["name"], flush=True)
                 return []
@@ -409,12 +313,10 @@ async def dizi_bul(browser, dizi):
                 print(f"  Kontrol: S{sezon} B{bolum}", flush=True)
                 video = await video_yakala(page, burl)
                 if video:
-                    episode = f"S{sezon} B{bolum} - {bolum}. Bölüm"
-                    sonuclar.append({"name": dizi["name"], "logo": logo, "description": aciklama, "episode": episode, "date": "", "url": video})
+                    sonuclar.append({"name": dizi["name"], "logo": logo, "description": aciklama, "episode": f"S{sezon} B{bolum} - {bolum}. Bölüm", "date": "", "url": video})
                     print(f"  S{sezon} B{bolum} OK", flush=True)
                 else:
-                    episode = f"S{sezon} B{bolum} - {bolum}. Bölüm - GELECEK"
-                    sonuclar.append({"name": dizi["name"], "logo": logo, "description": aciklama, "episode": episode, "date": "", "url": burl})
+                    sonuclar.append({"name": dizi["name"], "logo": logo, "description": aciklama, "episode": f"S{sezon} B{bolum} - {bolum}. Bölüm - GELECEK", "date": "", "url": burl})
                     print(f"  S{sezon} B{bolum} video bulunamadı.", flush=True)
             print(f"[DİZİ TAMAMLANDI] {dizi['name']}: {len(sonuclar)} bölüm", flush=True)
             return sonuclar
@@ -424,21 +326,12 @@ async def dizi_bul(browser, dizi):
         finally:
             await page.close()
 
-# ==================================================
-# M3U KAYIT ANAHTARI
-# ==================================================
-
 def kayit_anahtari(record):
     ad = kanal_adi(record).upper()
     m = re.search(r"S(\d+)\s*B(\d+)", ad)
     if m:
-        dizi = ad.split(" - S")[0].strip()
-        return (dizi, int(m.group(1)), int(m.group(2)))
+        return (ad.split(" - S")[0].strip(), int(m.group(1)), int(m.group(2)))
     return (ad, 0, 0)
-
-# ==================================================
-# ESKI + YENI KAYITLARI BIRLESTIR
-# ==================================================
 
 def listeyi_guncelle(yeni_tum, bulunamayan_isimler):
     baslik, records, newline, bom = m3u_oku()
@@ -446,10 +339,8 @@ def listeyi_guncelle(yeni_tum, bulunamayan_isimler):
     eski_diziler = []
     digerleri = []
     for record in records:
-        grup = grup_bul(record)
-        if grup == TARGET_GROUP:
-            ad = kanal_adi(record)
-            if "BİLGİLENDİRME" in ad.upper():
+        if grup_bul(record) == TARGET_GROUP:
+            if "BİLGİLENDİRME" in kanal_adi(record).upper():
                 eski_info = record
             else:
                 eski_diziler.append(record)
@@ -476,10 +367,7 @@ def listeyi_guncelle(yeni_tum, bulunamayan_isimler):
             key = (ad_tmp, 0, 0)
         if key in birlesik:
             eski_url = birlesik[key][-1] if birlesik[key] else ""
-            yeni_url = d["url"]
-            yeni_gelecek = "GELECEK" in d.get("episode", "")
-            eski_gercek = ".m3u8" in eski_url.lower()
-            if yeni_gelecek and eski_gercek:
+            if "GELECEK" in d.get("episode", "") and ".m3u8" in eski_url.lower():
                 print(f"[KORUNDU] {dizi_ad} S{key[1]} B{key[2]}", flush=True)
                 continue
             birlesik[key] = yeni_rec
@@ -488,11 +376,11 @@ def listeyi_guncelle(yeni_tum, bulunamayan_isimler):
             sira.append(key)
             birlesik[key] = yeni_rec
             print(f"[YENİ EKLENDİ] {dizi_ad} S{key[1]} B{key[2]}", flush=True)
-    sirali_kayitlar = []
+    sirali = []
     for key in sorted(set(sira), key=lambda x: (x[0], x[1], x[2])):
         if key in birlesik:
-            sirali_kayitlar.append(birlesik[key])
-    son_records = [eski_info] + sirali_kayitlar + digerleri
+            sirali.append(birlesik[key])
+    son_records = [eski_info] + sirali + digerleri
     sonuc = list(baslik)
     for record in son_records:
         sonuc.extend(record)
@@ -500,20 +388,15 @@ def listeyi_guncelle(yeni_tum, bulunamayan_isimler):
     if os.path.exists(M3U_FILE):
         shutil.copy2(M3U_FILE, M3U_FILE + ".bak")
     temp = M3U_FILE + ".tmp"
-    encoding = "utf-8-sig" if bom else "utf-8"
     with open(temp, "wb") as f:
-        f.write(yeni_metin.encode(encoding))
+        f.write(yeni_metin.encode("utf-8-sig" if bom else "utf-8"))
     os.replace(temp, M3U_FILE)
     print("\n===================================")
     print("SHOW TV TAMAMLANDI")
     print("Dosya:", M3U_FILE)
-    print("Toplam eski + yeni kayıt:", len(sirali_kayitlar))
+    print("Toplam eski + yeni kayıt:", len(sirali))
     print("===================================")
     return True
-
-# ==================================================
-# ANA PROGRAM
-# ==================================================
 
 async def main():
     print("===================================")
