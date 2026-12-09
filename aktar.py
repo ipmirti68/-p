@@ -289,7 +289,7 @@ def oku_m3u(p):
 def epg_ismi_temizle(ad):
     a = (ad or "").replace("⭕","").replace("3⃣","").replace("4⃣","").strip()
     if " | " in a:
-        p = a.split(" - ")
+        p = a.split(" | ")
         if any(x in p[0].lower() for x in ["sinewix","film","sinema"]):
             a = " - ".join(p[1:])
     a = re.sub(r"\(.*?\)|\[.*?\]", "", a)
