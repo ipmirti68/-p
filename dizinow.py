@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - PDT KODU ILE GATEWAY - DUZELTILMIS
+# dizinow.py - NOW TV - NETWORK + SPRINGSTREAMS KESIF
 import re
 import json
 import urllib.request
@@ -132,20 +132,28 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
     bulunan = []
     pdt_kod = ["", ""]
 
+    def on_request(req):
+        # TUM istekleri dosyaya yaz - gateway nereye gidiyor gorecegiz
+        try:
+            with open(f"debug_network_{slug}_{bolum_no}.txt", "a", encoding="utf-8") as f:
+                f.write(f"{req.method} {req.url}\n")
+                if req.post_data:
+                    f.write(f"  POST: {req.post_data[:1000]}\n")
+        except Exception:
+            pass
+
     def on_response(resp):
         try:
             u = resp.url
         except Exception:
             return
         low = u.lower()
-        # 1) Direkt video linki ise al - domain farketmez
         if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
             if u not in bulunan:
                 print(f"    [NET] {u[:200]}", flush=True)
                 bulunan.append(u)
             return
-        # 2) Gateway / events cevabi ise icini tara
-        if "gateway" in low or "/events" in low or "springstreams" in low:
+        if "gateway" in low or "/events" in low or "springstreams" in low or "api" in low:
             try:
                 txt = resp.text()
                 with open(f"debug_gateway_{slug}_{bolum_no}.txt", "a", encoding="utf-8") as f:
@@ -154,6 +162,7 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
             except Exception:
                 pass
 
+    page.on("request", on_request)
     page.on("response", on_response)
     try:
         page.goto(bolum_url, timeout=45000, wait_until="domcontentloaded")
@@ -171,6 +180,18 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
         except Exception:
             pass
 
+        # springstreams.js icini oku - gateway URL'i burada
+        try:
+            js = istek("https://www.nowtv.com.tr/js/springstreams.js?v=1.1.344")
+            with open("debug_springstreams.js", "w", encoding="utf-8") as f:
+                f.write(js)
+            for k in ["gateway", "api/", "events", "erbvr", "smil", "play", "video_code"]:
+                idx = js.lower().find(k.lower())
+                if idx >= 0:
+                    print(f"    [JS {k}] ...{js[max(0,idx-120):idx+350]}", flush=True)
+        except Exception as e:
+            print(f"    [!] JS okuma: {e}", flush=True)
+
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
                     "button[aria-label*=Oynat]", "button[aria-label*=Play]",
                     ".player", ".video-player", "video"]:
@@ -183,26 +204,32 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
 
         page.wait_for_timeout(6000)
 
-        # DUZELTILDI: evaluate tek dict arguman alir
         if not video_sec(bulunan) and pdt_kod[1]:
             print(f"    [GATEWAY-RETRY] PDT ile tekrar deneniyor", flush=True)
             try:
+                # SpringStreams'in ne bekledigini ogren
                 sonuc = page.evaluate("""(args) => {
                     const code = args.code;
-                    const vid = args.vid;
-                    const out = { spring: false, sources: [] };
+                    const out = { keys: [], sources: [], perf: [] };
                     try {
+                        if (window.SpringStreams) {
+                            out.keys = Object.keys(window.SpringStreams);
+                            // play'i 3 farkli sekilde dene
+                            try { window.SpringStreams.play(code); out.play1 = 'ok'; } catch(e) { out.play1 = String(e); }
+                            try { window.SpringStreams.play({video_code: code}); out.play2 = 'ok'; } catch(e) { out.play2 = String(e); }
+                            try { window.SpringStreams.play({code: code, video_code: code}); out.play3 = 'ok'; } catch(e) { out.play3 = String(e); }
+                        }
                         document.querySelectorAll('video, source').forEach(el => {
                             if (el.src) out.sources.push(el.src);
-                            if (el.getAttribute('data-src')) out.sources.push(el.getAttribute('data-src'));
                         });
-                        if (window.SpringStreams) {
-                            out.spring = true;
-                            if (window.SpringStreams.play) window.SpringStreams.play(code);
-                            if (window.SpringStreams.Play) window.SpringStreams.Play(code);
-                        }
-                        var ev = new CustomEvent('playVideo', {detail: {video_code: code, video_id: vid}});
-                        document.dispatchEvent(ev);
+                        // performance'da video istegi var mi?
+                        try {
+                            performance.getEntriesByType('resource').forEach(r => {
+                                if (r.name.includes('m3u8') || r.name.includes('smil') || r.name.includes('erbvr') || r.name.includes('gateway') || r.name.includes('events')) {
+                                    out.perf.push(r.name);
+                                }
+                            });
+                        } catch(e) {}
                     } catch(e) {
                         out.err = String(e);
                     }
@@ -213,7 +240,11 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
                     for s in sonuc["sources"]:
                         if s not in bulunan:
                             bulunan.append(s)
-                page.wait_for_timeout(6000)
+                if sonuc and sonuc.get("perf"):
+                    for s in sonuc["perf"]:
+                        if s not in bulunan:
+                            bulunan.append(s)
+                page.wait_for_timeout(8000)
             except Exception as e:
                 print(f"    [!] Gateway retry hata: {e}", flush=True)
 
@@ -223,6 +254,7 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
         return None
     finally:
         try:
+            page.remove_listener("request", on_request)
             page.remove_listener("response", on_response)
         except Exception:
             pass
