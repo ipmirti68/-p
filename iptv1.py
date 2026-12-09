@@ -13,61 +13,61 @@ LOGO_BASE = "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/"
 MC_REFERANS = "https://n2.burst.cdn.jetstre.am/session/450f4c594b612903b7d42d421fb93c21/sz/mceutv/wowza4/live/mc2/chunklist.m3u8"
 
 CHANNELS = {
-    "SHOW  ⭕": {
+    "SHOWʰᵈ ⭕": {
         "page": "https://www.showtv.com.tr/canli-yayin",
         "logo": LOGO_BASE + "SHOWTV.png",
         "keyword": "show tv",
         "marker": "# MIRTI68_SHOWTV_AUTO"
     },
-    "KANAL D ⭕": {
+    "KANAL Dʰᵈ⭕": {
         "page": "https://www.kanald.com.tr/canli-yayin",
         "logo": LOGO_BASE + "kanald.png",
         "keyword": "KANAL D HD.tr",
         "marker": "# MIRTI68_KANALD_AUTO"
     },
-    "STAR ⭕": {
+    "STARʰᵈ ⭕": {
         "page": "https://www.startv.com.tr/canli-yayin",
         "logo": LOGO_BASE + "star.png",
         "keyword": "star tv",
         "marker": "# MIRTI68_STARTV_AUTO"
     },
-    "NOW ⭕": {
+    "NOWʰᵈ ⭕": {
         "page": "https://www.nowtv.com.tr/canli-yayin",
         "logo": LOGO_BASE + "nowtv.png",
         "keyword": "fox.tr",
         "marker": "# MIRTI68_NOWTV_AUTO"
     },
-    "KANAL 7 ⭕": {
+    "KANAL 7ʰᵈ ⭕": {
         "page": "https://www.kanal7.com/canli-izle",
         "logo": LOGO_BASE + "kanal7.png",
         "keyword": "kanal 7.tr",
         "marker": "# MIRTI68_KANAL7_AUTO"
     },
-    "TV8 ⭕": {
+    "TV8ʰᵈ ⭕": {
         "page": "https://www.tv8.com.tr/canli-yayin",
         "logo": LOGO_BASE + "tv8.png",
         "keyword": "tv8",
         "marker": "# MIRTI68_TV8_AUTO"
     },
-    "360 ⭕": {
+    "360ʰᵈ ⭕": {
         "page": "https://www.tv360.com.tr/canli-yayin",
         "logo": LOGO_BASE + "360.png",
         "keyword": "360.tr",
         "marker": "# MIRTI68_360_AUTO"
     },
-    "TV 4 ⭕": {
+    "TV 4ʰᵈ ⭕": {
         "page": "https://www.tv4.com.tr/canli-yayin",
         "logo": LOGO_BASE + "tv4.png",
         "keyword": "tv4.tr",
         "marker": "# MIRTI68_TV4_AUTO"
     },
-    "TV 2 ⭕": {
+    "TV 2ʰᵈ ⭕": {
         "page": "https://www.tv2.com.tr/canli-yayin",
         "logo": LOGO_BASE + "tv2.png",
         "keyword": "tv2.tr",
         "marker": "# MIRTI68_TV2_AUTO"
     },
-    "MC TV ⭕": {
+    "MCʰᵈ ⭕": {
         "page": "https://mctv.live/",
         "logo": LOGO_BASE + "mc.png",
         "keyword": "mceu",
@@ -75,7 +75,7 @@ CHANNELS = {
         "direct_list": [MC_REFERANS],
         "referer": "https://mctv.live/",
     },
-    "A2 TV ⭕": {
+    "A2ʰᵈ ⭕": {
         "page": "https://www.atv.com.tr/a2tv/canli-yayin",
         "logo": LOGO_BASE + "a2.png",
         "keyword": "a2tv",
@@ -86,7 +86,7 @@ CHANNELS = {
         ],
         "referer": "https://www.atv.com.tr/",
     },
-    "BEYAZ TV ⭕": {
+    "BEYAZʰᵈ ⭕": {
         "page": "https://m.beyaztv.com.tr/canli-yayin/",
         "logo": LOGO_BASE + "beyaz.png",
         "keyword": "beyaztv",
@@ -97,31 +97,31 @@ CHANNELS = {
         ],
         "referer": "https://www.beyaztv.com.tr/",
     },
-    "DMAX ⭕": {
+    "DMAXʰᵈ ⭕": {
         "page": "https://www.dmax.com.tr/canli-izle",
         "logo": LOGO_BASE + "dmax.png",
         "keyword": "dmax",
         "marker": "# MIRTI68_DMAX_AUTO"
     },
-    "TLC ⭕": {
+    "TLCʰᵈ ⭕": {
         "page": "https://www.tlctv.com.tr/canli-izle",
         "logo": LOGO_BASE + "tlc.png",
         "keyword": "tlc",
         "marker": "# MIRTI68_TLC_AUTO"
     },
-    "BI KANAL ⭕": {
+    "BI KANALᶠʰᵈ ⭕": {
         "page": "https://www.bikanal.com/canli-yayin",
         "logo": LOGO_BASE + "bikanal.png",
         "keyword": "bikanal",
         "marker": "# MIRTI68_BIKANAL_AUTO"
     },
-    "TYT TURK ⭕": {
+    "TYT TURKᶠʰᵈ ⭕": {
         "page": "https://tytturk.com/",
         "logo": LOGO_BASE + "tytturk.png",
         "keyword": "tyt",
         "marker": "# MIRTI68_TYTTURK_AUTO"
     },
-    "SHOWMAX ⭕": {
+    "SHOWMAXʰᵈ ⭕": {
         "page": "https://www.showmax.com.tr/canliyayin",
         "logo": LOGO_BASE + "showmax.png",
         "keyword": "showmax",
@@ -129,13 +129,13 @@ CHANNELS = {
         "direct_list": ["https://showmax-live.daioncdn.net/showmax/showmax.m3u8"],
         "referer": "https://www.showmax.com.tr/",
     },
-    "GZT TV ⭕": {
+    "GZT TVᶠʰᵈ ⭕": {
         "page": "https://gzttv.tr/",
         "logo": LOGO_BASE + "gzt.png",
         "keyword": "gzt",
         "marker": "# MIRTI68_GZT_AUTO"
     },
-    "TV8 BUCUK ⭕": {
+    "TV8 BUCUKʰᵈ ⭕": {
         "page": "https://img.tv8bucuk.com/tv8-5-canli-yayin",
         "logo": LOGO_BASE + "tv8bucuk.png",
         "keyword": "tv8",
