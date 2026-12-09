@@ -4,11 +4,10 @@ HEDEF_DOSYA = "mirti68.m3u"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 TIMEOUT = 30
 
-AKTARIMLAR = [ 
-
+AKTARIMLAR = [
     {
         "kaynak_url": "https://raw.githubusercontent.com/GitLatte/patr0n/refs/heads/site/lists/power-sinema.m3u",
-        "kaynak_gruplar": ["IMDb Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"],
+        "kaynak_gruplar": ["【entity-IMDb¦canonical_name=IMDb】 Top Rated","YERLI FILM","KEMAL SUNAL","KORKU","WESTERN","YeniEklenenler","2026","2025","2023 2024","2021 2022","2019 2020","2017 2018","2015 2016","2013 2014","2011 2012","2001 2010"],
         "kaynak_grup": "",
         "aranacak": "",
         "hedef_grup": "",
@@ -33,9 +32,7 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
         "grup_onek": False, "sinema_modu": False,
-    
-
-    },    
+    },
     {
         "kaynak_url": "https://raw.githubusercontent.com/dusikizim/Chery-/refs/heads/main/Atv1.m3u",
         "kaynak_grup": "Sinema / Dizi",
@@ -69,17 +66,16 @@ AKTARIMLAR = [
         "hedef_logo": "",
         "ek_kod": "⭕",
         "grup_onek": True,
-    },  
+    },
     {
         "kaynak_url": "https://raw.githubusercontent.com/raid35/bein/refs/heads/main/8k.m3u",
         "kaynak_grup": "",
         "aranacak": "",
-        "hedef_grup": "🟩◆  beIN SPORTS 🇸🇦⚽",
+        "hedef_grup": "🟩◆  【entity-beIN SPORTS¦canonical_name=beIN SPORTS】 🇸🇦⚽",
         "hedef_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMdgjhAZWgL9hCPlRfE-gpDFyeCeXp9NNrHNVL8Fi5Fw&s=10",
         "ek_kod": "⭕",
         "grup_onek": True,
     },
-    
     {
         "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
         "kaynak_grup": "┃TR┃ S SPORTS",
@@ -104,7 +100,7 @@ AKTARIMLAR = [
         "aranacak": "BEIN SPORTS ",
         "hedef_grup": "🟩◆  beIN SPORTS 📡",
         "hedef_logo": "",
-        "ek_kod": "3️⃣⭕",
+        "ek_kod": "3⃣⭕",
         "grup_onek": True,
     },
     {
@@ -121,15 +117,15 @@ AKTARIMLAR = [
         "aranacak": "beIN Sports",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "3️⃣⭕",
-    },  
+        "ek_kod": "3⃣⭕",
+    },
     {
         "kaynak_url": "https://raw.githubusercontent.com/kadirsener1/livetv/dc73a3a52d0d5be4ba926d7b40a759fb9d5777a3/tv247tr.m3u",
         "kaynak_grup": "Spor Vavoo",
         "aranacak": "beIN SPORTS",
         "hedef_grup": "🟩◆  beIN SPORTS 📡",
         "hedef_logo": "https://raw.githubusercontent.com/ipmirti68/Logo/refs/heads/main/bein.png",
-        "ek_kod": "4️⃣⭕",
+        "ek_kod": "4⃣⭕",
     },
     {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
@@ -137,12 +133,12 @@ AKTARIMLAR = [
         "aranacak": "beIN SPORTS",
         "hedef_grup": "🟩◆  beIN SPORTS 🖥",
         "hedef_logo": "",
-        "ek_kod": "4️⃣⭕",
+        "ek_kod": "4⃣⭕",
     },
     {
         "kaynak_url": "https://raw.githubusercontent.com/abdcev/lists/refs/heads/main/ad.m3u",
         "kaynak_grup": "",
-        "aranacak": "trt1, star tv, kanal d, show tv, atv, now, kanal 7, tv 8, 360 tv ",
+        "aranacak": "【entity-trt1¦canonical_name=TRT1】, 【entity-star tv¦canonical_name=Star TV】, 【entity-kanal d¦canonical_name=Kanal D】, 【entity-show tv¦canonical_name=Show TV】, 【entity-atv¦canonical_name=ATV】, now, 【entity-kanal 7¦canonical_name=Kanal 7】, tv 8, 360 tv ",
         "hedef_grup": "🟨◆ ULUSALᵁᴴᴰ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
@@ -150,19 +146,19 @@ AKTARIMLAR = [
     {
         "kaynak_url": "",
         "kaynak_grup": "",
-        "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1, 360 tv",
+        "aranacak": "【entity-trt 1¦canonical_name=TRT 1】, 【entity-atv¦canonical_name=ATV】, 【entity-show tv¦canonical_name=Show TV】, 【entity-kanal d¦canonical_name=Kanal D】, star, now, 【entity-kanal 7¦canonical_name=Kanal 7】, tv 8, 【entity-trt1¦canonical_name=TRT1】, 360 tv",
         "hedef_grup": "",
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
-       {
+    {
         "kaynak_url": "https://raw.githubusercontent.com/yaskar661-lgtm/yaskar661-lgtm.github.io/refs/heads/main/tr_test.m3u",
         "kaynak_grup": "┃TR┃ ULUSAL",
-        "aranacak": "trt 1, atv, show tv, kanal d, star, now, kanal 7, tv 8, trt1, 360 tv",
+        "aranacak": "【entity-trt 1¦canonical_name=TRT 1】, 【entity-atv¦canonical_name=ATV】, 【entity-show tv¦canonical_name=Show TV】, 【entity-kanal d¦canonical_name=Kanal D】, star, now, 【entity-kanal 7¦canonical_name=Kanal 7】, tv 8, 【entity-trt1¦canonical_name=TRT1】, 360 tv",
         "hedef_grup": "🟨◆ ULUSAL⁸ᴷ⭕",
         "hedef_logo": "",
         "ek_kod": "⭕",
-    },    
+    },
     {
         "kaynak_url": "https://raw.githubusercontent.com/mzabidin80/OTT_Navigator_Indonesia_Korea_China_Movies.m3u/refs/heads/main/OTT_Navigator_V2_Indonesia_Korea_China_Movies_Knowledge.m3u",
         "kaynak_gruplar": ["🇰🇷 Korea | Drama","🇰🇷 Korea | Education","🇰🇷 Korea | Knowledge","🇰🇷 Korea | Movies","🇰🇷 Korea | Music"],
@@ -170,7 +166,7 @@ AKTARIMLAR = [
         "hedef_grup": "🟨◆ YABANCI 🇰🇷⭕",
         "hedef_logo": "https://upload.wikimedia.org/wikipedia/commons/0/09/Flag_of_South_Korea.svg",
         "ek_kod": "⭕",
-    }, 
+    },
     {
         "kaynak_url": "https://raw.githubusercontent.com/PRoDi79/Deneme/refs/heads/main/ibb_cams.m3u",
         "kaynak_grup": "",
@@ -180,8 +176,6 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
     },
 ]
- 
-
 
 def normalize(s):
     s = (s or "").lower().strip()
@@ -274,7 +268,6 @@ def oku_m3u(p):
     if cur: records.append(cur)
     return baslik, records, newline, "utf-8"
 
-# --- EPG'YE DOKUNMA: sadece isim temizliği, tvg-id / tvg-name / catchup aynen korunur ---
 def epg_ismi_temizle(ad):
     a = (ad or "").replace("⭕","").replace("3⃣","").replace("4⃣","").strip()
     if " | " in a:
@@ -300,7 +293,6 @@ def hedefe_uyarla(rec,cfg):
         if mm: ad = mm.group(1).strip()
     oz = {}
     for k,v in re.findall(r'([a-zA-Z0-9_\-]+)="([^"]*)"', extinf): oz[k]=v
-    # EPG alanları sakla: varsa asla ezme
     eski_tvg_id = oz.get("tvg-id","")
     eski_tvg_name = oz.get("tvg-name","")
     eski_rec = oz.get("tvg-rec","")
@@ -317,7 +309,6 @@ def hedefe_uyarla(rec,cfg):
         if _g and not ad.lower().startswith(_g.lower()): ad = f"{_g} - {ad}"
     if cfg.get("hedef_grup"): oz["group-title"]=cfg["hedef_grup"]
     logo = cfg.get("hedef_logo","")
-    # Logo: hedef_logo boşsa mevcut logoya dokunma
     if logo: oz["tvg-logo"]=logo
     ek = (cfg.get("ek_kod") or "").strip()
     if ek and "=" not in ek and not ad.endswith(ek) and ek not in ad: ad = f"{ad} {ek}"
@@ -326,12 +317,10 @@ def hedefe_uyarla(rec,cfg):
         t = epg_ismi_temizle(ad)
         if t:
             ad = f"{t} {ek}".strip() if ek not in t else t
-            # EPG'ye dokunma: eski değer varsa koru, yoksa da uydurma
             if eski_tvg_name: oz["tvg-name"] = eski_tvg_name
             elif "tvg-name" in oz: del oz["tvg-name"]
             if eski_tvg_id: oz["tvg-id"] = eski_tvg_id
             elif "tvg-id" in oz: del oz["tvg-id"]
-            # catchup / rec: eski varsa koru, yoksa ekleme (EPG bozmamak için)
             if eski_rec: oz["tvg-rec"] = eski_rec
             elif "tvg-rec" in oz: del oz["tvg-rec"]
             if eski_catchup: oz["catchup"] = eski_catchup
@@ -339,7 +328,6 @@ def hedefe_uyarla(rec,cfg):
             if eski_catchup_days: oz["catchup-days"] = eski_catchup_days
             elif "catchup-days" in oz: del oz["catchup-days"]
     else:
-        # Canlı / spor / ulusal: tvg-name ve tvg-id'ye dokunma
         if eski_tvg_name: oz["tvg-name"] = eski_tvg_name
         if eski_tvg_id: oz["tvg-id"] = eski_tvg_id
     if cfg.get("_sinema_tvg_type") and "tvg-type" not in oz: oz["tvg-type"]="movie"
@@ -415,30 +403,45 @@ def kaynak_sec(records,cfg):
         out.append(hedefe_uyarla(r,cfg))
     return out
 
-# --- RENK KUTUSU MANTIĞI ---
-# Grup başındaki ilk emoji / sembol = renk kutusu. Aynı renk = aynı kutu.
+# --- RENK KUTUSU MANTIĞI (DÜZELTİLDİ) ---
+# Aynı renk = aynı kutu. Kutu = o rengin ilk geçtiği yerden başlayan BİTİŞİK blok.
+# Dağınık / sonradan kaymış aynı renkler dikkate alınmaz, yoksa yeni grup en sona kaçar.
 RENK_SIRASI = ["🟨","🟩","⬛","🔲","🟥","🟪","🟦","🟧","⬜","🟫"]
+FILM_RENKLERI = ("🔲","⬛")
 def renk_kodu(grup):
     g = (grup or "").strip()
     if not g: return ""
-    # İlk token renk ise onu al (örn 🟥🔹 -> 🟥)
     for r in RENK_SIRASI:
         if g.startswith(r): return r
-    # ◆ öncesi ilk karakter
     if "◆" in g:
         return g.split("◆")[0].strip()
     return g.split()[0] if g.split() else ""
 
+def _blok_bitis(records, renkler):
+    # renkler: tek renk veya film için (🔲,⬛) gibi demet
+    # İlk bloğun bitiş indexi. Blok yoksa None.
+    if isinstance(renkler, str): renkler = (renkler,)
+    bas = None
+    for i, r in enumerate(records):
+        rk = renk_kodu(grup_bul(r))
+        if bas is None:
+            if rk in renkler:
+                bas = i
+        else:
+            if rk not in renkler:
+                return i - 1
+    return bas if bas is None else len(records) - 1
+
 def renk_kutu_bitis(records, hedef_grup):
-    """Aynı renk kutusundaki son kanalın indexi. Yoksa None."""
     rk = renk_kodu(hedef_grup)
     if not rk: return None
-    idx = [i for i,r in enumerate(records) if renk_kodu(grup_bul(r)) == rk]
-    return max(idx) if idx else None
+    # FİLM / SİNEMA tek bloktur
+    if rk in FILM_RENKLERI:
+        return film_blok_bitis(records)
+    return _blok_bitis(records, rk)
 
 def film_blok_bitis(records):
-    idx = [i for i,r in enumerate(records) if renk_kodu(grup_bul(r)) in ("🔲","⬛")]
-    return max(idx) if idx else None
+    return _blok_bitis(records, FILM_RENKLERI)
 
 def grubu_birlestir(hedef_records, secilen, hedef_grup):
     gelen={}
@@ -461,23 +464,25 @@ def grubu_birlestir(hedef_records, secilen, hedef_grup):
     if not ek:
         return yeni
     if son is not None:
-        # Grup var: tam kendi grubunun sonuna ekle, başka gruba taşma
+        # Grup var: tam kendi grubunun sonuna ekle
         yeni[son:son]=ek
         return yeni
-    # Grup YOK: yeni grup aç, liste başına / rastgele yere ekleme
+    # Grup YOK: yeni grup aç, asla başına / rastgele yere ekleme
     rk = renk_kodu(hedef_grup)
-    # FİLM / SİNEMA grupları her zaman en sonda
-    if rk in ("🔲","⬛"):
+    if rk in FILM_RENKLERI:
+        bitis = film_blok_bitis(yeni)
+        if bitis is not None:
+            yeni[bitis+1:bitis+1]=ek
+            print(f"    [YENİ GRUP] {hedef_grup} -> FİLM/SİNEMA bloğunun sonuna")
+            return yeni
         yeni.extend(ek)
-        print(f"    [YENİ GRUP] {hedef_grup} -> listenin sonuna (FİLM/SİNEMA bloğu)")
+        print(f"    [YENİ GRUP] {hedef_grup} -> en sona (film bloğu yok)")
         return yeni
-    # Diğerleri: aynı renk kutusunun bitimine ekle
     bitis = renk_kutu_bitis(yeni, hedef_grup)
     if bitis is not None:
         yeni[bitis+1:bitis+1]=ek
         print(f"    [YENİ GRUP] {hedef_grup} -> {rk} kutusunun altına")
         return yeni
-    # Hiç aynı renk yoksa: en sona ekle, başına asla ekleme
     yeni.extend(ek)
     print(f"    [YENİ GRUP] {hedef_grup} -> en sona (aynı renk kutu yok)")
     return yeni
@@ -487,8 +492,8 @@ def tam_grup_bitis(hedef_records, hedef_grup):
     return max(idx) if idx else None
 
 def sari_bitis(hedef_records):
-    idx = [i for i, r in enumerate(hedef_records) if grup_bul(r).startswith("🟨")]
-    return max(idx) if idx else None
+    # Geriye uyumluluk: artık ilk sarı bloğun bitişi
+    return _blok_bitis(hedef_records, "🟨")
 
 def main():
     if not os.path.exists(HEDEF_DOSYA):
@@ -513,61 +518,4 @@ def main():
             _, kaynak_records, _, _ = oku_m3u(url)
         except Exception as e:
             print(f" [ATLANDI] Kaynak okunamadı: {e}")
-            hatali += 1
-            hata_ekle(cfg, e)
-            continue
-        if not kaynak_records:
-            print(" [ATLANDI] Boş kaynak")
-            hatali += 1
-            hata_ekle(cfg, "Kaynakta M3U kaydı bulunamadı")
-            continue
-        try:
-            secilen = kaynak_sec(kaynak_records, cfg)
-        except Exception as e:
-            print(f" [ATLANDI] Filtre hatası: {e}")
-            hatali += 1
-            hata_ekle(cfg, e)
-            continue
-        if not secilen:
-            print(" [ATLANDI] Eşleşen kayıt yok")
-            hatali += 1
-            hata_ekle(cfg, "Eşleşen kayıt yok")
-            continue
-        if cfg.get("sinema_modu"):
-            gruplu = {}
-            for r in secilen:
-                g = grup_bul(r)
-                gruplu.setdefault(g, []).append(r)
-            for g, liste in gruplu.items():
-                hedef_records = grubu_birlestir(hedef_records, liste, g)
-                eklenen_toplam += len(liste)
-        else:
-            hedef_grup = cfg.get("hedef_grup", "")
-            if not hedef_grup:
-                print(" [ATLANDI] hedef_grup boş")
-                hatali += 1
-                hata_ekle(cfg, "hedef_grup boş")
-                continue
-            hedef_records = grubu_birlestir(hedef_records, secilen, hedef_grup)
-            eklenen_toplam += len(secilen)
-        basarili += 1
-        print(f" [OK] {len(secilen)} kayıt işlendi")
-    try:
-        if os.path.exists(HEDEF_DOSYA):
-            shutil.copyfile(HEDEF_DOSYA, HEDEF_DOSYA + ".bak")
-        with open(HEDEF_DOSYA, "w", encoding="utf-8", newline="") as f:
-            for h in baslik:
-                f.write(h + newline)
-            for rec in hedef_records:
-                for l in rec:
-                    f.write(l + newline)
-        print(f"\n====================================\nBİTTİ | Başarılı kaynak: {basarili} | Hatalı: {hatali} | İşlenen: {eklenen_toplam}\nDosya: {HEDEF_DOSYA} (yedek: {HEDEF_DOSYA}.bak)\n====================================")
-        if hatali_list:
-            print("\nHATALI LİSTE:")
-            for h in hatali_list:
-                print(f" - {h['hedef_grup']} | {h['url']} | {h['sebep']}")
-    except Exception as e:
-        print(f"[HATA] Dosya yazılamadı: {e}")
-
-if __name__ == "__main__":
-    main()
+            hat
