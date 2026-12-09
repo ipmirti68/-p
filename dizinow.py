@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - GATEWAY DIRECT
+# dizinow.py - NOW TV - PLAYER + IFRAME - GATEWAY YOK
 import re
 import json
 import urllib.request
@@ -10,8 +10,6 @@ DIZILER = [
 ]
 CIKTI = "dizinow.m3u"
 BASE = "https://www.nowtv.com.tr"
-GATEWAY = "https://w2epsrhsbnit.merlincdn.net/api/gateway/index"
-EVENTS = "https://w2epsrhsbnit.merlincdn.net/api/events"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
@@ -84,33 +82,13 @@ def metinden_video_bul(txt, bulunan):
     for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
         m = m.replace("\\/", "/")
         if m not in bulunan:
-            print(f"    [VIDEO-BUL] {m[:200]}", flush=True)
+            print(f"    [VIDEO-BUL] {m[:220]}", flush=True)
             bulunan.append(m)
-    # JSON icinde parca parca olabilir: "file":"...smil" gibi
     for m in re.findall(r'https?://[^\s"\'<>\\]*?(?:erbvr|hlssubplaylist)[^\s"\'<>\\]*', txt):
         m = m.replace("\\/", "/")
         if m not in bulunan:
-            print(f"    [VIDEO-BUL2] {m[:200]}", flush=True)
+            print(f"    [VIDEO-BUL2] {m[:220]}", flush=True)
             bulunan.append(m)
-    try:
-        data = json.loads(txt)
-        def tara(obj):
-            if isinstance(obj, dict):
-                for k, v in obj.items():
-                    if isinstance(v, str) and (".m3u8" in v or ".smil" in v or "erbvr" in v):
-                        u = v.replace("\\/", "/")
-                        if u.startswith("//"):
-                            u = "https:" + u
-                        if u not in bulunan:
-                            bulunan.append(u)
-                    else:
-                        tara(v)
-            elif isinstance(obj, list):
-                for v in obj:
-                    tara(v)
-        tara(data)
-    except Exception:
-        pass
 
 def bolum_var_mi(page, url, slug, no):
     try:
@@ -144,13 +122,12 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
     pdt_kod = ["", ""]
 
     def on_request(req):
-        try:
-            if "gateway" in req.url.lower() or "events" in req.url.lower():
-                print(f"    [GW-REQ] {req.method} {req.url}", flush=True)
-                if req.post_data:
-                    print(f"    [GW-POST] {req.post_data[:2000]}", flush=True)
-        except Exception:
-            pass
+        # SADECE video olabilecek istekleri yaz - gateway/events/banners yok
+        low = req.url.lower()
+        if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist", "vod", "cdn", "/video", "brightcove", "jwplayer", "fox", "stream"]):
+            print(f"    [REQ-VIDEO] {req.method} {req.url[:250]}", flush=True)
+            if req.url not in bulunan:
+                metinden_video_bul(req.url, bulunan)
 
     def on_response(resp):
         try:
@@ -160,19 +137,18 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
         low = u.lower()
         if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
             if u not in bulunan:
-                print(f"    [NET] {u[:220]}", flush=True)
+                print(f"    [NET] {u[:250]}", flush=True)
                 bulunan.append(u)
             return
-        if "gateway" in low or "/events" in low:
+        # player JS / iframe HTML icinde video linki olabilir
+        if any(x in low for x in ["player", "embed", "springstreams", "video.js"]):
             try:
                 txt = resp.text()
-                print(f"    [GW-RES] {u} status={resp.status} len={len(txt)}", flush=True)
-                print(f"    [GW-BODY] {txt[:3000]}", flush=True)
-                with open(f"debug_gateway_{slug}_{bolum_no}.txt", "a", encoding="utf-8") as f:
-                    f.write(f"\n=== {resp.request.method} {u} status={resp.status} ===\n{txt}\n")
-                metinden_video_bul(txt, bulunan)
-            except Exception as e:
-                print(f"    [!] GW okuma: {e}", flush=True)
+                if ".m3u8" in txt or "erbvr" in txt or "hlssubplaylist" in txt:
+                    print(f"    [JS-VIDEO] {u[:150]}", flush=True)
+                    metinden_video_bul(txt, bulunan)
+            except Exception:
+                pass
 
     page.on("request", on_request)
     page.on("response", on_response)
@@ -187,9 +163,22 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
                 pdt_kod[0] = vid_id
                 pdt_kod[1] = vid_code
                 print(f"    [PDT] id={vid_id} code={vid_code[:50]}...", flush=True)
-        except Exception:
-            pass
+            # HTML icinde erbvr / m3u8 gomulu mu? cevresi ile yazdir
+            for m in re.finditer(r'erbvr|hlssubplaylist|\.m3u8|\.smil', html, re.I):
+                print(f"    [HTML-VIDEO] ...{html[max(0,m.start()-250):m.end()+250]}", flush=True)
+                break
+            # iframe var mi? player iframe icinde olabilir
+            iframes = page.evaluate("() => Array.from(document.querySelectorAll('iframe')).map(f => f.src || f.getAttribute('data-src') || '')")
+            print(f"    [IFRAME] {iframes}", flush=True)
+            for src in (iframes or []):
+                if src:
+                    metinden_video_bul(src, bulunan)
+            with open(f"debug_video_{slug}_{bolum_no}.html", "w", encoding="utf-8") as f:
+                f.write(html)
+        except Exception as e:
+            print(f"    [!] HTML okuma: {e}", flush=True)
 
+        # 1. Ana sayfada play'e bas
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
                     "button[aria-label*=Oynat]", "button[aria-label*=Play]",
                     ".player", ".video-player", "video"]:
@@ -199,69 +188,48 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
                 break
             except Exception:
                 pass
+        page.wait_for_timeout(5000)
 
-        page.wait_for_timeout(6000)
-
-        # Gateway'a PDT ile direkt istek - sayfa cookies ile
-        if not video_sec(bulunan) and pdt_kod[1]:
-            print(f"    [GATEWAY-DIRECT] PDT ile gateway'a istek atiliyor", flush=True)
+        # 2. Iframe icinde play'e bas - video genelde burada
+        if not video_sec(bulunan):
             try:
-                sonuc = page.evaluate("""(args) => {
-                    const code = args.code;
-                    const vid = args.vid;
-                    const gw = args.gw;
-                    const ev = args.ev;
-                    return (async () => {
-                        const out = { denemeler: [] };
-                        const payloads = [
-                            { video_code: code },
-                            { code: code },
-                            { video_code: code, video_id: vid },
-                            { id: vid, video_code: code },
-                            { name: code },
-                        ];
-                        for (let i = 0; i < payloads.length; i++) {
-                            try {
-                                const r = await fetch(gw, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify(payloads[i]),
-                                    credentials: 'include'
-                                });
-                                const t = await r.text();
-                                out.denemeler.push({ i: i, status: r.status, len: t.length, body: t.slice(0, 4000) });
-                                // icinde video var mi?
-                                if (t.includes('m3u8') || t.includes('smil') || t.includes('erbvr')) {
-                                    out.bulundu = i;
-                                    out.video_body = t.slice(0, 4000);
-                                    break;
-                                }
-                            } catch(e) {
-                                out.denemeler.push({ i: i, err: String(e) });
-                            }
-                        }
-                        // GET denemesi de yap
-                        try {
-                            const r2 = await fetch(gw + '?video_code=' + encodeURIComponent(code), { credentials: 'include' });
-                            const t2 = await r2.text();
-                            out.get = { status: r2.status, len: t2.length, body: t2.slice(0, 2000) };
-                        } catch(e) {
-                            out.get = { err: String(e) };
-                        }
-                        return out;
-                    })();
-                }""", {"code": pdt_kod[1], "vid": pdt_kod[0], "gw": GATEWAY, "ev": EVENTS})
-                print(f"    [DIRECT-SONUC] {json.dumps(sonuc, ensure_ascii=False)[:4000]}", flush=True)
-                if sonuc:
-                    for d in (sonuc.get("denemeler") or []):
-                        metinden_video_bul(d.get("body", ""), bulunan)
-                    if sonuc.get("video_body"):
-                        metinden_video_bul(sonuc["video_body"], bulunan)
-                    if sonuc.get("get"):
-                        metinden_video_bul(sonuc["get"].get("body", ""), bulunan)
-                page.wait_for_timeout(4000)
+                for frame in page.frames:
+                    try:
+                        if frame == page.main_frame:
+                            continue
+                        print(f"    [FRAME] {frame.url[:150]}", flush=True)
+                        # iframe icindeki video / play butonlari
+                        for sel in ["video", ".vjs-big-play-button", "[class*=play]", "button"]:
+                            try:
+                                frame.click(sel, timeout=1000)
+                                page.wait_for_timeout(3000)
+                                break
+                            except Exception:
+                                continue
+                        # iframe icindeki video src
+                        try:
+                            srcs = frame.evaluate("() => Array.from(document.querySelectorAll('video, source')).map(e => e.src || e.getAttribute('data-src') || '')")
+                            print(f"    [FRAME-SRC] {srcs}", flush=True)
+                            for s in (srcs or []):
+                                if s:
+                                    metinden_video_bul(s, bulunan)
+                        except Exception:
+                            pass
+                    except Exception:
+                        continue
+                page.wait_for_timeout(5000)
             except Exception as e:
-                print(f"    [!] Direct gateway hata: {e}", flush=True)
+                print(f"    [!] Frame hata: {e}", flush=True)
+
+        # 3. Son kontrol: sayfadaki tum video etiketleri
+        try:
+            srcs = page.evaluate("() => Array.from(document.querySelectorAll('video, source')).map(e => e.src || e.getAttribute('data-src') || '')")
+            print(f"    [PAGE-SRC] {srcs}", flush=True)
+            for s in (srcs or []):
+                if s:
+                    metinden_video_bul(s, bulunan)
+        except Exception:
+            pass
 
         return video_sec(bulunan)
     except Exception as e:
