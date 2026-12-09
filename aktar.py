@@ -16,8 +16,8 @@ AKTARIMLAR = [
         "grup_onek": False, "sinema_modu": True,
     },
     {
-        "kaynak_url": "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/dizi.m3u",
-        "kaynak_gruplar": ["Squid Game", "Hotel Del Luna", "Vincenzo", "Itaewon Class", "Queen Of Tears", "The Glory", "All Of Us Sre Dead", "Lovely Runner", "Weak Hero", "Bloodhounds", "Reply 1988", "Crash Landing On You", "My Mister", "its okay to not be okay"],
+        "kaynak_url": "",
+        "kaynak_gruplar": [""],
         "aranacak": "",
         "hedef_grup": "",
         "hedef_logo": "",
