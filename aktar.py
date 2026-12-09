@@ -425,7 +425,7 @@ def kaynak_sec(records,cfg):
 RENK_SIRASI = ["🟨","🟩","⬛","🔲","🟥","🟪","🟦","🟧","⬜","🟫"]
 FILM_RENKLERI = ("🔲","⬛")
 # Yazım sırası: sarı en üst, yeşil hemen altı, film en sonda
-RENK_YAZIM_SIRASI = ["🟨","🟩","🟥","🟪","🟦","🟧","⬜","🟫","🔲","⬛"]
+RENK_YAZIM_SIRASI = ["🟨","🟩","🟦","🟧","🟫","🟥","🟪","⬜",⏹️","🔲","⬛","🩷"]
 def renk_kodu(grup):
     g = (grup or "").strip()
     if not g: return ""
