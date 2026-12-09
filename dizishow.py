@@ -17,17 +17,12 @@ VIDEO_BEKLEME = 1800
 
 PAT2 = re.compile(r"([a-z0-9-]+)-sezon-(\d+)-bolum-(\d+)-izle/(\d+)", re.I)
 
-# YENİ DİZİ EKLERKEN BURAYA 1 TANE GÜNCEL BÖLÜM LİNKİ EKLEMEN YETERLİ
-# Bu sayfada bütün bölümler listeli
 TOHUM_URLLER = [
     "https://www.showtv.com.tr/dizi/tum_bolumler/kizilcik-serbeti-sezon-5-bolum-149-izle/136662",
     "https://www.showtv.com.tr/dizi/tum_bolumler/sevdan-bir-ates-sezon-1-bolum-13-izle/136609",
     "https://www.showtv.com.tr/dizi/tum_bolumler/menekse-sezon-1-bolum-2-izle/136745",
-    # Örnek: "https://www.showtv.com.tr/dizi/tum_bolumler/cevher-sezon-1-bolum-24-izle/XXXXXX",
 ]
 
-# Otomatik keşif KAPALI - sahte tanitim/fragman/sahne/haber girmesin diye
-# İsimler buradan alınıyor, tohumda olmayan dizi işlenmiyor
 DIZI_ADLARI = {
     "kizilcik-serbeti": "KIZILCIK SERBETI",
     "sevdan-bir-ates": "SEVDAN BIR ATES",
@@ -56,7 +51,7 @@ def kanal_adi(record):
     return ""
 
 def info_kaydi():
-    return [f'#EXTINF:-1 tvg-name="***** 【entity-SHOW TV¦canonical_name=SHOW TV】 DİZİ *****" tvg-logo="{INFO_LOGO}" group-title="{TARGET_GROUP}",BİLGİLENDİRME', INFO_URL]
+    return [f'#EXTINF:-1 tvg-name="***** SHOW TV DİZİ *****" tvg-logo="{INFO_LOGO}" group-title="{TARGET_GROUP}",BİLGİLENDİRME', INFO_URL]
 
 def dizi_kaydi(d):
     gorunen = d["name"] + (" - " + d["episode"] if d.get("episode") else "")
@@ -84,18 +79,13 @@ def m3u_oku():
     return baslik, records, newline, bom
 
 async def dizileri_bul(browser):
-    # SADECE tohumdan - siteyi tarama, sahte dizi gelmesin
     bulunan = {}
     for url in TOHUM_URLLER:
         m = PAT2.search(url)
         if not m:
             continue
         slug = m.group(1).lower()
-        bulunan[slug] = {
-            "slug": slug,
-            "name": DIZI_ADLARI.get(slug, slug.replace("-", " ").upper()),
-            "tohum": url,
-        }
+        bulunan[slug] = {"slug": slug, "name": DIZI_ADLARI.get(slug, slug.replace("-", " ").upper()), "tohum": url}
     sonuc = list(bulunan.values())
     print(f"[OTOMATİK DİZİ] {len(sonuc)} dizi bulundu (sadece tohum)", flush=True)
     for d in sonuc:
@@ -118,66 +108,101 @@ def topla_html(html, slug, tum, gorulen):
 async def bolum_linkleri(page, dizi):
     tum, gorulen = [], set()
     slug = dizi["slug"]
-    # ÖNCE TOHUM - senin verdiğin sayfa
-    urls = []
-    if dizi.get("tohum"):
-        urls.append(dizi["tohum"])
-    urls += [f"{BASE}/dizi/tum_bolumler/{slug}", f"{BASE}/dizi/{slug}"]
 
-    for liste_url in urls:
-        print(f"  [BÖLÜM LİSTESİ] {liste_url}", flush=True)
+    # Ağ cevaplarını da dinle - BÖLÜMLER listesi XHR ile gelirse buradan yakalanır
+    async def cevap_yakala(response):
         try:
-            await page.goto(liste_url, wait_until="domcontentloaded", timeout=35000)
-            await page.wait_for_timeout(2000)
-            bos_tur = 0
-            # 30 tur kaydır + Daha Fazla dene, 3 tur üst üste yeni gelmezse bırak
-            for tur in range(30):
-                # Hem sayfa kaynağı hem DOM linkleri - ikisini de tara
+            u = response.url
+            if "showtv.com.tr" not in u:
+                return
+            ct = (response.headers.get("content-type") or "").lower()
+            if "html" not in ct and "json" not in ct and "text" not in ct:
+                return
+            txt = await response.text()
+            topla_html(txt, slug, tum, gorulen)
+        except Exception:
+            pass
+    page.on("response", cevap_yakala)
+
+    try:
+        urls = []
+        if dizi.get("tohum"):
+            urls.append(dizi["tohum"])
+        urls += [f"{BASE}/dizi/tum_bolumler/{slug}", f"{BASE}/dizi/{slug}"]
+
+        for liste_url in urls:
+            print(f"  [BÖLÜM LİSTESİ] {liste_url}", flush=True)
+            try:
+                await page.goto(liste_url, wait_until="domcontentloaded", timeout=35000)
+                await page.wait_for_timeout(4000)
+
+                # 1) BÖLÜMLER başlığına kaydır - liste orada
                 try:
-                    html = await page.content()
-                    topla_html(html, slug, tum, gorulen)
-                except Exception:
-                    pass
-                try:
-                    hrefs = await page.locator("a[href]").evaluate_all("els => els.map(a => a.href)")
-                    for h in hrefs:
-                        topla_html(h, slug, tum, gorulen)
+                    bolum_baslik = page.locator("text=BÖLÜMLER").first
+                    if await bolum_baslik.count():
+                        await bolum_baslik.scroll_into_view_if_needed(timeout=5000)
+                        await page.wait_for_timeout(1000)
                 except Exception:
                     pass
 
-                onceki = len(tum)
-                try:
-                    await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-                except Exception:
-                    pass
-                await page.wait_for_timeout(900)
-
-                tiklandi = False
-                for secici in ["button:has-text('Daha Fazla')", "a:has-text('Daha Fazla')", "button:has-text('Tüm Bölümleri Gör')", "a:has-text('Tüm Bölümleri Gör')", "[class*='load-more']", "[class*='show-more']"]:
+                bos_tur = 0
+                for tur in range(60):
                     try:
-                        buton = page.locator(secici).first
-                        if await buton.count() and await buton.is_visible():
-                            await buton.click(timeout=2500)
-                            tiklandi = True
-                            break
+                        topla_html(await page.content(), slug, tum, gorulen)
                     except Exception:
-                        continue
-                if tiklandi:
-                    await page.wait_for_timeout(1200)
-                try:
-                    topla_html(await page.content(), slug, tum, gorulen)
-                except Exception:
-                    pass
-                print(f"  Tarama {tur+1}: {onceki} -> {len(tum)} (tıklandı={tiklandi})", flush=True)
-                if len(tum) == onceki:
-                    bos_tur += 1
-                    if bos_tur >= 3:
-                        break
-                else:
-                    bos_tur = 0
-        except Exception as e:
-            print("[LİSTE SAYFASI HATASI]", liste_url, str(e)[:200], flush=True)
-            continue
+                        pass
+                    try:
+                        hrefs = await page.locator("a[href]").evaluate_all("els => els.map(a => a.href)")
+                        for h in hrefs:
+                            topla_html(h, slug, tum, gorulen)
+                    except Exception:
+                        pass
+
+                    onceki = len(tum)
+
+                    # 2) GERÇEK BUTON: "Daha Fazla Göster" - tam metinle bul
+                    tiklandi = False
+                    for secici in [
+                        "text=Daha Fazla Göster",
+                        "button:has-text('Daha Fazla Göster')",
+                        "a:has-text('Daha Fazla Göster')",
+                        "text=Daha Fazla",
+                        "button:has-text('Daha Fazla')",
+                        "[class*='load-more']",
+                        "[class*='show-more']",
+                    ]:
+                        try:
+                            buton = page.locator(secici).first
+                            if await buton.count() and await buton.is_visible():
+                                await buton.scroll_into_view_if_needed(timeout=3000)
+                                await buton.click(timeout=3000)
+                                tiklandi = True
+                                print(f"    Butona basıldı: {secici}", flush=True)
+                                break
+                        except Exception:
+                            continue
+
+                    await page.wait_for_timeout(1500)
+                    try:
+                        topla_html(await page.content(), slug, tum, gorulen)
+                    except Exception:
+                        pass
+
+                    print(f"  Tarama {tur+1}: {onceki} -> {len(tum)} (tıklandı={tiklandi})", flush=True)
+
+                    if len(tum) == onceki:
+                        bos_tur += 1
+                        if bos_tur >= 3 and not tiklandi:
+                            break
+                        if bos_tur >= 5:
+                            break
+                    else:
+                        bos_tur = 0
+            except Exception as e:
+                print("[LİSTE SAYFASI HATASI]", liste_url, str(e)[:200], flush=True)
+                continue
+    finally:
+        page.remove_listener("response", cevap_yakala)
 
     tum = sorted(tum, key=lambda x: (x[0], x[1]))
     print(f"[BÖLÜM SONUCU] {slug}: {len(tum)} bölüm", flush=True)
@@ -216,12 +241,7 @@ async def video_yakala(page, url):
 async def dizi_bul(browser, dizi):
     async with SEMAFOR:
         page = await browser.new_page(user_agent=UA)
-        async def route_block(route):
-            if route.request.resource_type in ["image", "media", "font", "stylesheet"]:
-                await route.abort()
-            else:
-                await route.continue_()
-        await page.route("**/*", route_block)
+        # Liste sayfasında route engelleme YOK - XHR/JS kesilmesin
         try:
             print(f"\n[DİZİ] {dizi['name']}", flush=True)
             bolumler = await bolum_linkleri(page, dizi)
