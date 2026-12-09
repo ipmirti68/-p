@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - NETWORK + SPRINGSTREAMS KESIF
+# dizinow.py - NOW TV - GATEWAY DIRECT
 import re
 import json
 import urllib.request
@@ -10,6 +10,8 @@ DIZILER = [
 ]
 CIKTI = "dizinow.m3u"
 BASE = "https://www.nowtv.com.tr"
+GATEWAY = "https://w2epsrhsbnit.merlincdn.net/api/gateway/index"
+EVENTS = "https://w2epsrhsbnit.merlincdn.net/api/events"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
@@ -76,10 +78,19 @@ def pdt_bul(html):
         return "", m.group(1)
     return "", ""
 
-def jsondan_video_bul(txt, bulunan):
+def metinden_video_bul(txt, bulunan):
+    if not txt:
+        return
     for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
         m = m.replace("\\/", "/")
         if m not in bulunan:
+            print(f"    [VIDEO-BUL] {m[:200]}", flush=True)
+            bulunan.append(m)
+    # JSON icinde parca parca olabilir: "file":"...smil" gibi
+    for m in re.findall(r'https?://[^\s"\'<>\\]*?(?:erbvr|hlssubplaylist)[^\s"\'<>\\]*', txt):
+        m = m.replace("\\/", "/")
+        if m not in bulunan:
+            print(f"    [VIDEO-BUL2] {m[:200]}", flush=True)
             bulunan.append(m)
     try:
         data = json.loads(txt)
@@ -133,12 +144,11 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
     pdt_kod = ["", ""]
 
     def on_request(req):
-        # TUM istekleri dosyaya yaz - gateway nereye gidiyor gorecegiz
         try:
-            with open(f"debug_network_{slug}_{bolum_no}.txt", "a", encoding="utf-8") as f:
-                f.write(f"{req.method} {req.url}\n")
+            if "gateway" in req.url.lower() or "events" in req.url.lower():
+                print(f"    [GW-REQ] {req.method} {req.url}", flush=True)
                 if req.post_data:
-                    f.write(f"  POST: {req.post_data[:1000]}\n")
+                    print(f"    [GW-POST] {req.post_data[:2000]}", flush=True)
         except Exception:
             pass
 
@@ -150,17 +160,19 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
         low = u.lower()
         if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
             if u not in bulunan:
-                print(f"    [NET] {u[:200]}", flush=True)
+                print(f"    [NET] {u[:220]}", flush=True)
                 bulunan.append(u)
             return
-        if "gateway" in low or "/events" in low or "springstreams" in low or "api" in low:
+        if "gateway" in low or "/events" in low:
             try:
                 txt = resp.text()
+                print(f"    [GW-RES] {u} status={resp.status} len={len(txt)}", flush=True)
+                print(f"    [GW-BODY] {txt[:3000]}", flush=True)
                 with open(f"debug_gateway_{slug}_{bolum_no}.txt", "a", encoding="utf-8") as f:
-                    f.write(f"\n=== {resp.request.method} {u} status={resp.status} ===\n{txt[:8000]}\n")
-                jsondan_video_bul(txt, bulunan)
-            except Exception:
-                pass
+                    f.write(f"\n=== {resp.request.method} {u} status={resp.status} ===\n{txt}\n")
+                metinden_video_bul(txt, bulunan)
+            except Exception as e:
+                print(f"    [!] GW okuma: {e}", flush=True)
 
     page.on("request", on_request)
     page.on("response", on_response)
@@ -174,23 +186,9 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
             if vid_code:
                 pdt_kod[0] = vid_id
                 pdt_kod[1] = vid_code
-                print(f"    [PDT] id={vid_id} code={vid_code[:40]}...", flush=True)
-            with open(f"debug_video_{slug}_{bolum_no}.html", "w", encoding="utf-8") as f:
-                f.write(html)
+                print(f"    [PDT] id={vid_id} code={vid_code[:50]}...", flush=True)
         except Exception:
             pass
-
-        # springstreams.js icini oku - gateway URL'i burada
-        try:
-            js = istek("https://www.nowtv.com.tr/js/springstreams.js?v=1.1.344")
-            with open("debug_springstreams.js", "w", encoding="utf-8") as f:
-                f.write(js)
-            for k in ["gateway", "api/", "events", "erbvr", "smil", "play", "video_code"]:
-                idx = js.lower().find(k.lower())
-                if idx >= 0:
-                    print(f"    [JS {k}] ...{js[max(0,idx-120):idx+350]}", flush=True)
-        except Exception as e:
-            print(f"    [!] JS okuma: {e}", flush=True)
 
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
                     "button[aria-label*=Oynat]", "button[aria-label*=Play]",
@@ -204,49 +202,66 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
 
         page.wait_for_timeout(6000)
 
+        # Gateway'a PDT ile direkt istek - sayfa cookies ile
         if not video_sec(bulunan) and pdt_kod[1]:
-            print(f"    [GATEWAY-RETRY] PDT ile tekrar deneniyor", flush=True)
+            print(f"    [GATEWAY-DIRECT] PDT ile gateway'a istek atiliyor", flush=True)
             try:
-                # SpringStreams'in ne bekledigini ogren
                 sonuc = page.evaluate("""(args) => {
                     const code = args.code;
-                    const out = { keys: [], sources: [], perf: [] };
-                    try {
-                        if (window.SpringStreams) {
-                            out.keys = Object.keys(window.SpringStreams);
-                            // play'i 3 farkli sekilde dene
-                            try { window.SpringStreams.play(code); out.play1 = 'ok'; } catch(e) { out.play1 = String(e); }
-                            try { window.SpringStreams.play({video_code: code}); out.play2 = 'ok'; } catch(e) { out.play2 = String(e); }
-                            try { window.SpringStreams.play({code: code, video_code: code}); out.play3 = 'ok'; } catch(e) { out.play3 = String(e); }
-                        }
-                        document.querySelectorAll('video, source').forEach(el => {
-                            if (el.src) out.sources.push(el.src);
-                        });
-                        // performance'da video istegi var mi?
-                        try {
-                            performance.getEntriesByType('resource').forEach(r => {
-                                if (r.name.includes('m3u8') || r.name.includes('smil') || r.name.includes('erbvr') || r.name.includes('gateway') || r.name.includes('events')) {
-                                    out.perf.push(r.name);
+                    const vid = args.vid;
+                    const gw = args.gw;
+                    const ev = args.ev;
+                    return (async () => {
+                        const out = { denemeler: [] };
+                        const payloads = [
+                            { video_code: code },
+                            { code: code },
+                            { video_code: code, video_id: vid },
+                            { id: vid, video_code: code },
+                            { name: code },
+                        ];
+                        for (let i = 0; i < payloads.length; i++) {
+                            try {
+                                const r = await fetch(gw, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(payloads[i]),
+                                    credentials: 'include'
+                                });
+                                const t = await r.text();
+                                out.denemeler.push({ i: i, status: r.status, len: t.length, body: t.slice(0, 4000) });
+                                // icinde video var mi?
+                                if (t.includes('m3u8') || t.includes('smil') || t.includes('erbvr')) {
+                                    out.bulundu = i;
+                                    out.video_body = t.slice(0, 4000);
+                                    break;
                                 }
-                            });
-                        } catch(e) {}
-                    } catch(e) {
-                        out.err = String(e);
-                    }
-                    return out;
-                }""", {"code": pdt_kod[1], "vid": pdt_kod[0]})
-                print(f"    [RETRY-SONUC] {sonuc}", flush=True)
-                if sonuc and sonuc.get("sources"):
-                    for s in sonuc["sources"]:
-                        if s not in bulunan:
-                            bulunan.append(s)
-                if sonuc and sonuc.get("perf"):
-                    for s in sonuc["perf"]:
-                        if s not in bulunan:
-                            bulunan.append(s)
-                page.wait_for_timeout(8000)
+                            } catch(e) {
+                                out.denemeler.push({ i: i, err: String(e) });
+                            }
+                        }
+                        // GET denemesi de yap
+                        try {
+                            const r2 = await fetch(gw + '?video_code=' + encodeURIComponent(code), { credentials: 'include' });
+                            const t2 = await r2.text();
+                            out.get = { status: r2.status, len: t2.length, body: t2.slice(0, 2000) };
+                        } catch(e) {
+                            out.get = { err: String(e) };
+                        }
+                        return out;
+                    })();
+                }""", {"code": pdt_kod[1], "vid": pdt_kod[0], "gw": GATEWAY, "ev": EVENTS})
+                print(f"    [DIRECT-SONUC] {json.dumps(sonuc, ensure_ascii=False)[:4000]}", flush=True)
+                if sonuc:
+                    for d in (sonuc.get("denemeler") or []):
+                        metinden_video_bul(d.get("body", ""), bulunan)
+                    if sonuc.get("video_body"):
+                        metinden_video_bul(sonuc["video_body"], bulunan)
+                    if sonuc.get("get"):
+                        metinden_video_bul(sonuc["get"].get("body", ""), bulunan)
+                page.wait_for_timeout(4000)
             except Exception as e:
-                print(f"    [!] Gateway retry hata: {e}", flush=True)
+                print(f"    [!] Direct gateway hata: {e}", flush=True)
 
         return video_sec(bulunan)
     except Exception as e:
