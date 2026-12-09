@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - SAHTE BOLUM TEMIZ + SMIL/ERBVR YAKALA
+# dizinow.py - NOW TV - DOM + RSC + BRUTE-FORCE
 import re
 import json
 import urllib.request
@@ -44,29 +44,59 @@ def bolum_no_al(u):
         return int(m.group(1))
     return None
 
-def bolum_linkleri_topla(html, slug):
-    # SADECE gercek href linkleri - sayi regex'i YOK, sahte bolum uretmiyor
+def bolum_linkleri_dom(page, html, slug):
     out = {}
-    if not html:
-        return out
-    adaylar = []
-    adaylar += re.findall(r'href="([^"]*?/bolum[^"]*?)"', html, re.I)
-    adaylar += re.findall(r'["\'\\](/[^"\'\\]*?/bolum[^"\'\\]*?)["\'\\]', html, re.I)
-    for ham in adaylar:
-        if ".m3u8" in ham.lower() or ".smil" in ham.lower():
-            continue
-        u = link_temizle(ham)
-        if "/bolum" not in u.lower():
-            continue
-        # slug mutlaka linkte olsun - baska dizinin bolumu karismasin
-        if slug.lower() not in u.lower():
-            continue
-        no = bolum_no_al(u)
-        if no is not None and 1 <= no <= 500:
-            # ayni no icin /bolum/ olanini tercih et
-            if no in out and "/bolumler/" in u and "/bolum/" in out[no]:
+    # 1) DOM: tum <a> href'leri - en guvenilir
+    try:
+        hrefs = page.evaluate("""() => {
+            const o = [];
+            document.querySelectorAll('a').forEach(a => {
+                const h = a.getAttribute('href') || '';
+                if (h) o.push(h);
+                const t = (a.textContent || '').trim();
+                if (t) o.push('TEXT::' + t + '::' + h);
+            });
+            return o;
+        }""")
+        for h in (hrefs or []):
+            if h.startswith("TEXT::"):
+                # "12. BOLUM :: /Omur-Usta/bolum/12" gibi - text'teki sayi + href
+                parts = h.split("::")
+                if len(parts) == 3:
+                    txt, href = parts[1], parts[2]
+                    if "/bolum" in href.lower():
+                        no = bolum_no_al(link_temizle(href))
+                        if no is None:
+                            m = re.search(r"(\d+)", txt)
+                            if m:
+                                no = int(m.group(1))
+                        if no is not None and 1 <= no <= 500:
+                            out[no] = link_temizle(href)
                 continue
-            out[no] = u
+            if "/bolum" in h.lower():
+                u = link_temizle(h)
+                no = bolum_no_al(u)
+                if no is not None and 1 <= no <= 500:
+                    out[no] = u
+    except Exception as e:
+        print(f"    [!] DOM okuma: {e}", flush=True)
+    # 2) RSC / HTML icinde kacmis link: Omur-Usta\/bolum\/12 , Omur-Usta/bolum/12
+    if html:
+        for m in re.finditer(r'(?:' + re.escape(slug) + r')[^"\s<>\\]{0,60}?bolum[^"\s<>\\]{0,60}?', html, re.I):
+            ham = m.group(0).replace("\\/", "/").replace("\\u002f", "/")
+            if ".m3u8" in ham.lower() or ".smil" in ham.lower():
+                continue
+            # ham icinden /bolum/NN parcasini cek
+            mm = re.search(r'/bolumler?/(\d+)', ham)
+            if mm:
+                no = int(mm.group(1))
+                if 1 <= no <= 500:
+                    out[no] = f"{BASE}/{slug}/bolum/{no}"
+        # 3) DEBUG: sayfada bolum gecen ilk 5 parcayi goster
+        for i, m in enumerate(re.finditer(r'.{0,60}bolum.{0,60}', html, re.I)):
+            if i >= 5:
+                break
+            print(f"    DEBUG bolum parcasi: ...{m.group(0)[:130]}...", flush=True)
     return out
 
 def logo_bul(html):
@@ -84,12 +114,9 @@ def logo_bul(html):
     return ""
 
 def video_sec(bulunan):
-    # 1. erbvr hlssubplaylist m3u8
     for u in bulunan:
         if "erbvr" in u.lower() and "hlssubplaylist" in u.lower() and ".m3u8" in u.lower():
             return u
-    # 2. erbvr smil -> smil'den m3u8'e cevirme denenir, once smil'i dondurme
-    # 3. herhangi bir m3u8
     for u in bulunan:
         if ".m3u8" in u.lower():
             return u
@@ -97,21 +124,16 @@ def video_sec(bulunan):
 
 def video_bul_sayfada(page, bolum_url, bolum_no, slug):
     bulunan = []
-    tum_istekler = []
-
     def on_response(resp):
         try:
             u = resp.url
         except Exception:
             return
         low = u.lower()
-        # GENIS DINLEME: m3u8 + smil + erbvr + video api
-        if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist", "/video", "video-url", "stream", "player"]):
-            tum_istekler.append(u)
+        if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
             if u not in bulunan:
                 print(f"    [NET] {u[:200]}", flush=True)
                 bulunan.append(u)
-        # API cevabinin icinde m3u8 olabilir - JSON oku
         if "/api" in low or "video" in low:
             try:
                 txt = resp.text()
@@ -123,12 +145,10 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
                             bulunan.append(m)
             except Exception:
                 pass
-
     page.on("response", on_response)
     try:
         page.goto(bolum_url, timeout=45000, wait_until="domcontentloaded")
         page.wait_for_timeout(5000)
-        # sayfayi kaydir - player lazy yukleniyor olabilir
         for _ in range(3):
             try:
                 page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
@@ -137,30 +157,18 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
                 break
         try:
             html = page.content()
-            # DEBUG: sayfada video izi var mi?
-            for anahtar in ["erbvr", ".smil", "PDT", "videoId", "video_id", "hlssubplaylist", ".m3u8"]:
-                print(f"    DEBUG html '{anahtar}' sayisi: {html.count(anahtar)}", flush=True)
+            for k in ["erbvr", ".smil", "PDT", "videoId", "hlssubplaylist", ".m3u8"]:
+                print(f"    DEBUG html '{k}': {html.count(k)}", flush=True)
             try:
                 with open(f"debug_video_{slug}_{bolum_no}.html", "w", encoding="utf-8") as f:
                     f.write(html)
             except Exception:
                 pass
-            for u in re.findall(r'https?://[^\s"\'<>\\]+\.m3u8[^\s"\'<>\\]*', html):
-                u = u.replace("\\/", "/")
-                if u not in bulunan:
-                    bulunan.append(u)
-            # PDT...smil kalibi sayfada gomulu olabilir
-            for m in re.findall(r'https?://[^\s"\'<>\\]*?\.smil[^\s"\'<>\\]*', html):
-                m = m.replace("\\/", "/")
-                print(f"    [SMIL-HTML] {m[:200]}", flush=True)
-                if m not in bulunan:
-                    bulunan.append(m)
-        except Exception as e:
-            print(f"    [!] html okuma: {e}", flush=True)
-
+        except Exception:
+            pass
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
                     "button[aria-label*=Oynat]", "button[aria-label*=Play]",
-                    ".player", ".video-player", "video", "[data-testid*=play]"]:
+                    ".player", ".video-player", "video"]:
             try:
                 page.click(sel, timeout=1200)
                 page.wait_for_timeout(2500)
@@ -168,49 +176,7 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
             except Exception:
                 pass
         page.wait_for_timeout(6000)
-
-        try:
-            js_urls = page.evaluate("""() => {
-                const out = [];
-                document.querySelectorAll('video source, video').forEach(el => {
-                    const s = el.src || el.getAttribute('src') || el.getAttribute('data-src') || '';
-                    if (s) out.push(s);
-                });
-                // __NEXT_DATA__ / tum scriptler
-                document.querySelectorAll('script').forEach(s => {
-                    const t = s.textContent || '';
-                    const re = /https?:\\/\\/[^\\s"'<>\\\\]+\\.(?:m3u8|smil)[^\\s"'<>\\\\]*/g;
-                    const m = t.match(re) || [];
-                    out.push(...m);
-                    // PDT kodu tek basina da olabilir
-                    const re2 = /[A-Z]{3,}[A-Z0-9]{5,}\\.smil/g;
-                    const m2 = t.match(re2) || [];
-                    out.push(...m2);
-                });
-                const txt = document.documentElement.innerHTML || '';
-                const re = /https?:\\/\\/[^\\s"'<>\\\\]+\\.m3u8[^\\s"'<>\\\\]*/g;
-                const m = txt.match(re) || [];
-                return out.concat(m);
-            }""")
-            for u in (js_urls or []):
-                u = str(u).replace("\\/", "/")
-                if u and u not in bulunan:
-                    print(f"    [JS] {u[:200]}", flush=True)
-                    bulunan.append(u)
-        except Exception as e:
-            print(f"    [!] JS tarama: {e}", flush=True)
-
-        print(f"    DEBUG toplam istek: {len(tum_istekler)} bulunan: {len(bulunan)}", flush=True)
-        v = video_sec(bulunan)
-        if v:
-            return v
-        # smil bulundu ama m3u8 yoksa smil'i cevirmeyi dene
-        for u in bulunan:
-            if ".smil" in u.lower():
-                # smil/hlssubplaylist-xxx.m3u8 zaten m3u8 formunda olabilir
-                if ".m3u8" in u.lower():
-                    return u
-        return None
+        return video_sec(bulunan)
     except Exception as e:
         print(f"    [!] Video hata B{bolum_no}: {e}", flush=True)
         return None
@@ -219,6 +185,30 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
             page.remove_listener("response", on_response)
         except Exception:
             pass
+
+def bolum_var_mi(page, url):
+    try:
+        resp = page.goto(url, timeout=45000, wait_until="domcontentloaded")
+        page.wait_for_timeout(2500)
+        if resp and resp.status >= 400:
+            return False
+        # ana sayfaya dustuyse yok
+        if page.url.rstrip("/").lower() == BASE.lower():
+            return False
+        title = ""
+        try:
+            title = page.title() or ""
+        except Exception:
+            pass
+        txt = page.content().lower()
+        # bolum sayfasinin title'inda genelde "12. Bolum" gecer
+        if "bolum" in title.lower() or "bölüm" in title.lower():
+            return True
+        if "erbvr" in txt or ".m3u8" in txt or ".smil" in txt:
+            return True
+        return False
+    except Exception:
+        return False
 
 def main():
     print("[NOW DIZI]")
@@ -241,11 +231,24 @@ def main():
                             page.wait_for_timeout(1200)
                         except Exception:
                             break
-                    yeni = bolum_linkleri_topla(page.content(), slug)
+                    html = page.content()
+                    yeni = bolum_linkleri_dom(page, html, slug)
                     bolumler.update(yeni)
                     print(f"    Toplam: {len(bolumler)} bolum -> {sorted(bolumler.keys())}", flush=True)
                 except Exception as e:
                     print(f"    [!] {e}", flush=True)
+            # Liste 0 ise brute-force
+            if len(bolumler) == 0:
+                print("  [!] Liste bos, brute-force: /bolum/1..50", flush=True)
+                for no in range(1, 51):
+                    url = f"{BASE}/{slug}/bolum/{no}"
+                    if bolum_var_mi(page, url):
+                        print(f"    Bulundu: {no}", flush=True)
+                        bolumler[no] = url
+                    elif bolumler and no - max(bolumler.keys()) >= 5:
+                        print(f"    {no} sonrasi 5 bos, duruluyor", flush=True)
+                        break
+                print(f"  Brute-force: {sorted(bolumler.keys())}", flush=True)
             if not bolumler:
                 continue
             logo = ""
