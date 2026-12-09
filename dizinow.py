@@ -1,4 +1,4 @@
-# dizinow.py - NOW TV - LISTEYE GUVENME, BOLUMU DIREKT YOKLA
+# dizinow.py - NOW TV - GATEWAY CEVABINI YAKALA
 import re
 import json
 import urllib.request
@@ -17,8 +17,11 @@ HEADERS = {
     "Referer": "https://www.nowtv.com.tr/",
 }
 
-def istek(url):
-    req = urllib.request.Request(url, headers=HEADERS)
+def istek(url, headers=None):
+    h = dict(HEADERS)
+    if headers:
+        h.update(headers)
+    req = urllib.request.Request(url, headers=h)
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read().decode("utf-8", errors="ignore")
 
@@ -56,21 +59,16 @@ def video_sec(bulunan):
     return None
 
 def bolum_var_mi(page, url, slug, no):
-    """Gercek bolum sayfasi mi? URL degismediyse + title/icerik bolum diyorsa VAR"""
     try:
         resp = page.goto(url, timeout=45000, wait_until="domcontentloaded")
         page.wait_for_timeout(2500)
         if resp and resp.status >= 400:
             return False
         cur = page.url.lower()
-        # ana sayfaya / bolumler'e dustuyse YOK
         if cur.rstrip("/").endswith("/bolumler") or cur.rstrip("/") == BASE.lower():
             return False
-        # baska diziye dustuyse YOK - URL'de kendi slug + bolum no olmali
-        if f"/{slug.lower()}/bolum/{no}" not in cur and f"/{slug.lower()}/bolumler/{no}" not in cur:
-            # bazi sayfalar /bolum/11?x=... seklinde de olabilir, slug kontrolu yeter
-            if slug.lower() not in cur:
-                return False
+        if slug.lower() not in cur:
+            return False
         title = ""
         try:
             title = (page.title() or "").lower()
@@ -81,40 +79,66 @@ def bolum_var_mi(page, url, slug, no):
             return True
         if "erbvr" in txt or ".m3u8" in txt or ".smil" in txt or "video" in txt or "player" in txt:
             return True
-        # sayfa bos degil ve URL korunduysa var say
         if len(txt) > 10000 and slug.lower() in cur:
             return True
         return False
     except Exception:
         return False
 
-def video_bul_sayfada(page, bolum_url, bolum_no, slug):
+def video_bul_sayfada(page, bolum_url, bolum_no, slug, ad):
     bulunan = []
-    tum = []
+    gateway_dosya = f"debug_gateway_{slug}_{bolum_no}.txt"
     def on_response(resp):
         try:
             u = resp.url
         except Exception:
             return
-        tum.append(u)
         low = u.lower()
+        # SADECE gateway / events cevabini sakla - video burada
+        if "gateway" in low or "/events" in low or "springstreams" in low:
+            try:
+                txt = resp.text()
+                print(f"    [GW] {resp.request.method} {u[:160]} -> {resp.status} len={len(txt)}", flush=True)
+                try:
+                    pd = resp.request.post_data or ""
+                except Exception:
+                    pd = ""
+                if pd:
+                    print(f"    [GW-POST] {pd[:1000]}", flush=True)
+                print(f"    [GW-BODY] {txt[:3000]}", flush=True)
+                with open(gateway_dosya, "a", encoding="utf-8") as f:
+                    f.write(f"\n=== {resp.request.method} {u} status={resp.status} ===\nPOST: {pd}\nBODY:\n{txt}\n")
+                # cevap icinde video linki var mi?
+                for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
+                    m = m.replace("\\/", "/")
+                    if m not in bulunan:
+                        print(f"    [GW-VIDEO] {m[:220]}", flush=True)
+                        bulunan.append(m)
+                # token / smil yolu gibi alanlar
+                for anahtar in ["smil", "erbvr", "hlssubplaylist", "token", "url", "file", "source", "stream"]:
+                    if anahtar in txt.lower():
+                        idx = txt.lower().find(anahtar)
+                        print(f"    [GW-KEY {anahtar}] ...{txt[max(0,idx-80):idx+300]}", flush=True)
+            except Exception as e:
+                print(f"    [!] GW okuma hata: {e}", flush=True)
         if any(x in low for x in [".m3u8", ".smil", "erbvr", "hlssubplaylist"]):
             if u not in bulunan:
                 print(f"    [NET] {u[:220]}", flush=True)
                 bulunan.append(u)
-        if "/api" in low or "video" in low or "player" in low:
-            try:
-                txt = resp.text()
-                if ".m3u8" in txt or "erbvr" in txt or ".smil" in txt:
-                    for m in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|smil)[^\s"\'<>\\]*', txt):
-                        m = m.replace("\\/", "/")
-                        if m not in bulunan:
-                            print(f"    [API-JSON] {m[:220]}", flush=True)
-                            bulunan.append(m)
-            except Exception:
-                pass
     page.on("response", on_response)
     try:
+        # springstreams.js icini de oku - video URL nasil kuruluyor?
+        try:
+            js = istek("https://www.nowtv.com.tr/js/springstreams.js?v=1.1.344")
+            with open("debug_springstreams.js", "w", encoding="utf-8") as f:
+                f.write(js)
+            for k in ["gateway", "erbvr", "smil", "hlssubplaylist", "PDT", "token", "api/"]:
+                idx = js.lower().find(k.lower())
+                if idx >= 0:
+                    print(f"    [JS {k}] ...{js[max(0,idx-150):idx+400]}", flush=True)
+        except Exception as e:
+            print(f"    [!] JS okuma: {e}", flush=True)
+
         page.goto(bolum_url, timeout=45000, wait_until="domcontentloaded")
         page.wait_for_timeout(5000)
         for _ in range(3):
@@ -124,25 +148,17 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
             except Exception:
                 break
         try:
-            frames = page.evaluate("""() => {
-                const o = [];
-                document.querySelectorAll('iframe').forEach(f => o.push(f.src || ''));
-                return o;
-            }""")
-            for f in (frames or []):
-                if f:
-                    print(f"    [IFRAME] {f[:220]}", flush=True)
-        except Exception:
-            pass
-        try:
             html = page.content()
-            for k in ["erbvr", ".smil", "PDT", "videoId", "hlssubplaylist", ".m3u8"]:
-                print(f"    DEBUG html '{k}': {html.count(k)}", flush=True)
-            try:
-                with open(f"debug_video_{slug}_{bolum_no}.html", "w", encoding="utf-8") as f:
-                    f.write(html)
-            except Exception:
-                pass
+            # PDT kodu HTML'de nerede? cevresi ile yazdir
+            for m in re.finditer(r"PDT[A-Z0-9_]+", html):
+                print(f"    [PDT] ...{html[max(0,m.start()-200):m.end()+200]}", flush=True)
+                break
+            # data-* video alanlari var mi?
+            for m in re.finditer(r'data-[a-zA-Z-]*video[^>]{0,200}|data-[a-zA-Z-]*source[^>]{0,200}|data-[a-zA-Z-]*file[^>]{0,200}', html, re.I):
+                print(f"    [DATA] {m.group(0)[:300]}", flush=True)
+                break
+            with open(f"debug_video_{slug}_{bolum_no}.html", "w", encoding="utf-8") as f:
+                f.write(html)
         except Exception:
             pass
         for sel in [".play-button", ".vjs-big-play-button", "[class*=play]",
@@ -154,13 +170,7 @@ def video_bul_sayfada(page, bolum_url, bolum_no, slug):
                 break
             except Exception:
                 pass
-        page.wait_for_timeout(6000)
-        print(f"    DEBUG toplam istek: {len(tum)}", flush=True)
-        # sadece ilginc istekleri goster
-        for u in tum:
-            low = u.lower()
-            if any(x in low for x in ["api", "video", "player", "erbvr", "smil", "m3u8", "stream", "embed", "iframe"]):
-                print(f"    [REQ] {u[:200]}", flush=True)
+        page.wait_for_timeout(8000)
         return video_sec(bulunan)
     except Exception as e:
         print(f"    [!] Video hata B{bolum_no}: {e}", flush=True)
@@ -181,7 +191,6 @@ def main():
         for ad, slug, tohum in DIZILER:
             print(f"\n[{ad}]", flush=True)
             bolumler = {}
-            # 1. Liste dene (hizli yol)
             try:
                 page.goto(f"{BASE}/{slug}/bolumler", timeout=45000, wait_until="domcontentloaded")
                 page.wait_for_timeout(3500)
@@ -195,9 +204,6 @@ def main():
                 print(f"  Liste: {sorted(bolumler.keys())}", flush=True)
             except Exception as e:
                 print(f"  [!] Liste hata: {e}", flush=True)
-
-            # 2. Liste bos veya eksikse DIREKT YOKLA - 1..40
-            # En yuksek numarayi da as: 1..50 tara, ust uste 5 bos gelince dur
             print("  Direkt yoklama: /bolum/1..50", flush=True)
             bos_say = 0
             for no in range(1, 51):
@@ -210,7 +216,6 @@ def main():
                     bolumler[no] = url
                     bos_say = 0
                 else:
-                    print(f"    Yok: {no}", flush=True)
                     bos_say += 1
                     if bolumler and bos_say >= 5 and no > max(bolumler.keys()):
                         print(f"    {no} sonrasi 5 bos, duruluyor", flush=True)
@@ -218,7 +223,6 @@ def main():
             print(f"  {ad}: {len(bolumler)} bolum -> {sorted(bolumler.keys())}", flush=True)
             if not bolumler:
                 continue
-
             logo = ""
             try:
                 logo = logo_bul(istek(f"{BASE}/{slug}"))
@@ -232,11 +236,10 @@ def main():
                 except Exception:
                     pass
             print(f"  Logo: {logo}", flush=True)
-
             for no in sorted(bolumler.keys()):
                 bolum_url = bolumler[no]
                 print(f"  Video araniyor: {ad} {no}. BOLUM - {bolum_url}", flush=True)
-                video = video_bul_sayfada(page, bolum_url, no, slug)
+                video = video_bul_sayfada(page, bolum_url, no, slug, ad)
                 if not video:
                     print("    Video bulunamadi, atlandi", flush=True)
                     continue
