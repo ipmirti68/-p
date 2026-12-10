@@ -9,7 +9,7 @@ KANALLAR = [
    {
         "kisi": "voleybol",
         "sinif": "5",
-        "kanal": "https://www.youtube.com/@tonguc5/playlists",
+        "kanal": "https://m.youtube.com/@tvfvoleyboltv/streams",
         "hedef_test": "voleyboltest.m3u",
         "hedef": "voleybol.m3u",
         "grup_on": "🟦◆ VOLEYBOL",
