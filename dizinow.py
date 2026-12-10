@@ -557,6 +557,86 @@ def video_bul_sayfada(
         "\n\n========== YENI TARAMA =========="
     )
 
+    # NOW TV sayfasindaki TCF kontrolu erken cagriliyor:
+    # waitForTCFAPI(10) DOMContentLoaded dinleyicisine fonksiyon yerine
+    # dogrudan sonuc veriyor. Gercek TCF API/OneTrust yine yuklenir;
+    # yalnizca kontrolun dogru zamanda ve daha uzun sure denenmesini sagla.
+    def nowtv_document_route(route):
+        try:
+            request = route.request
+
+            if (
+                request.resource_type != "document"
+                or "www.nowtv.com.tr" not in request.url.lower()
+                or "/bolum/" not in request.url.lower()
+            ):
+                route.continue_()
+                return
+
+            upstream = route.fetch()
+            content_type = upstream.headers.get("content-type", "").lower()
+
+            if "text/html" not in content_type:
+                route.fulfill(response=upstream)
+                return
+
+            html = upstream.text()
+
+            fixed_html, replaced = re.subn(
+                r"""document\.addEventListener\(\s*["']DOMContentLoaded["']\s*,\s*waitForTCFAPI\(10\)\s*\)\s*;""",
+                'if (document.readyState === "loading") {\n'
+                '                document.addEventListener("DOMContentLoaded", function () { waitForTCFAPI(0); }, { once: true });\n'
+                '            } else {\n'
+                '                waitForTCFAPI(0);\n'
+                '            }',
+                html,
+                count=1
+            )
+
+            if replaced:
+                fixed_html, retry_replaced = re.subn(
+                    r"retryCount\s*<\s*20",
+                    "retryCount < 120",
+                    fixed_html,
+                    count=1
+                )
+
+                headers = dict(upstream.headers)
+                headers.pop("content-length", None)
+                headers.pop("content-encoding", None)
+                headers.pop("transfer-encoding", None)
+
+                route.fulfill(
+                    status=upstream.status,
+                    headers=headers,
+                    body=fixed_html
+                )
+
+                log(
+                    "    [TCF PATCH] Sayfa kontrolu duzeltildi; "
+                    f"retry limiti: {'120' if retry_replaced else 'degismedi'}"
+                )
+                dosyaya_yaz(
+                    network_debug,
+                    "[TCF PATCH] DOMContentLoaded callback duzeltildi; "
+                    f"retry degisikligi={bool(retry_replaced)}"
+                )
+            else:
+                route.fulfill(response=upstream)
+                log("    [TCF PATCH] Beklenen kod bulunamadi; sayfa degistirilmeden acildi.")
+
+        except Exception as route_error:
+            dosyaya_yaz(
+                network_debug,
+                f"[TCF ROUTE HATA] {route_error}"
+            )
+            try:
+                route.continue_()
+            except Exception:
+                pass
+
+    page.route("**/*", nowtv_document_route)
+
     # ------------------------------------------------------
     # ADRES EKLE
     # ------------------------------------------------------
@@ -639,13 +719,13 @@ def video_bul_sayfada(
             if "/ajax/stream" in low_url and request.method.upper() == "POST":
                 dosyaya_yaz(
                     network_debug,
-                    f"\\n[AJAX STREAM RESPONSE] HTTP {response.status}\\n"
+                    f"\n[AJAX STREAM RESPONSE] HTTP {response.status}\n"
                 )
                 try:
                     stream_data = response.json()
                     dosyaya_yaz(
                         network_debug,
-                        "[AJAX STREAM JSON]\\n" +
+                        "[AJAX STREAM JSON]\n" +
                         json.dumps(stream_data, ensure_ascii=False, indent=2)
                     )
                     if isinstance(stream_data, dict):
@@ -661,7 +741,7 @@ def video_bul_sayfada(
                         body = ""
                     dosyaya_yaz(
                         network_debug,
-                        f"[AJAX STREAM JSON HATA] {stream_error}\\n{body[:10000]}"
+                        f"[AJAX STREAM JSON HATA] {stream_error}\n{body[:10000]}"
                     )
 
             if request.resource_type in (
@@ -679,9 +759,9 @@ def video_bul_sayfada(
                 dosyaya_yaz(
                     network_debug,
                     (
-                        f"\\n[RESPONSE] {response.status} "
+                        f"\n[RESPONSE] {response.status} "
                         f"[{request.resource_type}] "
-                        f"{content_type}\\n{url}\\n"
+                        f"{content_type}\n{url}\n"
                     )
                 )
 
@@ -705,6 +785,18 @@ def video_bul_sayfada(
 
         page.wait_for_timeout(4000)
 
+        # OneTrust/TCF'nin gercek hazirlik sinyalini bekle.
+        # Degeri zorla true yapmiyoruz; sayfanin kendi callback'i belirler.
+        try:
+            page.wait_for_function(
+                "() => window.oneTrustInitited === true",
+                timeout=35000,
+                polling=250
+            )
+            log("    [TCF] OneTrust/TCF hazir.")
+        except Exception:
+            log("    [TCF] 35 saniyede hazirlik sinyali gelmedi.")
+
         # Playerin baslamasini engelleyen kosullari kaydet.
         try:
             gate = page.evaluate("""
@@ -716,17 +808,29 @@ def video_bul_sayfada(
                             ? 'undefined'
                             : window.oneTrustInitited
                     ),
+                    tcfApi: typeof window.__tcfapi,
+                    oneTrust: typeof window.OneTrust,
                     videoElements: document.querySelectorAll('video').length
                 })
             """)
             log(f"    [PLAYER GATE] {gate}")
             dosyaya_yaz(
                 network_debug,
-                "[PLAYER GATE]\\n" +
+                "[PLAYER GATE]\n" +
                 json.dumps(gate, ensure_ascii=False, indent=2)
             )
         except Exception as gate_error:
             log(f"    [PLAYER GATE HATA] {gate_error}")
+            gate = {}
+
+        if gate.get("oneTrustInitited") is not True:
+            log("    [ATLANDI] OneTrust/TCF hazir degil; player baslatilmadi.")
+            dosyaya_yaz(
+                network_debug,
+                "[ATLANDI] oneTrustInitited true olmadi; "
+                "gercek consent-manager hazirlik sinyali bekleniyor."
+            )
+            return None
 
         # HTML kaydet ve PDT kodunu bul.
         try:
@@ -818,7 +922,7 @@ def video_bul_sayfada(
             page.wait_for_timeout(3000)
 
             log(
-                f"    [TARAMA] {tur}/6 "
+                f"    [TARAMA] {tur}/10 "
                 f"- {len(bulunan)} adres"
             )
 
@@ -879,6 +983,11 @@ def video_bul_sayfada(
                 on_response
             )
 
+        except Exception:
+            pass
+
+        try:
+            page.unroute("**/*", nowtv_document_route)
         except Exception:
             pass
 
