@@ -80,7 +80,13 @@ jobs:
       - name: 10 - RADYO YOUTUBE
         continue-on-error: true
         timeout-minutes: 10
-        run: python radio.py || echo "radyo failed"
+        run: python radio.py || echo "radyo failed"   
+
+      - name: 11 -YOUTUBE DİZİ
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python ytube.py || echo "radyo failed"
+        
 
       - name: Dosyaları kaydet
         if: always()
