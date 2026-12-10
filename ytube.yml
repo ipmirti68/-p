@@ -1,10 +1,17 @@
 kaynaklar:
-    - ad: ""
+ - ad: ""
       grup: "🔳◆ DİZİ | YOUTUBE ⭕"
       logo: "https://i.ytimg.com/vi//hqdefault.jpg"
       kanal_id: ""
       yedek_id: ""
       kanal_url: ""
+      
+    - ad: "SAKARYA FIRAT"
+      grup: "🔳◆ DİZİ | YOUTUBE ⭕"
+      logo: "https://i.ytimg.com/vi/LrXSGDCnmnQ/hqdefault.jpg"
+      kanal_id: ""
+      yedek_id: "LrXSGDCnmnQ"
+      kanal_url: "https://www.youtube.com/@sakaryafirattrt"
 
     - ad: "SEKSENLER"
       grup: "🔳◆ DİZİ | YOUTUBE ⭕"
