@@ -1,4 +1,27 @@
 kaynaklar:
+    - name: "NOW SPOR▶️"
+    group: "🟩◆ SPOR 🏟️"
+    logo: ""
+    url: "https://link.testworkery0.workers.dev/patron.m3u"
+    aranacak: "Now Spor"
+
+     - name: "NOKTA ▶️"
+    group: "🟩◆ SPOR 🏟️"
+    logo: ""
+    url: "https://link.testworkery0.workers.dev/patron.m3u"
+    aranacak: "Nokta Tv"
+
+    - name: "KLAS MEDYA▶️"
+    group: "🟩◆ SPOR 🏟️"
+    logo: ""
+    url: "https://link.testworkery0.workers.dev/patron.m3u"
+    aranacak: "Klas Medya"
+
+   - name: "SIFIR ▶️"
+    group: "🟩◆ SPOR 🏟️"
+    logo: ""
+    url: "https://link.testworkery0.workers.dev/patron.m3u"
+    aranacak: "Sıfır Tv - YT (Yayın açtıklarında aktif olur)"
    - name: "GÜNCEL ATV DİZİLERİ"
     group: "🔳◆ DİZİ | ATV GÜNCEL ⭕"
     logo: ""
