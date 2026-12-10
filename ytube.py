@@ -14,7 +14,7 @@ from collections import OrderedDict
 
 YAML_DOSYA = "ytube.yml"
 ANA_M3U = "mirti68.m3u"
-WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
+WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/tonguc.php?ID="
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
