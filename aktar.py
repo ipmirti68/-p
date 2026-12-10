@@ -51,10 +51,10 @@ AKTARIMLAR = [
         "ek_kod": "⭕",
     },
     {
-        "kaynak_url": "h",
+        "kaynak_url": "http://79.76.38.21/YouTube.php?ID=@tvfvoleyboltv/streams&type=Dizi ",
         "kaynak_grup": "",
         "aranacak": "",
-        "hedef_grup": "",
+        "hedef_grup": "🟩◆ VOLEYBOL  ",
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
