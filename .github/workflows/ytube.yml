@@ -43,7 +43,7 @@ jobs:
           ls -la
           echo "--- ytube.yml kontrol ---"
           head -n 20 ytube.yml || echo "ytube.yml yok!"
-          python youtube_guncelle.py
+          python ytube.py.py
 
       - name: Degisikligi Kaydet
         run: |
