@@ -2,12 +2,8 @@ name: MIRTI68 YouTube Guncelleme
 
 on:
   schedule:
-    # Her 30 dakikada bir calisir
     - cron: '*/30 * * * *'
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
@@ -20,8 +16,6 @@ jobs:
     steps:
       - name: Repoyu Cek
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Python Kur
         uses: actions/setup-python@v5
@@ -32,23 +26,23 @@ jobs:
         run: |
           pip install pyyaml
           pip install -U yt-dlp
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+
+      - name: Dosya Kontrol
+        run: |
+          ls -lh ytube.py ytube.yml mirtitv68.m3u
+          echo "--- ytube.py ilk satir ---"
+          head -n 5 ytube.py
 
       - name: Scripti Calistir
         env:
-          # Secret ismi senin scriptindeki ile ayni olmali: YT_COOKIES
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: |
-          ls -la
-          echo "--- ytube.yml kontrol ---"
-          head -n 20 ytube.yml || echo "ytube.yml yok!"
-          python ytube.py.py
+          python ytube.py
 
       - name: Degisikligi Kaydet
         run: |
           git config --global user.name "mirti68-bot"
           git config --global user.email "bot@mirti68.local"
-          git add mirtitv68.m3u mirtitv.m3u ytube_test.m3u || true
+          git add mirtitv68.m3u ytube_test.m3u || true
           git diff --cached --quiet || git commit -m "Otomatik YouTube guncelleme - $(date +'%Y-%m-%d %H:%M')"
           git push || echo "Push edilecek degisiklik yok"
