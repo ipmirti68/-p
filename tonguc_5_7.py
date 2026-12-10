@@ -6,6 +6,15 @@ LOGO = "https://yt3.googleusercontent.com/ytc/AIdro_k_example=s176-c-k-c0x00ffff
 ATLA = ["SHORTS", "POMODORO", "TONGUCAKADEMI", "SANA ÖZEL DERS PROGRAMI"]
 
 KANALLAR = [
+   {
+        "kisi": "voleybol",
+        "sinif": "5",
+        "kanal": "https://www.youtube.com/@tonguc5/playlists",
+        "hedef_test": "voleyboltest.m3u",
+        "hedef": "voleybol.m3u",
+        "grup_on": "🟦◆ VOLEYBOL",
+    },
+    
     {
         "kisi": "OMER ADNAN",
         "sinif": "5",
