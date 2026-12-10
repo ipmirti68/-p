@@ -774,6 +774,34 @@ def video_bul_sayfada(
     page.on("request", on_request)
     page.on("response", on_response)
 
+    # TCF/OneTrust tanilama: yalnizca olaylari dinler, izin veya consent
+    # durumunu degistirmez. CMP hazir oldugunda hangi event'in geldigini kaydeder.
+    def on_console(msg):
+        try:
+            text = msg.text or ""
+            if any(k in text.lower() for k in ("onetrust", "tcf", "consent", "cmp", "cookie")):
+                dosyaya_yaz(network_debug, f"\n[CONSOLE {msg.type}] {text[:3000]}\n")
+        except Exception:
+            pass
+
+    def on_page_error(error):
+        dosyaya_yaz(network_debug, f"\n[PAGE ERROR] {error}\n")
+
+    def on_request_failed(request):
+        try:
+            low = request.url.lower()
+            if any(k in low for k in ("cookielaw", "onetrust", "consent", "tcf")):
+                dosyaya_yaz(
+                    network_debug,
+                    f"\n[REQUEST FAILED] {request.url} | {request.failure}\n"
+                )
+        except Exception:
+            pass
+
+    page.on("console", on_console)
+    page.on("pageerror", on_page_error)
+    page.on("requestfailed", on_request_failed)
+
     try:
         log("    [SAYFA] Bolum aciliyor...")
 
@@ -784,6 +812,52 @@ def video_bul_sayfada(
         )
 
         page.wait_for_timeout(4000)
+
+        # Sayfanin kendi initGoogleAds akisina dokunmadan ikinci bir TCF
+        # dinleyicisi ekle. Gelen event/status degerleri debug dosyasina yazilir.
+        try:
+            tcf_diag = page.evaluate("""() => new Promise(resolve => {
+                if (typeof window.__tcfapi !== 'function') {
+                    resolve({registered: false, reason: '__tcfapi yok'});
+                    return;
+                }
+                let finished = false;
+                const timer = setTimeout(() => {
+                    if (!finished) {
+                        finished = true;
+                        resolve({registered: true, timeout: true, note: '5 saniyede callback gelmedi'});
+                    }
+                }, 5000);
+                try {
+                    window.__tcfapi('addEventListener', 2, (tcData, success) => {
+                        const result = {
+                            registered: true,
+                            success: success,
+                            eventStatus: tcData && tcData.eventStatus,
+                            cmpStatus: tcData && tcData.cmpStatus,
+                            gdprApplies: tcData && tcData.gdprApplies,
+                            listenerId: tcData && tcData.listenerId,
+                            tcStringPresent: !!(tcData && tcData.tcString)
+                        };
+                        if (!finished) {
+                            finished = true;
+                            clearTimeout(timer);
+                            resolve(result);
+                        }
+                    });
+                } catch (e) {
+                    clearTimeout(timer);
+                    resolve({registered: false, error: String(e)});
+                }
+            })""")
+            dosyaya_yaz(
+                network_debug,
+                "\n[TCF DIAGNOSTIC LISTENER]\n" +
+                json.dumps(tcf_diag, ensure_ascii=False, indent=2)
+            )
+            log(f"    [TCF DIAG] {tcf_diag}")
+        except Exception as tcf_diag_error:
+            dosyaya_yaz(network_debug, f"\n[TCF DIAGNOSTIC ERROR] {tcf_diag_error}\n")
 
         # OneTrust/TCF'nin gercek hazirlik sinyalini bekle.
         # Degeri zorla true yapmiyoruz; sayfanin kendi callback'i belirler.
