@@ -43,10 +43,10 @@ AKTARIMLAR = [
         "grup_onek": True,
     },
     {
-        "kaynak_url": "",
-        "kaynak_grup": "┃",
+        "kaynak_url": "http://79.76.38.21/YouTube.php?ID=@deliyurek1989&type=Dizi",
+        "kaynak_grup": "",
         "aranacak": "",
-        "hedef_grup": "",
+        "hedef_grup": "🔳◆ DİZİ | DELİ YÜREK",
         "hedef_logo": "",
         "ek_kod": "⭕",
     },
