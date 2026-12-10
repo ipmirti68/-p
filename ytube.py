@@ -1,9 +1,13 @@
-# MIRTI68 YOUTUBE v10.0 - COKLU GRUP + BASA SABITLEME
+# MIRTI68 YOUTUBE v12.0 - COKLU GRUP + BASA SABITLEME
 # Kural:
 # - Grup varsa -> o grubun SONUNA ekle
 # - Grup yoksa -> YENI GRUP olarak dosya sonuna ekle
 # - sira: "bas" olan kanal -> o grubun BASINA (yeni de olsa, eski de olsa)
 #   Sadece ytube.yml'de sira: "bas" yazan kanal basa gider, digerleri sona.
+# v11: Grup eslestirme BOSLUK-DUYARSIZ. "SİNEMA  🎬" (2 bosluk) ile "SİNEMA 🎬" (1 bosluk) ayni grup sayilir.
+# v12: Kanal adinin sonuna [CANLI]/[YEDEK] YAZILMAZ. Ekranda temiz ad gorunur.
+# Mod bilgisi sadece logda kalir. Ana listedeki eski [YEDEK]/[CANLI] yazilari da temizlenir.
+# Ana listedeki cift-bosluklu grup isimleri tek bosluga cevrilir, boylece ikinci grup acilmaz.
 # EPG / diger gruplar / sira / logolar korunur. Ayni kanal tekrar eklenmez.
 import subprocess, json, re, os, shutil, datetime
 from collections import OrderedDict
@@ -61,6 +65,10 @@ def yaml_oku():
     if mevcut: kaynaklar.append(mevcut)
     print(f"[YAML OK] Manuel: {len(kaynaklar)}"); return kaynaklar
 
+def grup_norm(g):
+    # "⬛◆ SİNEMA  🎬" -> "⬛◆ SİNEMA 🎬"  (cift bosluk, bas/son bosluk temizlenir)
+    return re.sub(r"\s+", " ", str(g or "")).strip()
+
 def grup_adi(s):
     m=re.search(r'group-title="([^"]*)"', s); return m.group(1) if m else ""
 def kanal_adi(s):
@@ -78,7 +86,7 @@ def main():
     yeni_map=OrderedDict()
     for k in kaynaklar:
         ad=str(k.get("ad","")).strip()
-        grup=str(k.get("grup","") or "").strip() or "⏹ RADYO | YOUTUBE  ▶⭕"
+        grup=grup_norm(k.get("grup","") or "") or "⏹ RADYO | YOUTUBE  ▶⭕"
         logo=str(k.get("logo","") or "").strip()
         kanal_url=str(k.get("kanal_url","") or "").strip()
         yedek=str(k.get("yedek_id","") or "").strip()
@@ -93,11 +101,27 @@ def main():
         if not video_id and gecerli_id(yedek):
             video_id,mod=yedek,"YEDEK"; print(f"[YEDEK] {ad} -> {video_id}")
         if not video_id: print(f"[ATLA] {ad}"); continue
-        extinf=f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} [{mod}]'
+        extinf=f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad}'  # v12: ekranda [YEDEK] yazmasin
         yeni_map[ad.upper()]=(grup,extinf,WORKER_BASE+video_id,sira)
 
     with open(ANA_M3U, encoding="utf-8", errors="ignore") as f:
         satirlar=[s.rstrip("\n") for s in f]
+
+    # 0) ESKI [YEDEK]/[CANLI] yazilarini temizle - ekranda "AVRUPA YAKASI [YEDEK]" gorunmesin
+    for i,ss in enumerate(satirlar):
+        if ss.startswith("#EXTINF"):
+            yeni=re.sub(r"\s*\[(CANLI|YEDEK)\]\s*$", "", ss)
+            if yeni!=ss:
+                satirlar[i]=yeni
+                print(f"[AD TEMIZLE] {ss.rsplit(',',1)[-1]} -> {yeni.rsplit(',',1)[-1]}")
+
+    # 1a) Ana listedeki grup isimlerini normalize et: cift bosluk -> tek bosluk
+    # Boylece "SİNEMA  🎬" ve "SİNEMA 🎬" iki ayri grup gibi gorunmez, birlesir
+    for i,ss in enumerate(satirlar):
+        m=re.search(r'group-title="([^"]*)"', ss)
+        if m and grup_norm(m.group(1)) != m.group(1):
+            satirlar[i]=ss.replace(f'group-title="{m.group(1)}"', f'group-title="{grup_norm(m.group(1))}"')
+            print(f"[GRUP DUZELT] '{m.group(1)}' -> '{grup_norm(m.group(1))}'")
 
     # 1b) Ana listede kalmis ESKI grup ismini yeni isme cevir (baska satıra dokunma)
     for i,ss in enumerate(satirlar):
@@ -127,7 +151,7 @@ def main():
         # grubun ilk kanali
         ilk=None
         for j,x in enumerate(satirlar):
-            if x.startswith("#EXTINF") and grup_adi(x)==grup: ilk=j; break
+            if x.startswith("#EXTINF") and grup_norm(grup_adi(x))==grup_norm(grup): ilk=j; break
         if ilk is None or ilk==idx: continue
         # blok: EXTINF + URL
         blok=[satirlar[idx]]
@@ -136,7 +160,7 @@ def main():
         # ilk index silinen bloktan sonra ise kaydi, yeniden bul
         ilk=None
         for j,x in enumerate(satirlar):
-            if x.startswith("#EXTINF") and grup_adi(x)==grup: ilk=j; break
+            if x.startswith("#EXTINF") and grup_norm(grup_adi(x))==grup_norm(grup): ilk=j; break
         satirlar[ilk:ilk]=blok
         print(f"[BASA TASI] {ad} -> {grup} grubunun basi")
 
@@ -154,7 +178,7 @@ def main():
             for extinf,url in d["son"]: eklenecek.extend([extinf,url])
             son_index=None
             for i,s in enumerate(satirlar):
-                if s.startswith("#EXTINF") and grup_adi(s)==grup:
+                if s.startswith("#EXTINF") and grup_norm(grup_adi(s))==grup_norm(grup):
                     if i+1 < len(satirlar) and not satirlar[i+1].startswith("#"): son_index=i+1
             if son_index is not None:
                 satirlar[son_index+1:son_index+1]=eklenecek
@@ -168,7 +192,7 @@ def main():
             for extinf,url in d["bas"]: eklenecek.extend([extinf,url])
             ilk=None
             for i,s in enumerate(satirlar):
-                if s.startswith("#EXTINF") and grup_adi(s)==grup: ilk=i; break
+                if s.startswith("#EXTINF") and grup_norm(grup_adi(s))==grup_norm(grup): ilk=i; break
             if ilk is not None:
                 satirlar[ilk:ilk]=eklenecek
                 print(f"[EKLE] {grup} -> BASINA {len(d['bas'])} kanal")
