@@ -10,15 +10,21 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-            - run: pip install pyyaml yt-dlp
-            - env:
+          python-version: "3.11"
+
+      - run: pip install pyyaml yt-dlp
+
+      - name: Calistir
+        env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: python ytube.py
-            - run: |
+
+      - name: Kaydet
+        run: |
           git config user.name "bot"
           git config user.email "bot@local"
           git add ytube_test.m3u
