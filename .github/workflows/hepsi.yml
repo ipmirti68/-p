@@ -71,7 +71,6 @@ jobs:
         timeout-minutes: 10
         run: python atom1.py || echo "atom1 failed"
 
-  
       - name: 9 - ARDA CEVİR
         continue-on-error: true
         timeout-minutes: 10
@@ -80,13 +79,12 @@ jobs:
       - name: 10 - RADYO YOUTUBE
         continue-on-error: true
         timeout-minutes: 10
-        run: python radio.py || echo "radyo failed"   
+        run: python radio.py || echo "radyo failed"
 
-      - name: 11 -YOUTUBE DİZİ
+      - name: 11 - YOUTUBE DİZİ / SİNEMA / HABER
         continue-on-error: true
-        timeout-minutes: 10
-        run: python ytube.py || echo "radyo failed"
-        
+        timeout-minutes: 15
+        run: python ytube.py || echo "ytube failed"
 
       - name: Dosyaları kaydet
         if: always()
@@ -102,12 +100,14 @@ jobs:
           grep -qx "*.bak" .gitignore || echo "*.bak" >> .gitignore
           grep -qx "*.tmp.m3u" .gitignore || echo "*.tmp.m3u" >> .gitignore
 
-          ls -lh *.m3u *.json hatali_url_listesi.txt 2>/dev/null || true
+          ls -lh *.m3u *.json *.yml *.py hatali_url_listesi.txt 2>/dev/null || true
 
           git add -f -- *.m3u || true
           git add -f -- *.json || true
+          git add -f -- *.yml || true
+          git add -f -- *.py || true
           git add -f -- .gitignore || true
-          git add -f -- mirti68.m3u radyo.m3u radyo_ytube.yml hatali_url_listesi.txt || true
+          git add -f -- mirti68.m3u radyo.m3u ytube.yml ytube.py hatali_url_listesi.txt || true
 
           git status --short
 
