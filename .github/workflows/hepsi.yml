@@ -41,6 +41,26 @@ jobs:
           python -m pip install --upgrade --pre "yt-dlp[default]" requests beautifulsoup4 lxml playwright pyyaml
           playwright install chromium || echo "playwright chromium failed, devam"
 
+      - name: 0 - PLAYLIST AL (BEŞİNCİ BOYUT + SIRLAR DÜNYASI)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python playlist_al.py || echo "playlist failed"
+
+      # ARA KAYIT: playlist bitti, ytube.yml hemen kaydedilsin.
+      # Sonraki adimlar patlasa / zaman asimina ugrasa bile YML kaybolmasin,
+      # en son ytube.py calisirken YML hazir olsun.
+      - name: ARA KAYIT - ytube.yml
+        if: always()
+        run: |
+          git config user.name "MIRTI68 Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f -- ytube.yml playlist_al.py || true
+          git status --short
+          if git diff --cached --quiet; then echo "Ara kayit: degisiklik yok"; exit 0; fi
+          git commit -m "PLAYLIST update $(date +'%d.%m %H:%M')"
+          git pull --rebase origin main || true
+          git push origin HEAD:main || echo "Ara kayit push failed, son kayitta tekrar denenecek"
+
       - name: AKTAR
         continue-on-error: true
         timeout-minutes: 10
@@ -84,7 +104,7 @@ jobs:
       - name: 11 - YOUTUBE DİZİ / SİNEMA / HABER
         continue-on-error: true
         timeout-minutes: 15
-        run: python ytube.py || echo "ytube failed"
+        run: python ytube.py || python mirti68_youtube_ekle_v10.py || echo "ytube failed"
 
       - name: Dosyaları kaydet
         if: always()
@@ -107,7 +127,7 @@ jobs:
           git add -f -- *.yml || true
           git add -f -- *.py || true
           git add -f -- .gitignore || true
-          git add -f -- mirti68.m3u radyo.m3u ytube.yml ytube.py hatali_url_listesi.txt || true
+          git add -f -- mirti68.m3u radyo.m3u ytube.yml ytube.py playlist_al.py mirti68_youtube_ekle_v10.py hatali_url_listesi.txt || true
 
           git status --short
 
