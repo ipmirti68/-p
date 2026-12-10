@@ -1,116 +1,183 @@
-# MIRTI68 YOUTUBE TEST v7.8 - ANA M3U'YA DOKUNMAZ, YAML BOZULSA BILE CALISIR
-import subprocess, json, re, os
+# MIRTI68 YOUTUBE v10.0 - COKLU GRUP + BASA SABITLEME
+# Kural:
+# - Grup varsa -> o grubun SONUNA ekle
+# - Grup yoksa -> YENI GRUP olarak dosya sonuna ekle
+# - sira: "bas" olan kanal -> o grubun BASINA (yeni de olsa, eski de olsa)
+#   Sadece ytube.yml'de sira: "bas" yazan kanal basa gider, digerleri sona.
+# EPG / diger gruplar / sira / logolar korunur. Ayni kanal tekrar eklenmez.
+import subprocess, json, re, os, shutil, datetime
+from collections import OrderedDict
 
 YAML_DOSYA = "ytube.yml"
-TEST_DOSYA = "ytube_test.m3u"
+ANA_M3U = "mirti68.m3u"
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
+ESKI_GRUPLAR = {"TEST - YOUTUBE", "⏹ RADYO | YOUTUBE  ▶⭕"}
+# Grup ismi düzeltmesi: eski "YOUTUBE DİZİ" -> yeni "YOUTUBE" (2 kere DİZİ yazılmasın)
+GRUP_DUZELT = {"🔳◆ DİZİ | YOUTUBE DİZİ ⭕": "🔳◆ DİZİ | YOUTUBE ⭕"}
 
 def cookies_hazirla():
     cookies = os.environ.get("YT_COOKIES", "").strip()
     if not cookies:
-        print("[COOKIES] Bos")
-        return None
-    print(f"[COOKIES] Geldi, uzunluk={len(cookies)}")
-    if len(cookies) < 8000:
-        print("[UYARI] Cookies kisa, BOT BLOK yiyebilirsin")
-    with open(COOKIES_DOSYA, "w", encoding="utf-8") as f:
-        f.write(cookies)
+        print("[COOKIES] Bos"); return None
+    if len(cookies) < 8000: print("[UYARI] Cookies kisa, BOT BLOK yiyebilirsin")
+    with open(COOKIES_DOSYA, "w", encoding="utf-8") as f: f.write(cookies)
     return COOKIES_DOSYA
-
 COOKIES = cookies_hazirla()
 
 def yt_dlp_json(url, client="web_embedded"):
-    cmd = ["yt-dlp", "--ignore-errors", "--no-warnings", "--no-cache-dir", "--skip-download", "--dump-single-json"]
-    if COOKIES:
-        cmd += ["--cookies", COOKIES]
+    cmd = ["yt-dlp","--ignore-errors","--no-warnings","--no-cache-dir","--skip-download","--dump-single-json"]
+    if COOKIES: cmd += ["--cookies", COOKIES]
     cmd += ["--extractor-args", f"youtube:player_client={client}", url]
     try:
         s = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT, encoding="utf-8", errors="replace")
-        if s.stdout.strip():
-            return json.loads(s.stdout)
-    except Exception as e:
-        print("[HATA]", e)
+        if s.stdout.strip(): return json.loads(s.stdout)
+    except Exception as e: print("[HATA]", e)
     return None
 
-def gecerli_id(v):
-    return bool(v and re.fullmatch(r"[A-Za-z0-9_-]{11}", str(v)))
+def gecerli_id(v): return bool(v and re.fullmatch(r"[A-Za-z0-9_-]{11}", str(v)))
 
 def yaml_oku():
-    # 1. YONTEM: PyYAML dene
     try:
         import yaml
-        with open(YAML_DOSYA, encoding="utf-8") as f:
-            veri = yaml.safe_load(f)
+        with open(YAML_DOSYA, encoding="utf-8") as f: veri = yaml.safe_load(f)
         if veri and veri.get("kaynaklar"):
-            print(f"[YAML OK] PyYAML ile: {len(veri['kaynaklar'])}")
-            return veri["kaynaklar"]
-    except Exception as e:
-        print(f"[YAML UYARI] PyYAML bozuldu, manuel okunuyor: {e}")
-
-    # 2. YONTEM: Manuel oku - emoji olsa bile calisir
-    kaynaklar = []
-    mevcut = None
+            print(f"[YAML OK] PyYAML: {len(veri['kaynaklar'])}"); return veri["kaynaklar"]
+    except Exception as e: print(f"[YAML UYARI] Manuel okunuyor: {e}")
+    kaynaklar, mevcut = [], None
     with open(YAML_DOSYA, encoding="utf-8", errors="ignore") as f:
         for ham in f:
             satir = ham.strip()
-            if not satir or satir.startswith("#") or satir.startswith("kaynaklar:"):
-                continue
+            if not satir or satir.startswith("#") or satir.startswith("kaynaklar:"): continue
             if satir.startswith("- ad:"):
-                if mevcut:
-                    kaynaklar.append(mevcut)
-                mevcut = {"ad": "", "grup": "TEST - YOUTUBE", "logo": "", "kanal_id": "", "yedek_id": "", "kanal_url": ""}
-                mevcut["ad"] = satir.split(":", 1)[1].strip().strip('"').strip("'")
-                continue
+                if mevcut: kaynaklar.append(mevcut)
+                mevcut = {"ad":"","grup":"","logo":"","kanal_id":"","yedek_id":"","kanal_url":"","sira":""}
+                mevcut["ad"] = satir.split(":",1)[1].strip().strip('"').strip("'"); continue
             if mevcut and ":" in satir:
-                k, v = satir.split(":", 1)
-                k = k.strip()
-                if k in mevcut:
-                    mevcut[k] = v.strip().strip('"').strip("'")
-    if mevcut:
-        kaynaklar.append(mevcut)
-    print(f"[YAML OK] Manuel okundu: {len(kaynaklar)}")
-    return kaynaklar
+                k,v = satir.split(":",1); k=k.strip()
+                if k in mevcut: mevcut[k]=v.strip().strip('"').strip("'")
+    if mevcut: kaynaklar.append(mevcut)
+    print(f"[YAML OK] Manuel: {len(kaynaklar)}"); return kaynaklar
+
+def grup_adi(s):
+    m=re.search(r'group-title="([^"]*)"', s); return m.group(1) if m else ""
+def kanal_adi(s):
+    ad=s.rsplit(",",1)[-1].strip(); return re.sub(r"\s*\[(CANLI|YEDEK)\]\s*$","",ad).strip()
 
 def main():
-    print("=== YOUTUBE TEST MODU - ANA M3U'YA DOKUNULMUYOR ===")
-    kaynaklar = yaml_oku()
-    print(f"[OK] Kaynak: {len(kaynaklar)}")
+    print("=== YOUTUBE v10 - ANA M3U KORUNUYOR ===")
+    if not os.path.exists(ANA_M3U):
+        print(f"[HATA] {ANA_M3U} bulunamadi!"); return
+    yedek_ad=f"{ANA_M3U}.bak.{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    shutil.copy2(ANA_M3U, yedek_ad); print(f"[YEDEK] {yedek_ad}")
+    kaynaklar=yaml_oku()
 
-    cikti = ["#EXTM3U"]
+    # 1) Canli/Yedek coz, AD -> (grup, extinf, url, sira)
+    yeni_map=OrderedDict()
     for k in kaynaklar:
-        ad = str(k.get("ad", "")).strip()
-        grup = str(k.get("grup", "TEST - YOUTUBE") or "TEST - YOUTUBE").strip()
-        logo = str(k.get("logo", "") or "").strip()
-        kanal_url = str(k.get("kanal_url", "") or "").strip()
-        yedek = str(k.get("yedek_id", "") or "").strip()
-        video_id = None
-        mod = ""
+        ad=str(k.get("ad","")).strip()
+        grup=str(k.get("grup","") or "").strip() or "⏹ RADYO | YOUTUBE  ▶⭕"
+        logo=str(k.get("logo","") or "").strip()
+        kanal_url=str(k.get("kanal_url","") or "").strip()
+        yedek=str(k.get("yedek_id","") or "").strip()
+        sira=str(k.get("sira","") or "").strip().lower()
+        video_id,mod=None,""
         if kanal_url:
-            print(f"\n[CANLI-ARA] {ad} -> {kanal_url}")
+            print(f"\n[CANLI-ARA] {ad} [{grup}] sira={sira or 'son'}")
             for client in CLIENTS:
-                j = yt_dlp_json(kanal_url + "/live", client)
-                if j and gecerli_id(j.get("id")) and (j.get("is_live") is True or str(j.get("live_status")) == "is_live"):
-                    video_id = j.get("id")
-                    mod = "CANLI"
-                    print(f"[CANLI] {video_id} client={client}")
-                    break
+                j=yt_dlp_json(kanal_url+"/live", client)
+                if j and gecerli_id(j.get("id")) and (j.get("is_live") is True or str(j.get("live_status"))=="is_live"):
+                    video_id,mod=j.get("id"),"CANLI"; print(f"[CANLI] {video_id}"); break
         if not video_id and gecerli_id(yedek):
-            video_id = yedek
-            mod = "YEDEK"
-            print(f"[YEDEK] {ad} -> {video_id}")
-        if not video_id:
-            print(f"[ATLA] {ad}")
-            continue
-        cikti.append(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} [{mod}]')
-        cikti.append(WORKER_BASE + video_id)
+            video_id,mod=yedek,"YEDEK"; print(f"[YEDEK] {ad} -> {video_id}")
+        if not video_id: print(f"[ATLA] {ad}"); continue
+        extinf=f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad} [{mod}]'
+        yeni_map[ad.upper()]=(grup,extinf,WORKER_BASE+video_id,sira)
 
-    with open(TEST_DOSYA, "w", encoding="utf-8") as f:
-        f.write("\n".join(cikti) + "\n")
-    print(f"\n[TAMAM] {TEST_DOSYA} yazildi, toplam: {len(cikti)//2} kanal")
-    print("[BILGI] mirtitv68.m3u'ya DOKUNULMADI")
+    with open(ANA_M3U, encoding="utf-8", errors="ignore") as f:
+        satirlar=[s.rstrip("\n") for s in f]
 
-if __name__ == "__main__":
-    main()
+    # 1b) Ana listede kalmis ESKI grup ismini yeni isme cevir (baska satıra dokunma)
+    for i,ss in enumerate(satirlar):
+        for eski,yeni in GRUP_DUZELT.items():
+            if eski in ss: satirlar[i]=ss.replace(eski,yeni)
+
+    # 2) MEVCUT kanallar: once guncelle, sonra sira=bas olanlari grubun basina TASI
+    mevcut_adlar=set()
+    for i,s in enumerate(satirlar):
+        if s.startswith("#EXTINF"):
+            ad=kanal_adi(s).upper()
+            if ad in yeni_map:
+                mevcut_adlar.add(ad)
+                grup,extinf,url,sira=yeni_map[ad]
+                satirlar[i]=extinf
+                if i+1 < len(satirlar) and not satirlar[i+1].startswith("#"): satirlar[i+1]=url
+    print(f"[GUNCELLE] {len(mevcut_adlar)} kanal guncellendi")
+
+    # Basa tasi: sondan basa dogru yap ki index kaymasin
+    for ad,(grup,extinf,url,sira) in reversed(list(yeni_map.items())):
+        if sira!="bas" or ad not in mevcut_adlar: continue
+        # su anki yeri
+        idx=None
+        for i,s in enumerate(satirlar):
+            if s.startswith("#EXTINF") and kanal_adi(s).upper()==ad: idx=i; break
+        if idx is None: continue
+        # grubun ilk kanali
+        ilk=None
+        for j,x in enumerate(satirlar):
+            if x.startswith("#EXTINF") and grup_adi(x)==grup: ilk=j; break
+        if ilk is None or ilk==idx: continue
+        # blok: EXTINF + URL
+        blok=[satirlar[idx]]
+        if idx+1 < len(satirlar) and not satirlar[idx+1].startswith("#"): blok.append(satirlar[idx+1])
+        del satirlar[idx:idx+len(blok)]
+        # ilk index silinen bloktan sonra ise kaydi, yeniden bul
+        ilk=None
+        for j,x in enumerate(satirlar):
+            if x.startswith("#EXTINF") and grup_adi(x)==grup: ilk=j; break
+        satirlar[ilk:ilk]=blok
+        print(f"[BASA TASI] {ad} -> {grup} grubunun basi")
+
+    # 3) YENI kanallar: sira=bas -> grubun basina, digerleri grubun sonuna
+    gruplu=OrderedDict()  # grup -> {"bas": [...], "son": [...]}
+    for ad,(grup,extinf,url,sira) in yeni_map.items():
+        if ad not in mevcut_adlar:
+            d=gruplu.setdefault(grup,{"bas":[],"son":[]})
+            d["bas" if sira=="bas" else "son"].append((extinf,url))
+
+    for grup, d in reversed(list(gruplu.items())):
+        # ONCE son'a eklenecekler (son index degismeden), SONRA bas'a
+        if d["son"]:
+            eklenecek=[]
+            for extinf,url in d["son"]: eklenecek.extend([extinf,url])
+            son_index=None
+            for i,s in enumerate(satirlar):
+                if s.startswith("#EXTINF") and grup_adi(s)==grup:
+                    if i+1 < len(satirlar) and not satirlar[i+1].startswith("#"): son_index=i+1
+            if son_index is not None:
+                satirlar[son_index+1:son_index+1]=eklenecek
+                print(f"[EKLE] {grup} -> sonuna {len(d['son'])} kanal")
+            else:
+                if satirlar and satirlar[-1].strip()!="": satirlar.append("")
+                satirlar.extend(eklenecek)
+                print(f"[YENI GRUP] {grup} -> sonuna {len(d['son'])} kanal ile acildi")
+        if d["bas"]:
+            eklenecek=[]
+            for extinf,url in d["bas"]: eklenecek.extend([extinf,url])
+            ilk=None
+            for i,s in enumerate(satirlar):
+                if s.startswith("#EXTINF") and grup_adi(s)==grup: ilk=i; break
+            if ilk is not None:
+                satirlar[ilk:ilk]=eklenecek
+                print(f"[EKLE] {grup} -> BASINA {len(d['bas'])} kanal")
+            else:
+                if satirlar and satirlar[-1].strip()!="": satirlar.append("")
+                satirlar.extend(eklenecek)
+                print(f"[YENI GRUP] {grup} -> basina {len(d['bas'])} kanal ile acildi")
+
+    with open(ANA_M3U,"w",encoding="utf-8") as f: f.write("\n".join(satirlar)+"\n")
+    print(f"\n[TAMAM] {ANA_M3U} | guncellenen: {len(mevcut_adlar)} | eklenen: {sum(len(v['bas'])+len(v['son']) for v in gruplu.values())}")
+
+if __name__=="__main__": main()
