@@ -3,7 +3,7 @@ import subprocess, json, re
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/tonguc.php?ID="
 LOGO = "https://yt3.googleusercontent.com/ytc/AIdro_k_example=s176-c-k-c0x00ffffff-no-rj"
 
-ATLA = ["SHORTS", "POMODORO", "TONGUCAKADEMI", "SANA ÖZEL DERS PROGRAMI"]
+ATLA = ["SHORTS", "POMODORO", "TONGUCAKADEMI", "SANA ÖZEL DERS PROGRAMI"] 
 
 KANALLAR = [
    {
