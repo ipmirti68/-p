@@ -19,7 +19,7 @@ except ImportError:
     sys.exit(1)
 
 YAML_DOSYA = "ytube.yml"
-HEDEF_DOSYALAR = ["mirti68.m3u", "mirtitv68.m3u", "mirtitv.m3u"]
+HEDEF_DOSYALAR = ["mirtitv68.m3u", "mirtitv.m3u"]
 WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/youtube.php?ID="
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
