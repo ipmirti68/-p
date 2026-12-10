@@ -35,7 +35,7 @@ def logo_sec(e, vid):
     # 1) yt-dlp'nin verdigi kapak (en buyuk)  2) yoksa videonun kendi hqdefault'u
     for t in (e.get("thumbnails") or []):
         u = t.get("url", "")
-        if u and "hqdefault" in u or "maxres" in u: return u
+        if u and ("hqdefault" in u or "maxres" in u): return u
     thumbs = e.get("thumbnails") or []
     if thumbs: return thumbs[-1].get("url", "") or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
     return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
@@ -68,8 +68,15 @@ def bir_playlisti_isle(playlist_url, dizi_adi_cfg, grup_cfg):
         mevcut_idler = set(re.findall(r'yedek_id:\s*"?([A-Za-z0-9_-]{11})"?', open(YTUBE_YML, encoding="utf-8", errors="ignore").read()))
     print(f"[MEVCUT] ytube.yml'de {len(mevcut_idler)} video var")
 
-    yeni = []
+    # Numara: bu dizinin yml'de zaten olan en yuksek BOLUM numarasindan devam et
+    # Yoksa BOLUM 01 tekrar yazilip ayni isimli cift kanal olusurdu
     no = 0
+    if os.path.exists(YTUBE_YML):
+        icerik = open(YTUBE_YML, encoding="utf-8", errors="ignore").read()
+        nums = [int(x) for x in re.findall(re.escape(liste_adi) + r"\s+BOLUM\s+(\d+)", icerik)]
+        if nums: no = max(nums)
+        print(f"[NUMARA] {liste_adi} icin mevcut en yuksek: BOLUM {no:02d}, devam: BOLUM {no+1:02d}")
+    yeni = []
     for e in entries:
         if not e: continue
         vid = str(e.get("id") or "")
@@ -102,10 +109,6 @@ def bir_playlisti_isle(playlist_url, dizi_adi_cfg, grup_cfg):
     print(f"[TAMAM] {YTUBE_YML} -> {len(yeni)} bolum eklendi, hepsi TEK GRUP: {grup}")
     return len(yeni)
 
-if __name__ == "__main__":
-    main()
-
-
 def main():
     liste = PLAYLISTLER or [{"url": PLAYLIST_URL, "dizi": DIZI_ADI, "grup": GRUP}]
     toplam = 0
@@ -113,3 +116,7 @@ def main():
         print(f"\n========== DIZI {i}/{len(liste)}: {p.get('dizi') or 'playlist adi'} ==========")
         toplam += bir_playlisti_isle(p.get("url", ""), p.get("dizi", ""), p.get("grup", ""))
     print(f"\n[TAMAM] TOPLAM {toplam} bolum eklendi, {len(liste)} dizi islemi bitti.")
+
+
+if __name__ == "__main__":
+    main()
