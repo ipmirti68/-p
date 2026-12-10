@@ -43,6 +43,12 @@ DIZILER = [
 
 CIKTI = "dizinow.m3u"
 
+# HIZLI TEST: en fazla iki dizi, her diziden yalnizca en yeni bir bolum.
+MAX_DIZI = 2
+MAX_BOLUM_PER_DIZI = 1
+TCF_WAIT_MS = 8000
+PLAYER_SCAN_ROUNDS = 5
+
 BASE = "https://www.nowtv.com.tr"
 
 # Sayfa, daha once bir cerez tercihi yapilmadiysa playeri baslatmiyor.
@@ -811,7 +817,7 @@ def video_bul_sayfada(
             wait_until="domcontentloaded"
         )
 
-        page.wait_for_timeout(4000)
+        page.wait_for_timeout(1500)
 
         # Sayfanin kendi initGoogleAds akisina dokunmadan ikinci bir TCF
         # dinleyicisi ekle. Gelen event/status degerleri debug dosyasina yazilir.
@@ -827,7 +833,7 @@ def video_bul_sayfada(
                         finished = true;
                         resolve({registered: true, timeout: true, note: '5 saniyede callback gelmedi'});
                     }
-                }, 5000);
+                }, 1500);
                 try {
                     window.__tcfapi('addEventListener', 2, (tcData, success) => {
                         const result = {
@@ -864,12 +870,12 @@ def video_bul_sayfada(
         try:
             page.wait_for_function(
                 "() => window.oneTrustInitited === true",
-                timeout=35000,
+                timeout=TCF_WAIT_MS,
                 polling=250
             )
             log("    [TCF] OneTrust/TCF hazir.")
         except Exception:
-            log("    [TCF] 35 saniyede hazirlik sinyali gelmedi.")
+            log(f"    [TCF] {TCF_WAIT_MS // 1000} saniyede hazirlik sinyali gelmedi.")
 
         # Playerin baslamasini engelleyen kosullari kaydet.
         try:
@@ -992,18 +998,18 @@ def video_bul_sayfada(
         # Yayinin olusmasi icin bekle.
         log("    [BEKLE] Yayin istegi bekleniyor...")
 
-        for tur in range(1, 11):
-            page.wait_for_timeout(3000)
+        for tur in range(1, PLAYER_SCAN_ROUNDS + 1):
+            page.wait_for_timeout(2000)
 
             log(
-                f"    [TARAMA] {tur}/10 "
+                f"    [TARAMA] {tur}/{PLAYER_SCAN_ROUNDS} "
                 f"- {len(bulunan)} adres"
             )
 
             if video_sec(bulunan):
                 break
 
-            if tur in (2, 5, 8):
+            if tur in (2, 4):
                 oynaticiyi_baslat(page)
 
         # Performance kaynaklarini tara.
@@ -1116,7 +1122,7 @@ def main():
 
         page = context.new_page()
 
-        for ad, slug, liste_url in DIZILER:
+        for ad, slug, liste_url in DIZILER[:MAX_DIZI]:
 
             log(f"\n========== {ad} ==========")
 
@@ -1133,7 +1139,7 @@ def main():
                     wait_until="domcontentloaded"
                 )
 
-                page.wait_for_timeout(3000)
+                page.wait_for_timeout(1000)
 
                 hrefs = page.evaluate("""
                     () => Array.from(
@@ -1167,50 +1173,23 @@ def main():
                 log(f"  [LISTE HATA] {e}")
 
             # --------------------------------------------------
-            # EKSIK BOLUMLERI KONTROL ET
+            # HIZLI TEST: SADECE EN YENI BOLUMU SEC
             # --------------------------------------------------
 
-            log("  Eksik bolumler kontrol ediliyor: 1-50")
+            # Liste sayfasinda bolum linki bulunamazsa, ayarlardaki
+            # /bolum/25 gibi dogrudan bolum adresini kullan.
+            if not bolumler:
+                match = re.search(r"/bolum/(\d+)", liste_url, re.I)
+                if match:
+                    no = int(match.group(1))
+                    bolumler[no] = f"{BASE}/{slug}/bolum/{no}"
 
-            bos_say = 0
-
-            for no in range(1, 51):
-
-                if no in bolumler:
-                    bos_say = 0
-                    continue
-
-                url = (
-                    f"{BASE}/{slug}/bolum/{no}"
-                )
-
-                if bolum_var_mi(
-                    page,
-                    url,
-                    slug,
-                    no
-                ):
-                    bolumler[no] = url
-                    bos_say = 0
-
-                    log(f"    [BOLUM VAR] {no}")
-
-                else:
-                    bos_say += 1
-
-                    if (
-                        bolumler
-                        and bos_say >= 5
-                        and no > max(bolumler.keys())
-                    ):
-                        log(
-                            f"    {no} sonrasi 5 bos bolum, duruldu"
-                        )
-
-                        break
+            if bolumler:
+                secilenler = sorted(bolumler.keys())[-MAX_BOLUM_PER_DIZI:]
+                bolumler = {no: bolumler[no] for no in secilenler}
 
             log(
-                f"  {ad}: {len(bolumler)} bolum "
+                f"  [HIZLI TEST] {ad}: secilen bolum(ler) "
                 f"{sorted(bolumler.keys())}"
             )
 
