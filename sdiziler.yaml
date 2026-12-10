@@ -1,4 +1,9 @@
 kaynaklar:
+    - name: "HALKIN TELEVİZYONU ▶️"
+    group: "🟦◆ HABER 📰"
+    logo: ""
+    url: "https://link.testworkery0.workers.dev/patron.m3u"
+    aranacak: "Halk Televizyonu - YT (Yayındaysa aktif olur)"
     - name: "NOW SPOR▶️"
     group: "🟩◆ SPOR 🏟️"
     logo: ""
