@@ -1,48 +1,34 @@
-name: MIRTI68 YouTube Guncelleme
+name: ytube
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '*/30 * * * *'
-  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  guncelle:
+  ytube:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
     steps:
-      - name: Repoyu Cek
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Python Kur
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Bagimliliklari Kur
-        run: |
-          pip install pyyaml
-          pip install -U yt-dlp
+      - run: pip install pyyaml yt-dlp
 
-      - name: Dosya Kontrol
-        run: |
-          ls -lh ytube.py ytube.yml mirtitv68.m3u
-          echo "--- ytube.py ilk satir ---"
-          head -n 5 ytube.py
-
-      - name: Scripti Calistir
+      - name: Calistir
         env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
-        run: |
-          python ytube.py
+        run: python ytube.py
 
-      - name: Degisikligi Kaydet
+      - name: Kaydet
         run: |
-          git config --global user.name "mirti68-bot"
-          git config --global user.email "bot@mirti68.local"
-          git add mirtitv68.m3u ytube_test.m3u || true
-          git diff --cached --quiet || git commit -m "Otomatik YouTube guncelleme - $(date +'%Y-%m-%d %H:%M')"
-          git push || echo "Push edilecek degisiklik yok"
+          git config user.name "bot"
+          git config user.email "bot@local"
+          git add mirtitv68.m3u
+          git commit -m "ytube guncelleme" || exit 0
+          git push
