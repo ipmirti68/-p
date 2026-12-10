@@ -1,34 +1,26 @@
-name: ytube
+name: ytube-test
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '*/30 * * * *'
 
 permissions:
   contents: write
 
 jobs:
-  ytube:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+            - uses: actions/checkout@v4
+            - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - run: pip install pyyaml yt-dlp
-
-      - name: Calistir
-        env:
+            - run: pip install pyyaml yt-dlp
+            - env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: python ytube.py
-
-      - name: Kaydet
-        run: |
+            - run: |
           git config user.name "bot"
           git config user.email "bot@local"
-          git add mirtitv68.m3u
-          git commit -m "ytube guncelleme" || exit 0
+          git add ytube_test.m3u
+          git commit -m "test" || exit 0
           git push
