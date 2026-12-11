@@ -41,7 +41,7 @@ jobs:
           python -m pip install --upgrade --pre "yt-dlp[default]" requests beautifulsoup4 lxml playwright pyyaml
           playwright install chromium || echo "playwright chromium failed, devam"
 
-      - name: 0 - PLAYLIST AL (BEŞİNCİ BOYUT + SIRLAR DÜNYASI)
+      - name: 0 - PLAYLIST AL 
         continue-on-error: true
         timeout-minutes: 15
         run: python playlist_al.py || echo "playlist failed"
