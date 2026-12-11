@@ -247,6 +247,8 @@ https://kanaldvod.duhnet.tv/hls/D/TI/h_9blm/h_9blm.smil/playlist.m3u8
 https://kanaldvod.duhnet.tv/hls/N/49/haysiyet_bolum_10/haysiyet_bolum_10.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/1200x630/6a7c7e6a800655e3162c7e58.jpg" group-title="HAYSIYET",HAYSIYET - 11. Bolum
 https://kanaldvod.duhnet.tv/hls/m/Pd/haysiyet_11_bolum/haysiyet_11_bolum.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/1200x630/6a7c7e6a800655e3162c7e58.jpg" group-title="HAYSIYET",HAYSIYET - 12. Bolum
+https://kanaldvod.duhnet.tv/hls/4/CU/h_12blm/h_12blm.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/1200x630/6afc2c468e6adc761812e17c.jpg" group-title="SUSUZ YAZ",SUSUZ YAZ - 1. Bolum
 https://kanaldvod.duhnet.tv/hls/L/YU/sy_bolum_1_rev/sy_bolum_1_rev.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/1200x630/6a0b708b6857e013a393b8de.jpg" group-title="DAHA 17",DAHA 17 - 1. Bolum
