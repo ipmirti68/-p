@@ -12,10 +12,10 @@ import subprocess, json, os, re, sys
 # GRUP bos birakirsan otomatik olur: "🔳◆ DİZİ | <DIZI ADI> ⭕"
 # Ornek 2. dizi eklemek icin: alttaki listeye bir satir daha ekle.
 PLAYLISTLER = [
-    {"url": "https://www.youtube.com/watch?v=uFjQb2OBsvc&list=PLKWWdfdhCEVudzXQuKEpXfB_V4AQP51vs", "dizi": "BEŞİNCİ BOYUT", "grup": ""},
+    {"url": "", "dizi": "BEŞİNCİ BOYUT", "grup": ""},
     # 2. DIZI
-    {"url": "https://www.youtube.com/watch?v=ozf8dcwvruk&list=PLXp3WQMCTRzIkmWCTg1QNNVxO05QWNIjF", "dizi": "SIRLAR DÜNYASI", "grup": ""},
-    {"url": "https://www.youtube.com/watch?v=bK66pfIMG9I&list=PLzHJBUqPjm-12Vg4xGa9uLerEh7Lvh6M1", "dizi": "KALP GÖZÜ", "grup": ""},
+    {"url": "", "dizi": "SIRLAR DÜNYASI", "grup": ""},
+    {"url": "", "dizi": "KALP GÖZÜ", "grup": ""},
     # {"url": "https://www.youtube.com/playlist?list=XXXX", "dizi": "UCUNCU DIZI", "grup": "🔳◆ DİZİ | YOUTUBE ⭕"},
 ]
 # Eski tekli ayarlar (geriye uyum icin duruyor, PLAYLISTLER bossa kullanilir):
