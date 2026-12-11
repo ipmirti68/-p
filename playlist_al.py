@@ -12,8 +12,8 @@ from urllib.parse import urlparse, parse_qs
 
 PLAYLISTLER = [
     {"url": "https://www.youtube.com/watch?v=tH5ynzcNmX8&list=PLbatCnCb-Hze_weXBnf6vz1Dl7T_dXkxo", "dizi": "SUMMER STRİKE 🇰🇷", "grup": ""},
-    {"url": "", "dizi": "SIRLAR DÜNYASI", "grup": ""},
-    {"url": "", "dizi": "KALP GÖZÜ", "grup": ""},
+    {"url": https://www.youtube.com/watch?v=uFjQb2OBsvc&list=PLKWWdfdhCEVudzXQuKEpXfB_V4AQP51vs"", "dizi": "BEŞİNCİ BOYUT", "grup": ""},
+    {"url": "https://www.youtube.com/watch?v=tE7noRjWE8M&list=PLXp3WQMCTRzKNfZjNnwW-APFDr7TgJrlI", "dizi": "SIRLAR DÜNYASI", "grup": ""},
 ]
 PLAYLIST_URL = ""
 DIZI_ADI = ""
