@@ -14,7 +14,7 @@ from collections import OrderedDict
 
 YAML_DOSYA = "ytube.yml"
 ANA_M3U = "mirti68.m3u"
-WORKER_BASE = "https://mirti68.alwaysdata.net/youtube/tonguc.php?ID="
+WORKER_BASE = "https://mirti68.alwaysdata.net/ytube/test_hls.php?ID="
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
@@ -102,7 +102,7 @@ def main():
             video_id,mod=yedek,"YEDEK"; print(f"[YEDEK] {ad} -> {video_id}")
         if not video_id: print(f"[ATLA] {ad}"); continue
         extinf=f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad}'  # v12: ekranda [YEDEK] yazmasin
-        yeni_map[ad.upper()]=(grup,extinf,WORKER_BASE+video_id,sira)
+        yeni_map[ad.upper()]=(grup,extinf,WORKER_BASE+video_id+"&type=master",sira)
 
     with open(ANA_M3U, encoding="utf-8", errors="ignore") as f:
         satirlar=[s.rstrip("\n") for s in f]
