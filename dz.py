@@ -2,65 +2,45 @@
 # Isim yazma, arsivden TUM dizileri ceker
 # Calistir: python dz.py
 # Cikti: dizi.m3u
-# Calisma: requests -> olmazsa Jina AI Reader (Cloudflare arkasindan alir)
+# Calisma: direkt -> allorigins -> codetabs -> corsproxy -> jina
 
 import re
 import os
 import requests
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit, quote
 
 BASE_URL = "https://www.dizibox.live"
 CIKTI = "dizi.m3u"
 CALISMAYAN = "dz_calismayan.txt"
 GRUP_PREFIX = "DIZI - "
 
-# BOS BIRAK - isim yazarsan sadece onlari ceker
 DIZILER = []
-
-# Arsivden kac dizi ceksin - 500 = hepsi
 ARSIVDEN_AL = 500
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
-    "Accept-Encoding": "gzip, deflate, br",
     "Referer": BASE_URL + "/",
     "Upgrade-Insecure-Requests": "1",
-    "Sec-Fetch-Dest": "document",
-    "Sec-Fetch-Mode": "navigate",
-    "Sec-Fetch-Site": "same-origin",
-    "Cache-Control": "max-age=0",
 }
 
 SESS = requests.Session()
 SESS.headers.update(HEADERS)
 
-def get(url, referer=None):
-    h = dict(HEADERS)
-    if referer:
-        h["Referer"] = referer
-    # 1. Once normal dene
-    try:
-        r = SESS.get(url, headers=h, timeout=30)
-        if r.status_code != 403 and len(r.text) > 10000:
-            r.raise_for_status()
-            return r
-        print(f"[requests] 403 / bos sayfa ({len(r.text)} karakter), Jina deneniyor: {url}")
-    except Exception as e:
-        print(f"[requests] hata: {e}, Jina deneniyor: {url}")
-    # 2. Jina AI Reader - Cloudflare arkasindan alir
-    return get_jina(url)
+def _ok_mu(text):
+    # Gercek sayfa mi, hata sayfasi mi?
+    if not text or len(text) < 5000:
+        return False
+    alt = text.lower()
+    if "attention required" in alt and "cloudflare" in alt:
+        return False
+    if "just a moment" in alt and "cloudflare" in alt:
+        return False
+    return True
 
-def get_jina(url):
-    jina_url = "https://r.jina.ai/" + url
-    print(f"[Jina] {jina_url}")
-    r = SESS.get(jina_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=60)
-    print(f"[Jina] {r.status_code} | {len(r.text)} karakter")
-    if r.status_code != 200 or len(r.text) < 1000:
-        raise Exception(f"Jina da alamadi: {r.status_code}")
-
+def _resp(text, url):
     class Resp:
         def __init__(self, text, url):
             self.text = text
@@ -68,11 +48,49 @@ def get_jina(url):
             self.status_code = 200
         def raise_for_status(self):
             pass
+    return Resp(text, url)
 
-    # Jina markdown donduruyor, linkleri HTML'e cevir ki parser calissin
-    html = r.text
-    html = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2">\1</a>', html)
-    return Resp(f"<html><body>{html}</body></html>", url)
+def get(url, referer=None):
+    h = dict(HEADERS)
+    if referer:
+        h["Referer"] = referer
+    # 1. Direkt
+    try:
+        r = SESS.get(url, headers=h, timeout=30)
+        print(f"[direkt] {r.status_code} | {len(r.text)} karakter | {url}")
+        if r.status_code == 200 and _ok_mu(r.text):
+            return r
+    except Exception as e:
+        print(f"[direkt] hata: {e}")
+
+    # 2. Proxy zinciri
+    proxies = [
+        ("allorigins", f"https://api.allorigins.win/raw?url={quote(url, safe='')}"),
+        ("codetabs", f"https://api.codetabs.com/v1/proxy?quest={quote(url, safe='')}"),
+        ("corsproxy", f"https://corsproxy.io/?url={quote(url, safe='')}"),
+        ("jina", f"https://r.jina.ai/{url}"),
+    ]
+    for ad, purl in proxies:
+        try:
+            print(f"[{ad}] deneniyor: {purl[:100]}")
+            r = SESS.get(purl, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=60)
+            txt = r.text
+            print(f"[{ad}] {r.status_code} | {len(txt)} karakter")
+            if r.status_code != 200:
+                continue
+            if ad == "jina":
+                # Jina markdown -> HTML'e cevir
+                txt = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2">\1</a>', txt)
+                txt = f"<html><body>{txt}</body></html>"
+            if _ok_mu(txt):
+                print(f"[{ad}] OK, bu proxy ile devam")
+                return _resp(txt, url)
+            else:
+                print(f"[{ad}] Hata sayfasi geldi, ilk 300: {txt[:300]!r}")
+        except Exception as e:
+            print(f"[{ad}] hata: {e}")
+            continue
+    raise Exception(f"Butun yollar basarisiz: {url}")
 
 def temiz_ad(ad):
     ad = ad.strip().upper()
@@ -132,8 +150,7 @@ def arsiv_dizileri(limit):
                 print("[ARSIV] Yeni dizi yok, arsiv bitti")
                 break
         else:
-            # Jina fallback: tum /diziler/ linklerini dizi say
-            print("[ARSIV] Kart yok, Jina link taramasi yapiliyor")
+            print("[ARSIV] Kart yok, link taramasi yapiliyor")
             sayi_once = len(diziler)
             for a in doc.select("a[href]"):
                 href = a.get("href") or ""
@@ -143,7 +160,6 @@ def arsiv_dizileri(limit):
                 ad = temiz_ad(a.get_text(" ", strip=True))
                 if not ad or not yol.startswith("/diziler/"):
                     continue
-                # Sayfalama / kategori linklerini atla
                 if yol.count("/") > 2:
                     continue
                 if all(d[1] != yol for d in diziler):
@@ -183,7 +199,6 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
             bolum = sayi(r"(\d+)\.\s*Bölüm", etiket) or sayi(r"(\d+)-bolum", yol)
             if bolum is not None:
                 bolumler.append((sezon, bolum, yol))
-        # Jina fallback: tum bolum linkleri
         if not bolumler:
             for a in d.select("a[href]"):
                 href = a.get("href") or ""
@@ -222,7 +237,6 @@ def dbx_m3u8(bolum_yolu):
     doc = BeautifulSoup(get(bolum_url, referer=BASE_URL + "/").text, "html.parser")
     iframe = doc.select_one("div#video-area iframe[src]")
     if not iframe:
-        # Jina markdown'da iframe yoksa, sayfadaki king.php linkini ara
         for a in doc.select("a[href]"):
             href = a.get("href") or ""
             if "/player/king/king.php" in href:
