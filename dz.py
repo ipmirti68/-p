@@ -1,6 +1,7 @@
 # dz.py - DiziBox -> dizi.m3u
 # Calistir: python dz.py
-# Cikti: dizi.m3u
+# Cikti: dizi.m3u (ana listeye dokunmaz)
+# requests 403 verirse Playwright ile gercek tarayiciyla alir
 
 import re
 import os
@@ -13,8 +14,6 @@ CIKTI = "dizi.m3u"
 CALISMAYAN = "calismayan.txt"
 GRUP_PREFIX = "DIZI - "
 
-# 403 olursa arsiv calismaz, o yuzden buraya en az 1 dizi yaz
-# Ornek: ("KURTLAR VADISI", "/diziler/kurtlar-vadisi/"),
 DIZILER = [
     ("GONUL DAGI", "/diziler/gonul-dagi/"),
 ]
@@ -41,9 +40,49 @@ def get(url, referer=None):
     h = dict(HEADERS)
     if referer:
         h["Referer"] = referer
-    r = SESS.get(url, headers=h, timeout=30)
-    r.raise_for_status()
-    return r
+    try:
+        r = SESS.get(url, headers=h, timeout=30)
+        if r.status_code != 403:
+            r.raise_for_status()
+            return r
+        print(f"[403] requests engellendi, Playwright deneniyor: {url}")
+    except Exception as e:
+        print(f"[requests] hata: {e}, Playwright deneniyor: {url}")
+
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as e:
+        raise Exception(f"Playwright yok: {e}")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"])
+        ctx = browser.new_context(
+            user_agent=HEADERS["User-Agent"],
+            locale="tr-TR",
+            extra_http_headers={"Accept-Language": "tr-TR,tr;q=0.9"},
+        )
+        page = ctx.new_page()
+        page.goto(url, wait_until="domcontentloaded", timeout=40000)
+        try:
+            page.wait_for_timeout(4000)
+        except Exception:
+            pass
+        html = page.content()
+        final_url = page.url
+        browser.close()
+
+    class Resp:
+        def __init__(self, text, url):
+            self.text = text
+            self.url = url
+            self.status_code = 200
+        def raise_for_status(self):
+            pass
+
+    if "Cloudflare" in html[:5000] and "Attention Required" in html:
+        raise Exception("Playwright da Cloudflare engeli")
+    print(f"[Playwright] OK: {final_url} | {len(html)} karakter")
+    return Resp(html, final_url)
 
 def temiz_ad(ad):
     ad = ad.strip().upper()
@@ -79,7 +118,7 @@ def arsiv_dizileri(limit):
             doc = BeautifulSoup(get(url).text, "html.parser")
         except Exception as e:
             print(f"[ARSIV] HATA sayfa {sayfa}: {e}")
-            print("[ARSIV] Site 403 veriyor, DIZILER listesindeki dizilerle devam ediliyor")
+            print("[ARSIV] DIZILER listesindeki dizilerle devam ediliyor")
             break
         kartlar = doc.select("#page-archive article.detailed-article, .col-1 article.detailed-article")
         if not kartlar:
@@ -113,6 +152,7 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
         if img:
             poster = img.get("data-src") or img.get("src") or ""
     bolumler = []
+
     def topla(d, base):
         for a in d.select("a.season-episode"):
             href = a.get("href")
@@ -124,6 +164,7 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
             bolum = sayi(r"(\d+)\.\s*Bölüm", etiket) or sayi(r"(\d+)-bolum", yol)
             if bolum is not None:
                 bolumler.append((sezon, bolum, yol))
+
     topla(doc, url)
     for a in doc.select("div#seasons-list a"):
         href = a.get("href")
@@ -164,20 +205,17 @@ def dbx_m3u8(bolum_yolu):
     if u.hostname != "dbx.molystream.org" or not u.path.startswith("/embed/"):
         return None
     endpoint = urlunsplit((u.scheme, u.netloc, u.path.rstrip("/").removesuffix("/q/1") + "/q/1", u.query, ""))
-    h = dict(HEADERS)
-    h["Referer"] = urlunsplit((u.scheme, u.netloc, u.path.removesuffix("/q/1"), u.query, ""))
-    r = SESS.get(endpoint, headers=h, timeout=30)
+    r = get(endpoint)
     if not r.text.lstrip("\ufeff \r\n\t").startswith("#EXTM3U"):
         return None
     return endpoint
 
 def main():
-    # Once DIZILER listesi, bos degilse arsive hic bakma
     diziler = list(DIZILER)
     if not diziler and ARSIVDEN_AL > 0:
         diziler = arsiv_dizileri(ARSIVDEN_AL)
     if not diziler:
-        print("DIZILER bos ve arsiv de 403 verdi. DIZILER listesine en az 1 dizi yaz.")
+        print("DIZILER bos ve arsiv de calismadi. DIZILER listesine en az 1 dizi yaz.")
         return
     satirlar, kayit = mevcut_oku()
     yeni = []
