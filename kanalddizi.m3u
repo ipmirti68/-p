@@ -21,6 +21,8 @@ https://kanaldvod.duhnet.tv/hls/D/TI/h_9blm/h_9blm.smil/playlist.m3u8
 https://kanaldvod.duhnet.tv/hls/N/49/haysiyet_bolum_10/haysiyet_bolum_10.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/264x365/6a918788d73360a42855218c.jpg" group-title="🟪◆ KANAL D DİZİLER 📺⭕",Haysiyet 11. Bölüm ⭕
 https://kanaldvod.duhnet.tv/hls/m/Pd/haysiyet_11_bolum/haysiyet_11_bolum.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/264x365/6a918788d73360a42855218c.jpg" group-title="🟪◆ KANAL D DİZİLER 📺⭕",Haysiyet 12. Bölüm ⭕
+https://kanaldvod.duhnet.tv/hls/4/CU/h_12blm/h_12blm.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/264x365/6a91782dd73360a42855215e.jpg" group-title="🟪◆ KANAL D DİZİLER 📺⭕",Uzak Şehir İlk Bölüm ⭕
 https://kanaldvod.duhnet.tv/hls/f/sn/us_1_blms/us_1_blms.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://image.kanald.com.tr/i/kanald/100/264x365/6a91782dd73360a42855215e.jpg" group-title="🟪◆ KANAL D DİZİLER 📺⭕",Uzak Şehir 2. Bölüm ⭕
