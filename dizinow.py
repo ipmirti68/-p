@@ -1,17 +1,28 @@
-import cloudscraper
-from bs4 import BeautifulSoup
 import json
-import time
 import re
+import time
+import urllib.request
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import unquote
 
 # --- AYARLAR ---
 JSON_SOURCE_URL = "https://raw.githubusercontent.com/mehmetey03/metvvd/refs/heads/main/nowtv_data.json"
 BASE_URL = "https://www.nowtv.com.tr"
-OUTPUT_FILE = "nowtv.m3u"
+OUTPUT_FILE = "dizinow.m3u"
 
-def make_scraper():
-    return cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'desktop': True})
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "tr-TR,tr;q=0.9",
+    "Referer": "https://www.nowtv.com.tr/",
+}
+
+def http_get(url, timeout=15):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        charset = r.headers.get_content_charset() or "utf-8"
+        return r.read().decode(charset, errors="ignore")
 
 def clean_m3u8(u):
     if not u:
@@ -34,7 +45,6 @@ def extract_m3u8(text):
                 return u
     for m in re.findall(r'https?%3A%2F%2F[^"\'\\s]+?\.m3u8[^"\'\\s]*', text, re.IGNORECASE):
         try:
-            from urllib.parse import unquote
             u = clean_m3u8(unquote(m))
             if ".m3u8" in u:
                 return u
@@ -42,38 +52,29 @@ def extract_m3u8(text):
             pass
     return ""
 
+def parse_options(html_text):
+    """bs4 yok, regex ile <select id=video-finder-changer> içini çöz."""
+    m = re.search(r'<select[^>]*id=["\']video-finder-changer["\'][^>]*>(.*?)</select>', html_text, re.DOTALL | re.IGNORECASE)
+    if not m:
+        return []
+    inner = m.group(1)
+    opts = []
+    for om in re.finditer(r'<option[^>]*data-target=["\']([^"\']+)["\'][^>]*>(.*?)</option>', inner, re.DOTALL | re.IGNORECASE):
+        target = om.group(1).strip()
+        title = re.sub(r'<[^>]+>', '', om.group(2)).strip()
+        title = re.sub(r'\s+', ' ', title)
+        opts.append({"ad": title, "target": target})
+    return opts
+
 def get_single_m3u8(url):
     if not url:
         return ""
-    scraper = make_scraper()
     try:
-        r = scraper.get(url, timeout=15)
-        if r.status_code != 200:
-            return ""
-        u = extract_m3u8(r.text)
-        if u:
-            return u
-        soup = BeautifulSoup(r.text, 'html.parser')
-        for s in soup.find_all('script'):
-            t = s.string or s.get_text() or ""
-            u = extract_m3u8(t)
-            if u:
-                return u
-        for tag in soup.find_all(True):
-            for v in tag.attrs.values():
-                if isinstance(v, str):
-                    u = extract_m3u8(v)
-                    if u:
-                        return u
-        return ""
+        text = http_get(url, timeout=15)
+        return extract_m3u8(text)
     except Exception as e:
         print(f"    [m3u8 hata] {url} -> {e}")
         return ""
-    finally:
-        try:
-            scraper.close()
-        except Exception:
-            pass
 
 def process_option(opt):
     b_title = opt.get('ad', '').strip()
@@ -91,13 +92,13 @@ def process_option(opt):
     return None
 
 def run_scraper():
-    print("🚀 Bot Başlatıldı. M3U taraması yapılıyor...")
-    scraper = make_scraper()
+    print("===================================")
+    print("MIRTI68 - NOW TV")
+    print("===================================")
     try:
-        source_resp = scraper.get(JSON_SOURCE_URL, timeout=15)
-        target_series = json.loads(source_resp.text)
+        target_series = json.loads(http_get(JSON_SOURCE_URL, timeout=15))
     except Exception as e:
-        print(f"❌ Kaynak JSON hatası: {e}")
+        print(f"❌ Kaynak JSON hatasi: {e}")
         return
 
     lines = ["#EXTM3U"]
@@ -111,29 +112,21 @@ def run_scraper():
             continue
 
         bolumler_url = dizi_url.split('/izle')[0].rstrip('/') + "/bolumler"
-        print(f"🔍 {title} analiz ediliyor...", flush=True)
+        print(f"[DIZI] {title}", flush=True)
 
         try:
-            response = scraper.get(bolumler_url, timeout=15)
-            if response.status_code != 200:
-                print(f"  ⚠️ HTTP {response.status_code}")
-                continue
-
-            b_soup = BeautifulSoup(response.text, 'html.parser')
-            select_box = b_soup.find('select', id='video-finder-changer')
+            html_text = http_get(bolumler_url, timeout=15)
+            options = parse_options(html_text)
             eps = []
 
-            if select_box:
-                options = select_box.find_all('option', {'data-target': True})
-                print(f"  ({len(options)} Bölüm - Paralel taranıyor)")
+            if options:
+                print(f"  ({len(options)} Bolum - Paralel taraniyor)")
                 jobs = []
                 for opt in options:
-                    t = opt.get_text(strip=True)
-                    tg = opt.get('data-target', '')
-                    low = (t + " " + tg).lower()
+                    low = (opt["ad"] + " " + opt["target"]).lower()
                     if any(x in low for x in ["/ozet", "ozet", "tanitim", "tanıtım", "fragman", "sahne", "foto-galeri"]):
                         continue
-                    jobs.append({"ad": t, "target": tg})
+                    jobs.append(opt)
 
                 eps_unsorted = [None] * len(jobs)
                 with ThreadPoolExecutor(max_workers=5) as executor:
@@ -150,16 +143,14 @@ def run_scraper():
                 eps = [e for e in eps_unsorted if e]
                 print(f"   ✅ {title}: {len(eps)}/{len(jobs)} m3u8 bulundu.")
             else:
-                u = extract_m3u8(response.text)
+                u = extract_m3u8(html_text)
                 if u:
                     eps = [{"ad": title + " - 1. Bölüm", "link": u}]
 
             group = title.strip().upper()
             for ep in eps:
                 ad = ep["ad"].strip().upper()
-                # Grup adı tekrar ediyorsa temizle: "YERALTI - 12. BÖLÜM" -> "YERALTI - 12. BÖLÜM" zaten kalsın
                 name = ad if ad.startswith(group) else f"{group} - {ad}"
-                # tvg-id: boşlukları kaldır
                 tvg_id = re.sub(r'[^A-Z0-9]', '', name)
                 lines.append(f'#EXTINF:-1 tvg-id="{tvg_id}" tvg-name="{name}" tvg-logo="{poster}" group-title="{group}",{name}')
                 lines.append(ep["link"])
@@ -170,8 +161,7 @@ def run_scraper():
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-
-    print(f"💾 {OUTPUT_FILE} oluşturuldu: {total} bölüm")
+    print(f"💾 {OUTPUT_FILE} olusturuldu: {total} bolum")
 
 if __name__ == "__main__":
     run_scraper()
