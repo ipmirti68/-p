@@ -2,6 +2,7 @@
 # Isim yazma, arsivden TUM dizileri ceker
 # Calistir: python dz.py
 # Cikti: dizi.m3u
+# Calisma: requests -> olmazsa Jina AI Reader (Cloudflare arkasindan alir)
 
 import re
 import os
@@ -40,48 +41,25 @@ def get(url, referer=None):
     h = dict(HEADERS)
     if referer:
         h["Referer"] = referer
+    # 1. Once normal dene
     try:
         r = SESS.get(url, headers=h, timeout=30)
-        if r.status_code != 403:
+        if r.status_code != 403 and len(r.text) > 10000:
             r.raise_for_status()
             return r
-        print(f"[403] requests engellendi, Playwright: {url}")
+        print(f"[requests] 403 / bos sayfa ({len(r.text)} karakter), Jina deneniyor: {url}")
     except Exception as e:
-        print(f"[requests] hata: {e}, Playwright: {url}")
-    return get_playwright(url)
+        print(f"[requests] hata: {e}, Jina deneniyor: {url}")
+    # 2. Jina AI Reader - Cloudflare arkasindan alir
+    return get_jina(url)
 
-def get_playwright(url):
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"])
-        ctx = browser.new_context(
-            user_agent=HEADERS["User-Agent"],
-            locale="tr-TR",
-            extra_http_headers={"Accept-Language": "tr-TR,tr;q=0.9"},
-        )
-        page = ctx.new_page()
-        page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        # Sayfa JS ile doluyor, bolum / arsiv kartlari gelene kadar bekle
-        for sel in ["a.season-episode", "#page-archive article", ".col-1 article", "div#seasons-list a"]:
-            try:
-                page.wait_for_selector(sel, timeout=15000)
-                print(f"[Playwright] selector geldi: {sel}")
-                break
-            except Exception:
-                continue
-        try:
-            page.wait_for_timeout(3000)
-        except Exception:
-            pass
-        # Asagiya kaydir, lazy kartlar gelsin
-        try:
-            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-            page.wait_for_timeout(2000)
-        except Exception:
-            pass
-        html = page.content()
-        final_url = page.url
-        browser.close()
+def get_jina(url):
+    jina_url = "https://r.jina.ai/" + url
+    print(f"[Jina] {jina_url}")
+    r = SESS.get(jina_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=60)
+    print(f"[Jina] {r.status_code} | {len(r.text)} karakter")
+    if r.status_code != 200 or len(r.text) < 1000:
+        raise Exception(f"Jina da alamadi: {r.status_code}")
 
     class Resp:
         def __init__(self, text, url):
@@ -91,10 +69,10 @@ def get_playwright(url):
         def raise_for_status(self):
             pass
 
-    if "Attention Required" in html[:5000] and "Cloudflare" in html:
-        raise Exception("Playwright da Cloudflare engeli")
-    print(f"[Playwright] OK: {final_url} | {len(html)} karakter")
-    return Resp(html, final_url)
+    # Jina markdown donduruyor, linkleri HTML'e cevir ki parser calissin
+    html = r.text
+    html = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2">\1</a>', html)
+    return Resp(f"<html><body>{html}</body></html>", url)
 
 def temiz_ad(ad):
     ad = ad.strip().upper()
@@ -134,26 +112,48 @@ def arsiv_dizileri(limit):
             break
         kartlar = doc.select("#page-archive article.detailed-article, .col-1 article.detailed-article, article.detailed-article")
         print(f"[ARSIV] Sayfa {sayfa} -> {len(kartlar)} kart")
-        if not kartlar:
-            break
-        yeni_var = False
-        for kart in kartlar:
-            a = kart.select_one("h3 a")
-            if not a or not a.get("href"):
-                continue
-            yol = urlsplit(urljoin(url, a["href"])).path
-            if not yol.startswith("/diziler/"):
-                continue
-            ad = temiz_ad(a.get_text(" ", strip=True))
-            if ad and all(d[1] != yol for d in diziler):
-                diziler.append((ad, yol))
-                yeni_var = True
-                print(f"  [+] {ad} -> {yol} (toplam {len(diziler)})")
-                if len(diziler) >= limit:
-                    break
-        if not yeni_var:
-            print("[ARSIV] Yeni dizi yok, arsiv bitti")
-            break
+        if kartlar:
+            yeni_var = False
+            for kart in kartlar:
+                a = kart.select_one("h3 a")
+                if not a or not a.get("href"):
+                    continue
+                yol = urlsplit(urljoin(url, a["href"])).path
+                if not yol.startswith("/diziler/"):
+                    continue
+                ad = temiz_ad(a.get_text(" ", strip=True))
+                if ad and all(d[1] != yol for d in diziler):
+                    diziler.append((ad, yol))
+                    yeni_var = True
+                    print(f"  [+] {ad} -> {yol} (toplam {len(diziler)})")
+                    if len(diziler) >= limit:
+                        break
+            if not yeni_var:
+                print("[ARSIV] Yeni dizi yok, arsiv bitti")
+                break
+        else:
+            # Jina fallback: tum /diziler/ linklerini dizi say
+            print("[ARSIV] Kart yok, Jina link taramasi yapiliyor")
+            sayi_once = len(diziler)
+            for a in doc.select("a[href]"):
+                href = a.get("href") or ""
+                if "/diziler/" not in href:
+                    continue
+                yol = urlsplit(urljoin(url, href)).path
+                ad = temiz_ad(a.get_text(" ", strip=True))
+                if not ad or not yol.startswith("/diziler/"):
+                    continue
+                # Sayfalama / kategori linklerini atla
+                if yol.count("/") > 2:
+                    continue
+                if all(d[1] != yol for d in diziler):
+                    diziler.append((ad, yol))
+                    print(f"  [+] {ad} -> {yol} (toplam {len(diziler)})")
+                    if len(diziler) >= limit:
+                        break
+            if len(diziler) == sayi_once:
+                print("[ARSIV] Yeni dizi yok, arsiv bitti")
+                break
         sayfa += 1
         if sayfa > 100:
             break
@@ -183,6 +183,18 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
             bolum = sayi(r"(\d+)\.\s*Bölüm", etiket) or sayi(r"(\d+)-bolum", yol)
             if bolum is not None:
                 bolumler.append((sezon, bolum, yol))
+        # Jina fallback: tum bolum linkleri
+        if not bolumler:
+            for a in d.select("a[href]"):
+                href = a.get("href") or ""
+                txt = a.get_text(" ", strip=True)
+                if "/bolum" not in href.lower() and "bolum" not in txt.lower():
+                    continue
+                yol = urlsplit(urljoin(base, href)).path
+                bolum = sayi(r"(\d+)-bolum", yol) or sayi(r"(\d+)\.\s*Bölüm", txt) or sayi(r"bolum/(\d+)", yol)
+                sezon = sayi(r"(\d+)-sezon", yol) or sayi(r"(\d+)\.\s*Sezon", txt) or 1
+                if bolum is not None:
+                    bolumler.append((sezon, bolum, yol))
 
     topla(doc, url)
     for a in doc.select("div#seasons-list a"):
@@ -210,16 +222,32 @@ def dbx_m3u8(bolum_yolu):
     doc = BeautifulSoup(get(bolum_url, referer=BASE_URL + "/").text, "html.parser")
     iframe = doc.select_one("div#video-area iframe[src]")
     if not iframe:
-        return None
-    player_url = urljoin(bolum_url, iframe.get("src"))
+        # Jina markdown'da iframe yoksa, sayfadaki king.php linkini ara
+        for a in doc.select("a[href]"):
+            href = a.get("href") or ""
+            if "/player/king/king.php" in href:
+                player_url = urljoin(bolum_url, href)
+                break
+        else:
+            return None
+    else:
+        player_url = urljoin(bolum_url, iframe.get("src"))
     if "/player/king/king.php" not in urlsplit(player_url).path:
         return None
     player_url = player_url.replace("king.php?v=", "king.php?wmode=opaque&v=", 1)
     pdoc = BeautifulSoup(get(player_url, referer=bolum_url).text, "html.parser")
     iframe2 = pdoc.select_one("div#Player iframe[src]")
-    if not iframe2:
-        return None
-    embed = urljoin(player_url, iframe2.get("src"))
+    if iframe2:
+        embed = urljoin(player_url, iframe2.get("src"))
+    else:
+        embed = ""
+        for a in pdoc.select("a[href]"):
+            href = a.get("href") or ""
+            if "dbx.molystream.org" in href and "/embed/" in href:
+                embed = urljoin(player_url, href)
+                break
+        if not embed:
+            return None
     u = urlsplit(embed)
     if u.hostname != "dbx.molystream.org" or not u.path.startswith("/embed/"):
         return None
