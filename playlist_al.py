@@ -19,8 +19,8 @@ PLAYLISTLER = [
     # {"url": "https://www.youtube.com/playlist?list=XXXX", "dizi": "UCUNCU DIZI", "grup": "🔳◆ DİZİ | YOUTUBE ⭕"},
 ]
 # Eski tekli ayarlar (geriye uyum icin duruyor, PLAYLISTLER bossa kullanilir):
-PLAYLIST_URL = "https://www.youtube.com/watch?v=uFjQb2OBsvc&list=PLKWWdfdhCEVudzXQuKEpXfB_V4AQP51vs"
-DIZI_ADI = "BEŞİNCİ BOYUT"
+PLAYLIST_URL = ""
+DIZI_ADI = ""
 GRUP = ""
 YTUBE_YML = "ytube.yml"
 COOKIES_DOSYA = "/tmp/yt_cookies.txt"
