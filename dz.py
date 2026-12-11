@@ -1,7 +1,7 @@
 # dz.py - DiziBox -> dizi.m3u
+# Isim yazma, arsivden TUM dizileri ceker
 # Calistir: python dz.py
-# Cikti: dizi.m3u (ana listeye dokunmaz)
-# requests 403 verirse Playwright ile gercek tarayiciyla alir
+# Cikti: dizi.m3u
 
 import re
 import os
@@ -11,14 +11,14 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 
 BASE_URL = "https://www.dizibox.live"
 CIKTI = "dizi.m3u"
-CALISMAYAN = "calismayan.txt"
+CALISMAYAN = "dz_calismayan.txt"
 GRUP_PREFIX = "DIZI - "
 
-DIZILER = [
-    ("GONUL DAGI", "/diziler/gonul-dagi/"),
-]
+# BOS BIRAK - isim yazarsan sadece onlari ceker
+DIZILER = []
 
-ARSIVDEN_AL = 20
+# Arsivden kac dizi ceksin - 500 = hepsi
+ARSIVDEN_AL = 500
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -45,15 +45,13 @@ def get(url, referer=None):
         if r.status_code != 403:
             r.raise_for_status()
             return r
-        print(f"[403] requests engellendi, Playwright deneniyor: {url}")
+        print(f"[403] requests engellendi, Playwright: {url}")
     except Exception as e:
-        print(f"[requests] hata: {e}, Playwright deneniyor: {url}")
+        print(f"[requests] hata: {e}, Playwright: {url}")
+    return get_playwright(url)
 
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError as e:
-        raise Exception(f"Playwright yok: {e}")
-
+def get_playwright(url):
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"])
         ctx = browser.new_context(
@@ -62,9 +60,23 @@ def get(url, referer=None):
             extra_http_headers={"Accept-Language": "tr-TR,tr;q=0.9"},
         )
         page = ctx.new_page()
-        page.goto(url, wait_until="domcontentloaded", timeout=40000)
+        page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        # Sayfa JS ile doluyor, bolum / arsiv kartlari gelene kadar bekle
+        for sel in ["a.season-episode", "#page-archive article", ".col-1 article", "div#seasons-list a"]:
+            try:
+                page.wait_for_selector(sel, timeout=15000)
+                print(f"[Playwright] selector geldi: {sel}")
+                break
+            except Exception:
+                continue
         try:
-            page.wait_for_timeout(4000)
+            page.wait_for_timeout(3000)
+        except Exception:
+            pass
+        # Asagiya kaydir, lazy kartlar gelsin
+        try:
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(2000)
         except Exception:
             pass
         html = page.content()
@@ -79,7 +91,7 @@ def get(url, referer=None):
         def raise_for_status(self):
             pass
 
-    if "Cloudflare" in html[:5000] and "Attention Required" in html:
+    if "Attention Required" in html[:5000] and "Cloudflare" in html:
         raise Exception("Playwright da Cloudflare engeli")
     print(f"[Playwright] OK: {final_url} | {len(html)} karakter")
     return Resp(html, final_url)
@@ -114,15 +126,17 @@ def arsiv_dizileri(limit):
     sayfa = 1
     while len(diziler) < limit:
         url = f"{BASE_URL}/dizi-arsivi/" if sayfa == 1 else f"{BASE_URL}/dizi-arsivi/page/{sayfa}/"
+        print(f"[ARSIV] Sayfa {sayfa}: {url}")
         try:
             doc = BeautifulSoup(get(url).text, "html.parser")
         except Exception as e:
             print(f"[ARSIV] HATA sayfa {sayfa}: {e}")
-            print("[ARSIV] DIZILER listesindeki dizilerle devam ediliyor")
             break
-        kartlar = doc.select("#page-archive article.detailed-article, .col-1 article.detailed-article")
+        kartlar = doc.select("#page-archive article.detailed-article, .col-1 article.detailed-article, article.detailed-article")
+        print(f"[ARSIV] Sayfa {sayfa} -> {len(kartlar)} kart")
         if not kartlar:
             break
+        yeni_var = False
         for kart in kartlar:
             a = kart.select_one("h3 a")
             if not a or not a.get("href"):
@@ -133,10 +147,15 @@ def arsiv_dizileri(limit):
             ad = temiz_ad(a.get_text(" ", strip=True))
             if ad and all(d[1] != yol for d in diziler):
                 diziler.append((ad, yol))
+                yeni_var = True
+                print(f"  [+] {ad} -> {yol} (toplam {len(diziler)})")
                 if len(diziler) >= limit:
                     break
+        if not yeni_var:
+            print("[ARSIV] Yeni dizi yok, arsiv bitti")
+            break
         sayfa += 1
-        if sayfa > 50:
+        if sayfa > 100:
             break
     return diziler
 
@@ -211,11 +230,15 @@ def dbx_m3u8(bolum_yolu):
     return endpoint
 
 def main():
-    diziler = list(DIZILER)
-    if not diziler and ARSIVDEN_AL > 0:
+    if DIZILER:
+        diziler = list(DIZILER)
+        print(f"[MOD] Elle liste: {len(diziler)} dizi")
+    else:
+        print("[MOD] Isim yok, arsivden TUM diziler cekiliyor")
         diziler = arsiv_dizileri(ARSIVDEN_AL)
+    print(f"[TOPLAM DIZI] {len(diziler)}")
     if not diziler:
-        print("DIZILER bos ve arsiv de calismadi. DIZILER listesine en az 1 dizi yaz.")
+        print("Hic dizi bulunamadi.")
         return
     satirlar, kayit = mevcut_oku()
     yeni = []
@@ -264,7 +287,7 @@ def main():
     else:
         print("\n[TAMAM] Yeni bolum eklenmedi")
     if calismayan:
-        with open(CALISMAYAN, "a", encoding="utf-8") as f:
+        with open(CALISMAYAN, "w", encoding="utf-8") as f:
             for s in calismayan:
                 f.write(s + "\n")
         print(f"[BILGI] {len(calismayan)} calismayan -> {CALISMAYAN}")
