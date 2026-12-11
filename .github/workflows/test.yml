@@ -22,4 +22,4 @@ jobs:
         run: pip install requests
 
       - name: Debug calistir
-        run: python debug.py
+        run: python dz.py
