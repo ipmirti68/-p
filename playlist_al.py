@@ -58,7 +58,7 @@ def bir_playlisti_isle(playlist_url, dizi_adi_cfg, grup_cfg):
     if not s.stdout.strip():
         print("[HATA] Liste bos geldi. Gizli liste mi / YT_COOKIES gerekli mi?"); print(s.stderr[-2000:]); sys.exit(1)
     j = json.loads(s.stdout)
-    entries = j.get("entries") or []
+    entries = (j or {}).get("entries") or []
     liste_adi = temiz_ad(DIZI_ADI or j.get("title") or "YOUTUBE LISTESI")
     grup = temiz_ad(GRUP or f"🔳◆ DİZİ | {liste_adi} ⭕")  # v3: GRUP bos ise bu format
     print(f"[GRUP] {grup}  |  [BULUNDU] {len(entries)} video")
