@@ -1,6 +1,6 @@
 # dz.py - DiziBox -> dizi.m3u
 # Calistir: python dz.py
-# Cikti: dizi.m3u (ana listeye dokunmaz)
+# Cikti: dizi.m3u
 
 import re
 import os
@@ -13,18 +13,25 @@ CIKTI = "dizi.m3u"
 CALISMAYAN = "calismayan.txt"
 GRUP_PREFIX = "DIZI - "
 
-# Istedigin diziler: (DIZI_ADI, DIZI_SAYFA_YOLU)
+# 403 olursa arsiv calismaz, o yuzden buraya en az 1 dizi yaz
+# Ornek: ("KURTLAR VADISI", "/diziler/kurtlar-vadisi/"),
 DIZILER = [
-    # Ornek: ("KURTLAR VADISI", "/diziler/kurtlar-vadisi/"),
+    ("GONUL DAGI", "/diziler/gonul-dagi/"),
 ]
 
-# Bos birakirsan arsivden ilk N diziyi alir
 ARSIVDEN_AL = 20
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Accept-Encoding": "gzip, deflate, br",
     "Referer": BASE_URL + "/",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "same-origin",
+    "Cache-Control": "max-age=0",
 }
 
 SESS = requests.Session()
@@ -72,6 +79,7 @@ def arsiv_dizileri(limit):
             doc = BeautifulSoup(get(url).text, "html.parser")
         except Exception as e:
             print(f"[ARSIV] HATA sayfa {sayfa}: {e}")
+            print("[ARSIV] Site 403 veriyor, DIZILER listesindeki dizilerle devam ediliyor")
             break
         kartlar = doc.select("#page-archive article.detailed-article, .col-1 article.detailed-article")
         if not kartlar:
@@ -164,11 +172,12 @@ def dbx_m3u8(bolum_yolu):
     return endpoint
 
 def main():
+    # Once DIZILER listesi, bos degilse arsive hic bakma
     diziler = list(DIZILER)
     if not diziler and ARSIVDEN_AL > 0:
         diziler = arsiv_dizileri(ARSIVDEN_AL)
     if not diziler:
-        print("DIZILER bos ve ARSIVDEN_AL = 0. DIZILER listesini doldur.")
+        print("DIZILER bos ve arsiv de 403 verdi. DIZILER listesine en az 1 dizi yaz.")
         return
     satirlar, kayit = mevcut_oku()
     yeni = []
