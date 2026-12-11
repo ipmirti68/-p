@@ -12,7 +12,7 @@ import subprocess, json, os, re, sys
 # GRUP bos birakirsan otomatik olur: "🔳◆ DİZİ | <DIZI ADI> ⭕"
 # Ornek 2. dizi eklemek icin: alttaki listeye bir satir daha ekle.
 PLAYLISTLER = [
-    {"url": "", "dizi": "BEŞİNCİ BOYUT", "grup": ""},
+    {"url": "https://www.youtube.com/watch?v=tH5ynzcNmX8&list=PLbatCnCb-Hze_weXBnf6vz1Dl7T_dXkxo", "dizi": "SUMMER STRİKE 🇰🇷", "grup": ""},
     # 2. DIZI
     {"url": "", "dizi": "SIRLAR DÜNYASI", "grup": ""},
     {"url": "", "dizi": "KALP GÖZÜ", "grup": ""},
