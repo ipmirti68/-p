@@ -1,108 +1,56 @@
-# dz.py - DiziBox -> dizi.m3u
-# Isim yazma, arsivden TUM dizileri ceker
+# dz.py - Dizilla -> dizi.m3u - 【entity-GITHUB¦canonical_name=GitHub】'DA CALISIR
+# Kaynak: dizilla.la eklenti mantigi
+# Kart: a.pcard | Bolum: JSON-LD TVSeries | Kaynak: "sources":[ pichive
 # Calistir: python dz.py
-# Cikti: dizi.m3u
-# Calisma: direkt -> allorigins -> codetabs -> corsproxy -> jina
 
 import re
 import os
+import json
 import requests
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin, urlsplit, urlunsplit, quote
+from urllib.parse import urljoin, urlsplit, quote
 
-BASE_URL = "https://www.dizibox.live"
+BASE_URL = "https://dizilla.la"
 CIKTI = "dizi.m3u"
 CALISMAYAN = "dz_calismayan.txt"
 GRUP_PREFIX = "DIZI - "
 
+# Isim yazma, hepsini cek
 DIZILER = []
 ARSIVDEN_AL = 500
 
+# Eklentideki kataloglar
+ROWS = [
+    ("Yabancı Diziler", "/yabanci-dizi-izle"),
+    ("Yerli Diziler", "/yerli-dizi-izle"),
+    ("K-Drama", "/kdrama-izle"),
+    ("Tüm Diziler", "/dizi-izle"),
+    ("Anime", "/anime-izle"),
+    ("Türkçe Dublaj", "/turkce-dublaj-dizi-izle"),
+]
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
     "Referer": BASE_URL + "/",
-    "Upgrade-Insecure-Requests": "1",
 }
-
 SESS = requests.Session()
 SESS.headers.update(HEADERS)
-
-def _ok_mu(text):
-    # Gercek sayfa mi, hata sayfasi mi?
-    if not text or len(text) < 5000:
-        return False
-    alt = text.lower()
-    if "attention required" in alt and "cloudflare" in alt:
-        return False
-    if "just a moment" in alt and "cloudflare" in alt:
-        return False
-    return True
-
-def _resp(text, url):
-    class Resp:
-        def __init__(self, text, url):
-            self.text = text
-            self.url = url
-            self.status_code = 200
-        def raise_for_status(self):
-            pass
-    return Resp(text, url)
 
 def get(url, referer=None):
     h = dict(HEADERS)
     if referer:
         h["Referer"] = referer
-    # 1. Direkt
-    try:
-        r = SESS.get(url, headers=h, timeout=30)
-        print(f"[direkt] {r.status_code} | {len(r.text)} karakter | {url}")
-        if r.status_code == 200 and _ok_mu(r.text):
-            return r
-    except Exception as e:
-        print(f"[direkt] hata: {e}")
-
-    # 2. Proxy zinciri
-    proxies = [
-        ("allorigins", f"https://api.allorigins.win/raw?url={quote(url, safe='')}"),
-        ("codetabs", f"https://api.codetabs.com/v1/proxy?quest={quote(url, safe='')}"),
-        ("corsproxy", f"https://corsproxy.io/?url={quote(url, safe='')}"),
-        ("jina", f"https://r.jina.ai/{url}"),
-    ]
-    for ad, purl in proxies:
-        try:
-            print(f"[{ad}] deneniyor: {purl[:100]}")
-            r = SESS.get(purl, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=60)
-            txt = r.text
-            print(f"[{ad}] {r.status_code} | {len(txt)} karakter")
-            if r.status_code != 200:
-                continue
-            if ad == "jina":
-                # Jina markdown -> HTML'e cevir
-                txt = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2">\1</a>', txt)
-                txt = f"<html><body>{txt}</body></html>"
-            if _ok_mu(txt):
-                print(f"[{ad}] OK, bu proxy ile devam")
-                return _resp(txt, url)
-            else:
-                print(f"[{ad}] Hata sayfasi geldi, ilk 300: {txt[:300]!r}")
-        except Exception as e:
-            print(f"[{ad}] hata: {e}")
-            continue
-    raise Exception(f"Butun yollar basarisiz: {url}")
+    r = SESS.get(url, headers=h, timeout=30)
+    print(f"[get] {r.status_code} | {len(r.text)} karakter | {url}")
+    r.raise_for_status()
+    return r
 
 def temiz_ad(ad):
-    ad = ad.strip().upper()
-    ad = re.sub(r"\s+", " ", ad)
-    return ad
+    return re.sub(r"\s+", " ", str(ad or "").strip().upper())
 
-def bolum_kodu(sezon, bolum):
-    return f"S{int(sezon):02d}E{int(bolum):02d}"
-
-def sayi(pattern, value, default=None):
-    m = re.search(pattern, str(value or ""), re.I)
-    return int(m.group(1)) if m else default
+def bolum_kodu(s, b):
+    return f"S{int(s):02d}E{int(b):02d}"
 
 def mevcut_oku():
     kayit = set()
@@ -112,173 +60,221 @@ def mevcut_oku():
             satirlar = f.read().splitlines()
         for i, s in enumerate(satirlar):
             if s.startswith("#EXTINF"):
-                url = satirlar[i + 1].strip() if i + 1 < len(satirlar) else ""
+                url = satirlar[i+1].strip() if i+1 < len(satirlar) else ""
                 isim = s.rsplit(",", 1)[-1].strip() if "," in s else ""
                 kayit.add((isim, url))
     return satirlar, kayit
 
+# --- Eklentiden: kart parser ---
+def kartlar(html):
+    soup = BeautifulSoup(html, "html.parser")
+    out = []
+    seen = set()
+    for card in soup.select("a.pcard"):
+        path = urljoin(BASE_URL, card.get("href") or "")
+        if not path or path in seen:
+            continue
+        title = ""
+        t = card.select_one("span.mvk-t")
+        if t:
+            title = t.get_text(" ", strip=True)
+        if not title:
+            title = (card.get("title") or "").strip()
+        if not title:
+            continue
+        poster = ""
+        img = card.select_one("img")
+        if img:
+            for attr in ("data-src", "data-lazy-src", "data-original", "src"):
+                v = img.get(attr)
+                if v and not v.startswith("data:image"):
+                    poster = urljoin(BASE_URL, v)
+                    break
+        out.append((temiz_ad(title), urlsplit(path).path, poster))
+        seen.add(path)
+    return out
+
 def arsiv_dizileri(limit):
     diziler = []
-    sayfa = 1
-    while len(diziler) < limit:
-        url = f"{BASE_URL}/dizi-arsivi/" if sayfa == 1 else f"{BASE_URL}/dizi-arsivi/page/{sayfa}/"
-        print(f"[ARSIV] Sayfa {sayfa}: {url}")
-        try:
-            doc = BeautifulSoup(get(url).text, "html.parser")
-        except Exception as e:
-            print(f"[ARSIV] HATA sayfa {sayfa}: {e}")
-            break
-        kartlar = doc.select("#page-archive article.detailed-article, .col-1 article.detailed-article, article.detailed-article")
-        print(f"[ARSIV] Sayfa {sayfa} -> {len(kartlar)} kart")
-        if kartlar:
+    for ad, route in ROWS:
+        print(f"\n[KATALOG] {ad} -> {route}")
+        sayfa = 1
+        while len(diziler) < limit:
+            url = BASE_URL + route + (f"?page={sayfa}" if sayfa > 1 else "")
+            try:
+                html = get(url).text
+            except Exception as e:
+                print(f"[KATALOG] HATA {route} sayfa {sayfa}: {e}")
+                break
+            kart = kartlar(html)
+            print(f"[KATALOG] {ad} sayfa {sayfa} -> {len(kart)} kart")
+            if not kart:
+                break
             yeni_var = False
-            for kart in kartlar:
-                a = kart.select_one("h3 a")
-                if not a or not a.get("href"):
-                    continue
-                yol = urlsplit(urljoin(url, a["href"])).path
-                if not yol.startswith("/diziler/"):
-                    continue
-                ad = temiz_ad(a.get_text(" ", strip=True))
-                if ad and all(d[1] != yol for d in diziler):
-                    diziler.append((ad, yol))
+            for title, yol, poster in kart:
+                if all(d[1] != yol for d in diziler):
+                    diziler.append((title, yol))
                     yeni_var = True
-                    print(f"  [+] {ad} -> {yol} (toplam {len(diziler)})")
+                    print(f"  [+] {title} (toplam {len(diziler)})")
                     if len(diziler) >= limit:
                         break
             if not yeni_var:
-                print("[ARSIV] Yeni dizi yok, arsiv bitti")
                 break
-        else:
-            print("[ARSIV] Kart yok, link taramasi yapiliyor")
-            sayi_once = len(diziler)
-            for a in doc.select("a[href]"):
-                href = a.get("href") or ""
-                if "/diziler/" not in href:
-                    continue
-                yol = urlsplit(urljoin(url, href)).path
-                ad = temiz_ad(a.get_text(" ", strip=True))
-                if not ad or not yol.startswith("/diziler/"):
-                    continue
-                if yol.count("/") > 2:
-                    continue
-                if all(d[1] != yol for d in diziler):
-                    diziler.append((ad, yol))
-                    print(f"  [+] {ad} -> {yol} (toplam {len(diziler)})")
-                    if len(diziler) >= limit:
-                        break
-            if len(diziler) == sayi_once:
-                print("[ARSIV] Yeni dizi yok, arsiv bitti")
+            soup = BeautifulSoup(html, "html.parser")
+            if not soup.select_one('a[rel="next"]'):
                 break
-        sayfa += 1
-        if sayfa > 100:
+            sayfa += 1
+            if sayfa > 100:
+                break
+        if len(diziler) >= limit:
             break
     return diziler
 
+# --- Eklentiden: JSON-LD ---
+def _find_tvseries(v):
+    found = []
+    if isinstance(v, list):
+        for x in v:
+            found.extend(_find_tvseries(x))
+    elif isinstance(v, dict):
+        t = v.get("@type")
+        if t == "TVSeries" or (isinstance(t, list) and "TVSeries" in t):
+            found.append(v)
+        if v.get("@graph"):
+            found.extend(_find_tvseries(v.get("@graph")))
+    return found
+
+def _as_list(v):
+    if v is None:
+        return []
+    if isinstance(v, list):
+        return v
+    if isinstance(v, dict):
+        return [v]
+    return []
+
 def dizi_bolumleri(dizi_ad, dizi_yolu):
     url = urljoin(BASE_URL, dizi_yolu)
-    doc = BeautifulSoup(get(url).text, "html.parser")
-    poster = ""
-    og = doc.select_one('meta[property="og:image"]')
-    if og and og.get("content"):
-        poster = og["content"].strip()
-    if not poster:
-        img = doc.select_one("div.tv-overview figure img")
-        if img:
-            poster = img.get("data-src") or img.get("src") or ""
-    bolumler = []
-
-    def topla(d, base):
-        for a in d.select("a.season-episode"):
-            href = a.get("href")
-            if not href:
-                continue
-            yol = urlsplit(urljoin(base, href)).path
-            etiket = a.get_text(" ", strip=True)
-            sezon = sayi(r"(\d+)\.\s*Sezon", etiket) or sayi(r"(\d+)-sezon", yol) or 1
-            bolum = sayi(r"(\d+)\.\s*Bölüm", etiket) or sayi(r"(\d+)-bolum", yol)
-            if bolum is not None:
-                bolumler.append((sezon, bolum, yol))
-        if not bolumler:
-            for a in d.select("a[href]"):
-                href = a.get("href") or ""
-                txt = a.get_text(" ", strip=True)
-                if "/bolum" not in href.lower() and "bolum" not in txt.lower():
-                    continue
-                yol = urlsplit(urljoin(base, href)).path
-                bolum = sayi(r"(\d+)-bolum", yol) or sayi(r"(\d+)\.\s*Bölüm", txt) or sayi(r"bolum/(\d+)", yol)
-                sezon = sayi(r"(\d+)-sezon", yol) or sayi(r"(\d+)\.\s*Sezon", txt) or 1
-                if bolum is not None:
-                    bolumler.append((sezon, bolum, yol))
-
-    topla(doc, url)
-    for a in doc.select("div#seasons-list a"):
-        href = a.get("href")
-        if not href:
-            continue
-        yol = urlsplit(urljoin(url, href)).path
-        if yol == urlsplit(url).path:
+    html = get(url).text
+    soup = BeautifulSoup(html, "html.parser")
+    data = {}
+    for script in soup.select('script[type="application/ld+json"]'):
+        raw = script.string or script.get_text()
+        if not raw.strip():
             continue
         try:
-            d2 = BeautifulSoup(get(urljoin(BASE_URL, yol)).text, "html.parser")
-            topla(d2, urljoin(BASE_URL, yol))
-        except Exception as e:
-            print(f"[{dizi_ad}] Sezon sayfasi atlandi {yol}: {e}")
-    gorulen = set()
-    tek = []
-    for b in sorted(set(bolumler), key=lambda x: (x[0], x[1])):
-        if b[2] not in gorulen:
-            gorulen.add(b[2])
-            tek.append(b)
-    return tek, poster
+            d = json.loads(raw)
+        except Exception:
+            continue
+        f = _find_tvseries(d)
+        if f:
+            data = f[0]
+            break
+    if not data:
+        raise ValueError("JSON-LD TVSeries bulunamadi")
+    poster = data.get("image") or ""
+    if isinstance(poster, dict):
+        poster = poster.get("url") or ""
+    elif isinstance(poster, list):
+        poster = poster[0] if poster else ""
+        if isinstance(poster, dict):
+            poster = poster.get("url") or ""
+    if not poster:
+        img = soup.select_one("img")
+        if img:
+            poster = img.get("data-src") or img.get("src") or ""
+    poster = urljoin(BASE_URL, poster) if poster else ""
+    bolumler = []
+    seen = set()
+    for si, season in enumerate(_as_list(data.get("containsSeason")), 1):
+        if not isinstance(season, dict):
+            continue
+        sn = season.get("seasonNumber", si)
+        for ei, ep in enumerate(_as_list(season.get("episode")), 1):
+            if not isinstance(ep, dict):
+                continue
+            yol = urlsplit(urljoin(BASE_URL, ep.get("url") or "")).path
+            if not yol or yol in seen:
+                continue
+            en = ep.get("episodeNumber", ei)
+            bolumler.append((int(sn), int(en), yol))
+            seen.add(yol)
+    return sorted(bolumler), poster
 
-def dbx_m3u8(bolum_yolu):
-    bolum_url = urljoin(BASE_URL, bolum_yolu)
-    doc = BeautifulSoup(get(bolum_url, referer=BASE_URL + "/").text, "html.parser")
-    iframe = doc.select_one("div#video-area iframe[src]")
-    if not iframe:
-        for a in doc.select("a[href]"):
-            href = a.get("href") or ""
-            if "/player/king/king.php" in href:
-                player_url = urljoin(bolum_url, href)
-                break
-        else:
+# --- Eklentiden: sources ---
+def _balanced(text, start, opening, closing):
+    if start < 0 or start >= len(text) or text[start] != opening:
+        return None
+    depth = 0
+    in_str = False
+    esc = False
+    for i in range(start, len(text)):
+        c = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            continue
+        if c == '"':
+            in_str = True
+        elif c == opening:
+            depth += 1
+        elif c == closing:
+            depth -= 1
+            if depth == 0:
+                return text[start:i+1]
+    return None
+
+def _json_array_after(text, marker):
+    pos = 0
+    while True:
+        f = text.find(marker, pos)
+        if f < 0:
             return None
-    else:
-        player_url = urljoin(bolum_url, iframe.get("src"))
-    if "/player/king/king.php" not in urlsplit(player_url).path:
+        start = f + len(marker) - 1
+        raw = _balanced(text, start, "[", "]")
+        if raw:
+            try:
+                return json.loads(raw)
+            except Exception:
+                pass
+        pos = start + 1
+
+def pichive_m3u8(bolum_yolu):
+    url = urljoin(BASE_URL, bolum_yolu)
+    html = get(url, referer=BASE_URL).text.replace('\\"', '"')
+    players = _json_array_after(html, '"sources":[')
+    if not isinstance(players, list):
         return None
-    player_url = player_url.replace("king.php?v=", "king.php?wmode=opaque&v=", 1)
-    pdoc = BeautifulSoup(get(player_url, referer=bolum_url).text, "html.parser")
-    iframe2 = pdoc.select_one("div#Player iframe[src]")
-    if iframe2:
-        embed = urljoin(player_url, iframe2.get("src"))
-    else:
-        embed = ""
-        for a in pdoc.select("a[href]"):
-            href = a.get("href") or ""
-            if "dbx.molystream.org" in href and "/embed/" in href:
-                embed = urljoin(player_url, href)
-                break
-        if not embed:
-            return None
-    u = urlsplit(embed)
-    if u.hostname != "dbx.molystream.org" or not u.path.startswith("/embed/"):
-        return None
-    endpoint = urlunsplit((u.scheme, u.netloc, u.path.rstrip("/").removesuffix("/q/1") + "/q/1", u.query, ""))
-    r = get(endpoint)
-    if not r.text.lstrip("\ufeff \r\n\t").startswith("#EXTM3U"):
-        return None
-    return endpoint
+    for item in players:
+        if not isinstance(item, dict) or item.get("trailer"):
+            continue
+        src = (item.get("src") or "").strip()
+        if not src.startswith(("https://", "http://")):
+            continue
+        host = (urlsplit(src).hostname or "").lower()
+        if not (host == "pichive.online" or host.endswith(".pichive.online")):
+            continue
+        # Pichive sayfasini ac, icindeki m3u8'i bul
+        try:
+            ph = get(src, referer=BASE_URL + "/").text
+            m = re.findall(r"https?://[^\s\"'<>]+\.m3u8[^\s\"'<>]*", ph)
+            if m:
+                return m[0]
+            # Bazen direkt m3u8 doner
+            if ph.lstrip().startswith("#EXTM3U"):
+                return src
+        except Exception as e:
+            print(f"  [pichive] acilamadi: {e}")
+            continue
+    return None
 
 def main():
-    if DIZILER:
-        diziler = list(DIZILER)
-        print(f"[MOD] Elle liste: {len(diziler)} dizi")
-    else:
-        print("[MOD] Isim yok, arsivden TUM diziler cekiliyor")
-        diziler = arsiv_dizileri(ARSIVDEN_AL)
-    print(f"[TOPLAM DIZI] {len(diziler)}")
+    diziler = list(DIZILER) if DIZILER else arsiv_dizileri(ARSIVDEN_AL)
+    print(f"\n[TOPLAM DIZI] {len(diziler)}")
     if not diziler:
         print("Hic dizi bulunamadi.")
         return
@@ -291,37 +287,32 @@ def main():
         try:
             bolumler, poster = dizi_bolumleri(dizi_ad, dizi_yolu)
         except Exception as e:
-            print(f"[{dizi_ad}] Bolum listesi alinamadi: {e}")
-            calismayan.append(f"{dizi_ad} | LISTE HATA | {e}")
+            print(f"[{dizi_ad}] Hata: {e}")
+            calismayan.append(f"{dizi_ad} | {e}")
             continue
-        print(f"[{dizi_ad}] {len(bolumler)} bolum bulundu")
+        print(f"[{dizi_ad}] {len(bolumler)} bolum")
         grup = GRUP_PREFIX + dizi_ad
         for sezon, bolum, bolum_yolu in bolumler:
-            kod = bolum_kodu(sezon, bolum)
-            isim = f"{dizi_ad} {kod}"
+            isim = f"{dizi_ad} {bolum_kodu(sezon, bolum)}"
             try:
-                m3u8 = dbx_m3u8(bolum_yolu)
+                m3u8 = pichive_m3u8(bolum_yolu)
             except Exception as e:
-                print(f"  [-] {isim} hata: {e}")
-                calismayan.append(f"{isim} | {bolum_yolu} | {e}")
+                print(f"  [-] {isim} {e}")
+                calismayan.append(f"{isim} | {e}")
                 continue
             if not m3u8:
-                print(f"  [-] {isim} DBX yok, atlandi")
-                calismayan.append(f"{isim} | {bolum_yolu} | DBX yok")
+                print(f"  [-] {isim} kaynak yok")
+                calismayan.append(f"{isim} | kaynak yok")
                 continue
             if (isim, m3u8) in kayit:
-                print(f"  [=] {isim} zaten var")
                 continue
-            extinf = f'#EXTINF:-1 tvg-logo="{poster}" group-title="{grup}",{isim}'
-            yeni.append(extinf)
+            yeni.append(f'#EXTINF:-1 tvg-logo="{poster}" group-title="{grup}",{isim}')
             yeni.append(m3u8)
             kayit.add((isim, m3u8))
             print(f"  [+] {isim}")
     if yeni:
         if not satirlar:
             satirlar = ["#EXTM3U"]
-        if not satirlar or not satirlar[0].startswith("#EXTM3U"):
-            satirlar = ["#EXTM3U"] + satirlar
         satirlar = satirlar + yeni
         with open(CIKTI, "w", encoding="utf-8") as f:
             f.write("\n".join(satirlar) + "\n")
@@ -330,9 +321,7 @@ def main():
         print("\n[TAMAM] Yeni bolum eklenmedi")
     if calismayan:
         with open(CALISMAYAN, "w", encoding="utf-8") as f:
-            for s in calismayan:
-                f.write(s + "\n")
-        print(f"[BILGI] {len(calismayan)} calismayan -> {CALISMAYAN}")
+            f.write("\n".join(calismayan))
 
 if __name__ == "__main__":
     main()
