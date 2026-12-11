@@ -1,5 +1,5 @@
-# dizibox.py - DiziBox -> dizi.m3u
-# Calistir: python dizibox.py
+# dz.py - DiziBox -> dizi.m3u
+# Calistir: python dz.py
 # Cikti: dizi.m3u (ana listeye dokunmaz)
 
 import re
@@ -14,13 +14,12 @@ CALISMAYAN = "calismayan.txt"
 GRUP_PREFIX = "DIZI - "
 
 # Istedigin diziler: (DIZI_ADI, DIZI_SAYFA_YOLU)
-# Sayfa yolunu DiziBox dizi sayfasindan al: https://www.dizibox.live/diziler/...
 DIZILER = [
     # Ornek: ("KURTLAR VADISI", "/diziler/kurtlar-vadisi/"),
 ]
 
 # Bos birakirsan arsivden ilk N diziyi alir
-ARSIVDEN_AL = 0  # ornek: 20 yaparsan arsivden ilk 20 diziyi ceker
+ARSIVDEN_AL = 20
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
@@ -95,7 +94,6 @@ def arsiv_dizileri(limit):
     return diziler
 
 def dizi_bolumleri(dizi_ad, dizi_yolu):
-    """Dizi sayfasi + sezon sayfalari -> [(sezon, bolum, bolum_yolu, poster)]"""
     url = urljoin(BASE_URL, dizi_yolu)
     doc = BeautifulSoup(get(url).text, "html.parser")
     poster = ""
@@ -106,9 +104,7 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
         img = doc.select_one("div.tv-overview figure img")
         if img:
             poster = img.get("data-src") or img.get("src") or ""
-
     bolumler = []
-
     def topla(d, base):
         for a in d.select("a.season-episode"):
             href = a.get("href")
@@ -120,10 +116,7 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
             bolum = sayi(r"(\d+)\.\s*Bölüm", etiket) or sayi(r"(\d+)-bolum", yol)
             if bolum is not None:
                 bolumler.append((sezon, bolum, yol))
-
     topla(doc, url)
-
-    # Sezon sayfalari
     for a in doc.select("div#seasons-list a"):
         href = a.get("href")
         if not href:
@@ -136,8 +129,6 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
             topla(d2, urljoin(BASE_URL, yol))
         except Exception as e:
             print(f"[{dizi_ad}] Sezon sayfasi atlandi {yol}: {e}")
-
-    # Tekille + sirala
     gorulen = set()
     tek = []
     for b in sorted(set(bolumler), key=lambda x: (x[0], x[1])):
@@ -147,7 +138,6 @@ def dizi_bolumleri(dizi_ad, dizi_yolu):
     return tek, poster
 
 def dbx_m3u8(bolum_yolu):
-    """Bolum sayfasi -> DBX Pro m3u8 URL'si. Olmazsa None."""
     bolum_url = urljoin(BASE_URL, bolum_yolu)
     doc = BeautifulSoup(get(bolum_url, referer=BASE_URL + "/").text, "html.parser")
     iframe = doc.select_one("div#video-area iframe[src]")
@@ -166,7 +156,6 @@ def dbx_m3u8(bolum_yolu):
     if u.hostname != "dbx.molystream.org" or not u.path.startswith("/embed/"):
         return None
     endpoint = urlunsplit((u.scheme, u.netloc, u.path.rstrip("/").removesuffix("/q/1") + "/q/1", u.query, ""))
-    # Manifest gercekten m3u8 mi kontrol et
     h = dict(HEADERS)
     h["Referer"] = urlunsplit((u.scheme, u.netloc, u.path.removesuffix("/q/1"), u.query, ""))
     r = SESS.get(endpoint, headers=h, timeout=30)
@@ -181,11 +170,9 @@ def main():
     if not diziler:
         print("DIZILER bos ve ARSIVDEN_AL = 0. DIZILER listesini doldur.")
         return
-
     satirlar, kayit = mevcut_oku()
     yeni = []
     calismayan = []
-
     for dizi_ad, dizi_yolu in diziler:
         dizi_ad = temiz_ad(dizi_ad)
         print(f"\n[DIZI] {dizi_ad} -> {dizi_yolu}")
@@ -218,11 +205,9 @@ def main():
             yeni.append(m3u8)
             kayit.add((isim, m3u8))
             print(f"  [+] {isim}")
-
     if yeni:
         if not satirlar:
             satirlar = ["#EXTM3U"]
-        # Baslik yoksa ekle
         if not satirlar or not satirlar[0].startswith("#EXTM3U"):
             satirlar = ["#EXTM3U"] + satirlar
         satirlar = satirlar + yeni
@@ -231,7 +216,6 @@ def main():
         print(f"\n[TAMAM] {len(yeni)//2} bolum eklendi -> {CIKTI}")
     else:
         print("\n[TAMAM] Yeni bolum eklenmedi")
-
     if calismayan:
         with open(CALISMAYAN, "a", encoding="utf-8") as f:
             for s in calismayan:
