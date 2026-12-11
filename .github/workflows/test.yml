@@ -26,9 +26,7 @@ jobs:
           python-version: "3.11"
 
       - name: Paketleri kur
-        run: |
-          pip install requests beautifulsoup4 playwright
-          playwright install chromium --with-deps
+        run: pip install requests beautifulsoup4
 
       - name: DZ calistir
         run: python dz.py
@@ -41,8 +39,8 @@ jobs:
           echo ""
           wc -l dizi.m3u 2>/dev/null || echo "0 satir"
           echo ""
-          echo "===== calismayan.txt ====="
-          tail -n 30 calismayan.txt 2>/dev/null || echo "calismayan.txt yok"
+          echo "===== dz_calismayan.txt ====="
+          tail -n 30 dz_calismayan.txt 2>/dev/null || echo "dz_calismayan.txt yok"
 
       - name: Dosyalari artifact olarak yukle
         if: always()
@@ -51,6 +49,6 @@ jobs:
           name: dz-sonuc-${{ github.run_number }}
           path: |
             dizi.m3u
-            calismayan.txt
+            dz_calismayan.txt
           if-no-files-found: warn
           retention-days: 7
