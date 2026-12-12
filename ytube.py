@@ -1,14 +1,11 @@
-# MIRTI68 YOUTUBE v12.0 - COKLU GRUP + BASA SABITLEME
+# MIRTI68 YOUTUBE v12.1 - COKLU GRUP + BASA SABITLEME + TVG-ID YOUTUBE
 # Kural:
 # - Grup varsa -> o grubun SONUNA ekle
 # - Grup yoksa -> YENI GRUP olarak dosya sonuna ekle
-# - sira: "bas" olan kanal -> o grubun BASINA (yeni de olsa, eski de olsa)
-#   Sadece ytube.yml'de sira: "bas" yazan kanal basa gider, digerleri sona.
-# v11: Grup eslestirme BOSLUK-DUYARSIZ. "SİNEMA  🎬" (2 bosluk) ile "SİNEMA 🎬" (1 bosluk) ayni grup sayilir.
-# v12: Kanal adinin sonuna [CANLI]/[YEDEK] YAZILMAZ. Ekranda temiz ad gorunur.
-# Mod bilgisi sadece logda kalir. Ana listedeki eski [YEDEK]/[CANLI] yazilari da temizlenir.
-# Ana listedeki cift-bosluklu grup isimleri tek bosluga cevrilir, boylece ikinci grup acilmaz.
-# EPG / diger gruplar / sira / logolar korunur. Ayni kanal tekrar eklenmez.
+# - sira: "bas" olan kanal -> o grubun BASINA
+# - tvg-id: her YouTube kanalına tvg-id="youtube.xxx" yazılır
+#   EPG bunu görünce [YouTube] + uyarı yazar. Grup bakılmaz.
+# v12: Kanal adinin sonuna [CANLI]/[YEDEK] YAZILMAZ.
 import subprocess, json, re, os, shutil, datetime
 from collections import OrderedDict
 
@@ -19,7 +16,6 @@ COOKIES_DOSYA = "/tmp/yt_cookies.txt"
 TIMEOUT = 45
 CLIENTS = ["web_embedded", "tv_embedded", "android", "web"]
 ESKI_GRUPLAR = {"TEST - YOUTUBE", "⏹ RADYO | YOUTUBE  ▶⭕"}
-# Grup ismi düzeltmesi: eski "YOUTUBE DİZİ" -> yeni "YOUTUBE" (2 kere DİZİ yazılmasın)
 GRUP_DUZELT = {"🔳◆ DİZİ | YOUTUBE DİZİ ⭕": "🔳◆ DİZİ | YOUTUBE ⭕"}
 
 def cookies_hazirla():
@@ -42,6 +38,17 @@ def yt_dlp_json(url, client="web_embedded"):
     return None
 
 def gecerli_id(v): return bool(v and re.fullmatch(r"[A-Za-z0-9_-]{11}", str(v)))
+
+# YENI - tvg-id üret: " 【entity-TRT SPOR¦canonical_name=TRT SPOR】" -> "youtube.trtspor"
+def youtube_tvg_id(ad):
+    s = str(ad or "").strip().lower()
+    ceviri = {"ı": "i", "ş": "s", "ğ": "g", "ü": "u", "ö": "o", "ç": "c", "i̇": "i"}
+    for eski, yeni in ceviri.items():
+        s = s.replace(eski, yeni)
+    s = re.sub(r"[^a-z0-9]", "", s)
+    if not s:
+        s = "kanal"
+    return f"youtube.{s}"
 
 def yaml_oku():
     try:
@@ -66,7 +73,6 @@ def yaml_oku():
     print(f"[YAML OK] Manuel: {len(kaynaklar)}"); return kaynaklar
 
 def grup_norm(g):
-    # "⬛◆ SİNEMA  🎬" -> "⬛◆ SİNEMA 🎬"  (cift bosluk, bas/son bosluk temizlenir)
     return re.sub(r"\s+", " ", str(g or "")).strip()
 
 def grup_adi(s):
@@ -75,7 +81,7 @@ def kanal_adi(s):
     ad=s.rsplit(",",1)[-1].strip(); return re.sub(r"\s*\[(CANLI|YEDEK)\]\s*$","",ad).strip()
 
 def main():
-    print("=== YOUTUBE v10 - ANA M3U KORUNUYOR ===")
+    print("=== YOUTUBE v12.1 - ANA M3U KORUNUYOR + TVG-ID YOUTUBE ===")
     if not os.path.exists(ANA_M3U):
         print(f"[HATA] {ANA_M3U} bulunamadi!"); return
     yedek_ad=f"{ANA_M3U}.bak.{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
@@ -101,13 +107,16 @@ def main():
         if not video_id and gecerli_id(yedek):
             video_id,mod=yedek,"YEDEK"; print(f"[YEDEK] {ad} -> {video_id}")
         if not video_id: print(f"[ATLA] {ad}"); continue
-        extinf=f'#EXTINF:-1 tvg-logo="{logo}" group-title="{grup}",{ad}'  # v12: ekranda [YEDEK] yazmasin
+        # YENI: tvg-id="youtube.xxx" eklendi
+        tvg_id = youtube_tvg_id(ad)
+        extinf=f'#EXTINF:-1 tvg-id="{tvg_id}" tvg-logo="{logo}" group-title="{grup}",{ad}'
+        print(f"[TVG-ID] {ad} -> {tvg_id}")
         yeni_map[ad.upper()]=(grup,extinf,WORKER_BASE+video_id+"&type=master",sira)
 
     with open(ANA_M3U, encoding="utf-8", errors="ignore") as f:
         satirlar=[s.rstrip("\n") for s in f]
 
-    # 0) ESKI [YEDEK]/[CANLI] yazilarini temizle - ekranda "AVRUPA YAKASI [YEDEK]" gorunmesin
+    # 0) ESKI [YEDEK]/[CANLI] yazilarini temizle
     for i,ss in enumerate(satirlar):
         if ss.startswith("#EXTINF"):
             yeni=re.sub(r"\s*\[(CANLI|YEDEK)\]\s*$", "", ss)
@@ -115,15 +124,26 @@ def main():
                 satirlar[i]=yeni
                 print(f"[AD TEMIZLE] {ss.rsplit(',',1)[-1]} -> {yeni.rsplit(',',1)[-1]}")
 
-    # 1a) Ana listedeki grup isimlerini normalize et: cift bosluk -> tek bosluk
-    # Boylece "SİNEMA  🎬" ve "SİNEMA 🎬" iki ayri grup gibi gorunmez, birlesir
+    # 0b) ESKI YouTube kanallarına tvg-id yoksa ekle - EPG uyarısı için lazım
+    # Bu kısım ytube.yml'de olmayan ama listede olan eski YouTube kanallarını da düzeltir
+    # Sadece grupta YOUTUBE yazan veya ⭕ olan satırlara bakar, normal kanala dokunmaz
+    for i,ss in enumerate(satirlar):
+        if ss.startswith("#EXTINF") and 'tvg-id=' not in ss:
+            g = grup_adi(ss)
+            if "YOUTUBE" in g.upper() or "⭕" in ss:
+                ad = kanal_adi(ss)
+                tvg_id = youtube_tvg_id(ad)
+                satirlar[i] = ss.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{tvg_id}"', 1)
+                print(f"[TVG-ID EKLE] {ad} -> {tvg_id}")
+
+    # 1a) Ana listedeki grup isimlerini normalize et
     for i,ss in enumerate(satirlar):
         m=re.search(r'group-title="([^"]*)"', ss)
         if m and grup_norm(m.group(1)) != m.group(1):
             satirlar[i]=ss.replace(f'group-title="{m.group(1)}"', f'group-title="{grup_norm(m.group(1))}"')
             print(f"[GRUP DUZELT] '{m.group(1)}' -> '{grup_norm(m.group(1))}'")
 
-    # 1b) Ana listede kalmis ESKI grup ismini yeni isme cevir (baska satıra dokunma)
+    # 1b) Ana listede kalmis ESKI grup ismini yeni isme cevir
     for i,ss in enumerate(satirlar):
         for eski,yeni in GRUP_DUZELT.items():
             if eski in ss: satirlar[i]=ss.replace(eski,yeni)
@@ -140,39 +160,34 @@ def main():
                 if i+1 < len(satirlar) and not satirlar[i+1].startswith("#"): satirlar[i+1]=url
     print(f"[GUNCELLE] {len(mevcut_adlar)} kanal guncellendi")
 
-    # Basa tasi: sondan basa dogru yap ki index kaymasin
+    # Basa tasi
     for ad,(grup,extinf,url,sira) in reversed(list(yeni_map.items())):
         if sira!="bas" or ad not in mevcut_adlar: continue
-        # su anki yeri
         idx=None
         for i,s in enumerate(satirlar):
             if s.startswith("#EXTINF") and kanal_adi(s).upper()==ad: idx=i; break
         if idx is None: continue
-        # grubun ilk kanali
         ilk=None
         for j,x in enumerate(satirlar):
             if x.startswith("#EXTINF") and grup_norm(grup_adi(x))==grup_norm(grup): ilk=j; break
         if ilk is None or ilk==idx: continue
-        # blok: EXTINF + URL
         blok=[satirlar[idx]]
         if idx+1 < len(satirlar) and not satirlar[idx+1].startswith("#"): blok.append(satirlar[idx+1])
         del satirlar[idx:idx+len(blok)]
-        # ilk index silinen bloktan sonra ise kaydi, yeniden bul
         ilk=None
         for j,x in enumerate(satirlar):
             if x.startswith("#EXTINF") and grup_norm(grup_adi(x))==grup_norm(grup): ilk=j; break
         satirlar[ilk:ilk]=blok
         print(f"[BASA TASI] {ad} -> {grup} grubunun basi")
 
-    # 3) YENI kanallar: sira=bas -> grubun basina, digerleri grubun sonuna
-    gruplu=OrderedDict()  # grup -> {"bas": [...], "son": [...]}
+    # 3) YENI kanallar
+    gruplu=OrderedDict()
     for ad,(grup,extinf,url,sira) in yeni_map.items():
         if ad not in mevcut_adlar:
             d=gruplu.setdefault(grup,{"bas":[],"son":[]})
             d["bas" if sira=="bas" else "son"].append((extinf,url))
 
     for grup, d in reversed(list(gruplu.items())):
-        # ONCE son'a eklenecekler (son index degismeden), SONRA bas'a
         if d["son"]:
             eklenecek=[]
             for extinf,url in d["son"]: eklenecek.extend([extinf,url])
