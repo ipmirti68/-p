@@ -34,7 +34,6 @@ def get_logo(slug):
     except Exception as e:
         print(f"    Logo hatasi: {e}")
         return ""
-    # 1. og:image / twitter:image
     for pat in [
         r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
         r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
@@ -47,14 +46,12 @@ def get_logo(slug):
             if u.endswith((".jpg", ".jpeg", ".png", ".webp")) or "image" in u or "poster" in u:
                 print(f"    Logo: {u}")
                 return u
-    # 2. Slug iceren afis img
     for img in re.findall(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>', text, re.I):
         u = temiz_url(img)
         if slug in u.lower() and u.endswith((".jpg", ".jpeg", ".png", ".webp")):
             if "icon" not in u.lower() and "avatar" not in u.lower():
                 print(f"    Logo: {u}")
                 return u
-    # 3. Ilk buyuk poster
     for img in re.findall(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>', text, re.I):
         u = temiz_url(img)
         if u.endswith((".jpg", ".jpeg", ".png", ".webp")) and "logo" not in u.lower():
@@ -65,7 +62,8 @@ def get_logo(slug):
 
 def get_episodes(slug):
     found = {}
-    # 1. HEPSI ICIN ONCE ILK BOLUM
+
+    # 1. ILK BOLUM - her zaman 1 numaradir
     ilk_url = f"{BASE}/{slug}/bolumler/{slug}-ilk-bolum"
     try:
         r = requests.get(ilk_url, headers={"User-Agent": UA}, timeout=15)
@@ -74,7 +72,8 @@ def get_episodes(slug):
             print(f"    Ilk bolum bulundu: {ilk_url}")
     except Exception as e:
         print(f"    Ilk bolum hatasi: {e}")
-    # 2. SONRA NORMAL LISTE
+
+    # 2. LISTE SAYFALARI
     urls = [
         f"{BASE}/{slug}",
         f"{BASE}/{slug}/bolumler",
@@ -83,7 +82,9 @@ def get_episodes(slug):
         f"{BASE}/{slug}/bolumler?page=4",
         f"{BASE}/{slug}/bolumler?page=5",
     ]
-    pat = re.compile(rf'/{re.escape(slug)}/bolumler/{re.escape(slug)}-(?:(\d+)-bolum|(ilk)-bolum)')
+    # SADECE /bolumler/slug-N-bolum ve /bolumler/slug-ilk-bolum
+    # fragman / sahne / ozet / foto-galeri ASLA alinmaz
+    pat = re.compile(rf'/{re.escape(slug)}/bolumler/{re.escape(slug)}-(?:(\d+)-bolum|(ilk)-bolum)(?:["\'?#]|$)')
     for url in urls:
         try:
             r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
@@ -96,12 +97,40 @@ def get_episodes(slug):
                 else:
                     try:
                         n = int(num)
-                        found[n] = f"{BASE}/{slug}/bolumler/{slug}-{n}-bolum"
+                        # 0 ve sacma buyuk sayilari alma
+                        if 1 <= n <= 500:
+                            found[n] = f"{BASE}/{slug}/bolumler/{slug}-{n}-bolum"
                     except:
                         pass
             time.sleep(BEKLEME)
         except Exception as e:
             print(f"    Liste hatasi {url}: {e}")
+
+    # 3. DIREKT YOKLAMA - liste gec kalirsa bile bulur
+    # Ama fragman sayfasini bolum sanmamak icin sayfada video + "bolum" kontrolu yapilir
+    bos = 0
+    for n in range(1, 51):
+        if n in found:
+            bos = 0
+            continue
+        test_url = f"{BASE}/{slug}/bolumler/{slug}-{n}-bolum"
+        try:
+            r = requests.get(test_url, headers={"User-Agent": UA}, timeout=15)
+            txt = r.text.lower()
+            # Fragman sayfasinda "fragman" gecer, bolum videosu olmaz
+            # Gercek bolum sayfasinda m3u8 / embedURL olur
+            if r.status_code == 200 and "kanaldvod" in txt or "embedurl" in txt:
+                found[n] = test_url
+                print(f"    Direkt bulundu: {test_url}")
+                bos = 0
+            else:
+                bos += 1
+        except Exception:
+            bos += 1
+        if n > 2 and bos >= 5:
+            break
+        time.sleep(BEKLEME)
+
     if found:
         eps = sorted(found.items())
         print(f"    {len(eps)} gercek bolum: {eps[0][0]} ... {eps[-1][0]}")
@@ -115,6 +144,9 @@ def get_real_m3u8(bolum_url):
         if r.status_code != 200:
             return None
         text = html.unescape(r.text)
+        # Fragman videosunu alma
+        if "fragman" in bolum_url.lower():
+            return None
         m = re.search(r'https?://kanaldvod\.duhnet\.tv/[^\s"\']+\.m3u8', text)
         if m:
             return m.group(0)
